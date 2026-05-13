@@ -1,47 +1,97 @@
 package com.example.clearlife
 
+import android.content.Intent
 import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.clearlife.ui.theme.ClearLifeTheme
+import android.widget.Button
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.ViewModelProvider
+import com.firebase.ui.auth.AuthUI
 
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            ClearLifeTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
-            }
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var viewModel: MainViewModel //QUA RICHIAMA L'ISTANZA DEL VIEWMODEL DEL MAIN
+
+    private lateinit var btnAccount: Button
+    private lateinit var btnGuest: Button
+
+    private val signInLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            goToHomeActivity()
+        } else {
+            viewModel.abilitaBottoni()
         }
     }
-}
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    ClearLifeTheme {
-        Greeting("Android")
+        viewModel = ViewModelProvider(this)[MainViewModel::class.java]
+
+        setContentView(R.layout.activity_main)
+
+        btnAccount = findViewById(R.id.btnAccount)
+        btnGuest = findViewById(R.id.btnGuest)
+
+        osservaViewModel()
+
+        viewModel.controllaUtenteAutenticato()
+
+        btnAccount.setOnClickListener {
+            viewModel.disabilitaBottoni()
+            openFirebaseUI()
+        }
+
+        btnGuest.setOnClickListener {
+            viewModel.loginComeOspite()
+        }
+    }
+
+    private fun osservaViewModel() {
+        viewModel.goToHome.observe(this) { shouldGo ->
+            if (shouldGo) {
+                goToHomeActivity()
+            }
+        }
+        //PRATICAMENTE IL VALORE CHE RICEVE DAL LIVE DATA VA A FINIRE DENTRO ShouldGo, QUINDI SE THIS = FALSE, ShouldGo = FLASE,
+        // LO STESSO PER TRUE
+
+
+        viewModel.buttonsEnabled.observe(this) { enabled ->
+            btnAccount.isEnabled = enabled
+            btnGuest.isEnabled = enabled
+        }
+
+        //PRATICAMENTE IL VALORE CHE RICEVE DAL LIVE DATA VA A FINIRE DENTRO ENABLE, QUINDI SE THIS = FALSE, ENABLE = FLASE,
+        // LO STESSO PER TRUE
+
+        viewModel.errorMessage.observe(this) { message ->
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun openFirebaseUI() {
+        val providers = arrayListOf(
+            AuthUI.IdpConfig.EmailBuilder().build(),
+            AuthUI.IdpConfig.GoogleBuilder().build()
+        )
+
+        val signInIntent = AuthUI.getInstance()
+            .createSignInIntentBuilder()
+            .setAvailableProviders(providers)
+            .setLogo(R.mipmap.ic_launcher)
+            .setTheme(R.style.Theme_ClearLife)
+            .build()
+
+        signInLauncher.launch(signInIntent)
+    }
+
+    private fun goToHomeActivity() {
+        val intent = Intent(this, HomeActivity::class.java)
+        startActivity(intent)
+        finish()
     }
 }

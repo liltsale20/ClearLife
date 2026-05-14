@@ -3,6 +3,7 @@ package com.example.clearlife
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -16,6 +17,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.firebase.auth.GoogleAuthProvider
 import kotlinx.coroutines.launch
 
@@ -33,6 +35,9 @@ class ProfileActivity : AppCompatActivity() {
     private lateinit var txtEmailProfilo: TextView
     private lateinit var txtCittaProfilo: TextView
     private lateinit var txtObiettivoProfilo: TextView
+    private lateinit var btnInformativa: Button
+    private lateinit var btnNotifiche: Button
+    private lateinit var bottomNavHome: BottomNavigationView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,6 +60,15 @@ class ProfileActivity : AppCompatActivity() {
         txtEmailProfilo = findViewById(R.id.txtEmailProfilo)
         txtCittaProfilo = findViewById(R.id.txtCittaProfilo)
         txtObiettivoProfilo = findViewById(R.id.txtObiettivoProfilo)
+
+        btnInformativa = findViewById(R.id.btnInformativa)
+        btnNotifiche = findViewById(R.id.btnNotifiche)
+
+        bottomNavHome = findViewById(R.id.bottomNavHome)
+        bottomNavHome.itemIconTintList = null
+
+        setupToolbar()
+        setupBottomNavigation()
 
         /*
 
@@ -112,6 +126,43 @@ class ProfileActivity : AppCompatActivity() {
     override fun onStop() {
         super.onStop()
         viewModel.fermaListenerProfilo()
+    }
+
+    private fun setupToolbar() {
+        btnInformativa.setOnClickListener {
+            // Vuoto per ora
+        }
+
+        btnNotifiche.setOnClickListener {
+            // Vuoto per ora
+        }
+    }
+
+    private fun setupBottomNavigation() {
+        bottomNavHome.selectedItemId = R.id.nav_profilo
+
+        bottomNavHome.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_home -> { startActivity(Intent(this, HomeActivity::class.java))
+                    finish()
+                    true
+                }
+
+                R.id.nav_statistiche -> {
+                    true
+                }
+
+                R.id.nav_amici -> {
+                    true
+                }
+
+                R.id.nav_profilo -> {
+                    true
+                }
+
+                else -> false
+            }
+        }
     }
 
     private fun osservaViewModel() {

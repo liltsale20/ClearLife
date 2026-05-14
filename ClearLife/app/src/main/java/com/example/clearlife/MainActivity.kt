@@ -15,6 +15,10 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var btnAccount: Button
     private lateinit var btnGuest: Button
+    private lateinit var btnFumo: Button
+    private lateinit var btnAzzardo: Button
+    private lateinit var btnMedia: Button
+    private lateinit var btnAlcol: Button
 
     private val signInLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -47,6 +51,71 @@ class MainActivity : AppCompatActivity() {
 
         btnGuest.setOnClickListener {
             viewModel.loginComeOspite()
+        }
+
+        /*
+
+            Nella MainActivity, quando premi un bottone, mandi alla nuova Activity un’informazione:
+
+                private fun apriPreviewSfida(nomeSfida: String) {
+                    val intent = Intent(this, ChallengePreviewActivity::class.java)
+                    intent.putExtra("nomeSfida", nomeSfida)
+                    startActivity(intent)
+                }
+
+                Esempio:
+
+                        btnFumo.setOnClickListener {
+                            apriPreviewSfida("Fumo")
+                        }
+
+                        btnAzzardo.setOnClickListener {
+                            apriPreviewSfida("Azzardo")
+                        }
+
+                        btnMedia.setOnClickListener {
+                            apriPreviewSfida("Social Media")
+                        }
+
+                        btnAlcol.setOnClickListener {
+                            apriPreviewSfida("Alcol")
+                        }
+
+                Quindi non apri 4 Activity diverse. Apri sempre questa:
+
+                ChallengePreviewActivity
+
+                Però le passi un valore diverso:
+
+                        "Fumo"
+                        "Azzardo"
+                        "Social Media"
+                        "Alcol"
+
+                 Nella ChallengePreviewActivity, recuperi quel valore:
+
+                    val nomeSfida = intent.getStringExtra("nomeSfida") ?: "Sfida"
+         */
+
+        btnFumo = findViewById(R.id.btnIniziaSfidaFumo)
+        btnAzzardo = findViewById(R.id.btnIniziaSfidaAzzardo)
+        btnMedia = findViewById(R.id.btnIniziaSfidaMedia)
+        btnAlcol = findViewById(R.id.btnIniziaSfidaAlcol)
+
+        btnFumo.setOnClickListener {
+            apriPreviewSfida("Fumo")
+        }
+
+        btnAzzardo.setOnClickListener {
+            apriPreviewSfida("Azzardo")
+        }
+
+        btnMedia.setOnClickListener {
+            apriPreviewSfida("Social Media")
+        }
+
+        btnAlcol.setOnClickListener {
+            apriPreviewSfida("Alcol")
         }
     }
 
@@ -93,5 +162,11 @@ class MainActivity : AppCompatActivity() {
         val intent = Intent(this, HomeActivity::class.java)
         startActivity(intent)
         finish()
+    }
+
+    private fun apriPreviewSfida(nomeSfida: String) {
+        val intent = Intent(this, ChallengePreviewActivity::class.java)
+        intent.putExtra("nomeSfida", nomeSfida)
+        startActivity(intent)
     }
 }

@@ -1,0 +1,23 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/nav_home"
+        android:icon="@drawable/ic_home"
+        android:title="Home" />
+
+    <item
+        android:id="@+id/nav_statistiche"
+        android:icon="@drawable/ic_statistiche"
+        android:title="Statistiche" />
+
+    <item
+        android:id="@+id/nav_amici"
+        android:icon="@drawable/ic_amici"
+        android:title="Amici" />
+
+    <item
+        android:id="@+id/nav_profilo"
+        android:icon="@drawable/ic_profilo"
+        android:title="Profilo" />
+
+</menu>

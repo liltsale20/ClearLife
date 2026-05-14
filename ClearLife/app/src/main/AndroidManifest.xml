@@ -12,6 +12,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ClearLife">
         <activity
+            android:name=".ChallengeActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ChallengePreviewActivity"
+            android:exported="false" />
+        <activity
             android:name=".AccountSettingsActivity"
             android:exported="false" />
         <activity

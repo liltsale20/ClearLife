@@ -2,17 +2,17 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F6F8FC"
+    android:background="@color/profile_bg"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="22dp"
-        android:paddingEnd="22dp"
-        android:paddingTop="26dp"
-        android:paddingBottom="30dp">
+        android:paddingStart="@dimen/account_padding_horizontal"
+        android:paddingEnd="@dimen/account_padding_horizontal"
+        android:paddingTop="@dimen/account_padding_top"
+        android:paddingBottom="@dimen/account_padding_bottom">
 
         <TextView
             android:layout_width="match_parent"
@@ -20,108 +20,72 @@
             android:text="Impostazioni account"
             android:textSize="24sp"
             android:textStyle="bold"
-            android:textColor="#111827" />
+            android:textColor="@color/text_black_soft" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Completa o modifica i tuoi dati personali."
             android:textSize="14sp"
-            android:textColor="#6B7280"
+            android:textColor="@color/text_gray_3"
             android:layout_marginTop="6dp" />
 
         <EditText
             android:id="@+id/edtCitta"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
+            style="@style/AccountField"
             android:hint="Città"
-            android:textSize="15sp"
             android:inputType="textCapWords"
-            android:backgroundTint="#2563EB"
             android:layout_marginTop="26dp" />
 
         <EditText
             android:id="@+id/edtDataNascita"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
+            style="@style/AccountField"
             android:hint="Data di nascita"
-            android:textSize="15sp"
-            android:inputType="date"
-            android:backgroundTint="#2563EB"
-            android:layout_marginTop="12dp" />
+            android:inputType="date" />
 
         <EditText
             android:id="@+id/edtGenere"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
+            style="@style/AccountField"
             android:hint="Genere"
-            android:textSize="15sp"
-            android:inputType="textCapWords"
-            android:backgroundTint="#2563EB"
-            android:layout_marginTop="12dp" />
+            android:inputType="textCapWords" />
 
         <EditText
             android:id="@+id/edtObiettivo"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
+            style="@style/AccountField"
             android:hint="Obiettivo personale"
-            android:textSize="15sp"
-            android:inputType="textCapSentences"
-            android:backgroundTint="#2563EB"
-            android:layout_marginTop="12dp" />
+            android:inputType="textCapSentences" />
 
         <EditText
             android:id="@+id/edtSfidaPrincipale"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
+            style="@style/AccountField"
             android:hint="Sfida principale"
-            android:textSize="15sp"
-            android:inputType="textCapWords"
-            android:backgroundTint="#2563EB"
-            android:layout_marginTop="12dp" />
+            android:inputType="textCapWords" />
 
         <EditText
             android:id="@+id/edtTelefono"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
+            style="@style/AccountField"
             android:hint="Telefono"
-            android:textSize="15sp"
-            android:inputType="phone"
-            android:backgroundTint="#2563EB"
-            android:layout_marginTop="12dp" />
+            android:inputType="phone" />
 
         <EditText
             android:id="@+id/edtBio"
-            android:layout_width="match_parent"
-            android:layout_height="110dp"
+            style="@style/AccountField"
+            android:layout_height="@dimen/account_bio_height"
             android:hint="Bio personale"
-            android:textSize="15sp"
             android:gravity="top"
             android:inputType="textMultiLine|textCapSentences"
-            android:backgroundTint="#2563EB"
-            android:layout_marginTop="12dp"
             android:paddingTop="10dp" />
 
         <Button
             android:id="@+id/btnSalva"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
+            style="@style/AccountPrimaryButton"
             android:text="Salva dati"
-            android:textAllCaps="false"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#2563EB"
             android:layout_marginTop="28dp" />
 
         <Button
             android:id="@+id/btnChiudi"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
+            style="@style/AccountSecondaryButton"
             android:text="Chiudi"
-            android:textAllCaps="false"
-            android:textStyle="bold"
-            android:textColor="#111827"
-            android:backgroundTint="#E5E7EB"
             android:layout_marginTop="12dp" />
 
     </LinearLayout>

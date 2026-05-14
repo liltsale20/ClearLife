@@ -2,85 +2,42 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#F4F8F6"
-    android:fitsSystemWindows="true">
+    style="@style/ScreenRoot">
 
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbarHome"
-        android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:background="#FFFFFF"
-        android:elevation="6dp">
+        style="@style/ToolbarHome">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp">
+        <LinearLayout style="@style/ToolbarRow">
 
             <Button
                 android:id="@+id/btnInformativa"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                style="@style/ToolbarButton"
                 android:text="?"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:padding="0dp"
-                android:textAllCaps="false"
-                android:backgroundTint="#EEF2FF"
-                android:textColor="#222222" />
+                android:textStyle="bold" />
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Il tuo percorso"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                android:textColor="#222222"
-                android:gravity="center" />
+            <TextView style="@style/ToolbarTitle" />
 
             <Button
                 android:id="@+id/btnNotifiche"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:text="🔔"
-                android:textSize="20sp"
-                android:padding="0dp"
-                android:textAllCaps="false"
-                android:backgroundTint="#EEF2FF"
-                android:textColor="#222222" />
+                style="@style/ToolbarButton"
+                android:text="🔔" />
 
         </LinearLayout>
 
     </androidx.appcompat.widget.Toolbar>
 
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:fillViewport="true"
-        android:clipToPadding="false"
-        android:paddingBottom="12dp">
+    <ScrollView style="@style/PageScroll">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="20dp">
+        <LinearLayout style="@style/ContentColumn">
 
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
-                app:cardCornerRadius="14dp"
+                app:cardCornerRadius="@dimen/radius_large"
                 app:cardElevation="4dp"
-                app:cardBackgroundColor="#FFFFFF">
+                app:cardBackgroundColor="@color/white">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -95,7 +52,7 @@
                         android:text="Bentornato!"
                         android:textSize="22sp"
                         android:textStyle="bold"
-                        android:textColor="#1F2937" />
+                        android:textColor="@color/text_title" />
 
                     <TextView
                         android:id="@+id/txtEmailUtente"
@@ -103,7 +60,7 @@
                         android:layout_height="wrap_content"
                         android:text="Nome Cognome"
                         android:textSize="14sp"
-                        android:textColor="#6B7280"
+                        android:textColor="@color/text_gray_3"
                         android:layout_marginTop="4dp" />
 
                     <TextView
@@ -111,7 +68,7 @@
                         android:layout_height="wrap_content"
                         android:text="Continua il tuo percorso e scegli una sfida."
                         android:textSize="15sp"
-                        android:textColor="#555555"
+                        android:textColor="@color/text_gray_2"
                         android:layout_marginTop="12dp" />
 
                     <TextView
@@ -120,7 +77,7 @@
                         android:text="NEVER GIVE UP"
                         android:textSize="18sp"
                         android:textStyle="bold"
-                        android:textColor="#2563EB"
+                        android:textColor="@color/blue"
                         android:gravity="center"
                         android:layout_marginTop="14dp" />
 
@@ -136,12 +93,12 @@
 
                 <androidx.cardview.widget.CardView
                     android:layout_width="0dp"
-                    android:layout_height="100dp"
+                    android:layout_height="@dimen/stat_card_height"
                     android:layout_weight="1"
                     android:layout_marginEnd="8dp"
-                    app:cardCornerRadius="12dp"
+                    app:cardCornerRadius="@dimen/radius_medium"
                     app:cardElevation="3dp"
-                    app:cardBackgroundColor="#FFFFFF">
+                    app:cardBackgroundColor="@color/white">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -156,14 +113,14 @@
                             android:text="0"
                             android:textSize="26sp"
                             android:textStyle="bold"
-                            android:textColor="#2563EB" />
+                            android:textColor="@color/blue" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Giorni"
                             android:textSize="14sp"
-                            android:textColor="#666666" />
+                            android:textColor="@color/text_gray" />
 
                     </LinearLayout>
 
@@ -171,12 +128,12 @@
 
                 <androidx.cardview.widget.CardView
                     android:layout_width="0dp"
-                    android:layout_height="100dp"
+                    android:layout_height="@dimen/stat_card_height"
                     android:layout_weight="1"
                     android:layout_marginStart="8dp"
-                    app:cardCornerRadius="12dp"
+                    app:cardCornerRadius="@dimen/radius_medium"
                     app:cardElevation="3dp"
-                    app:cardBackgroundColor="#FFFFFF">
+                    app:cardBackgroundColor="@color/white">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -191,14 +148,14 @@
                             android:text="0"
                             android:textSize="26sp"
                             android:textStyle="bold"
-                            android:textColor="#16A34A" />
+                            android:textColor="@color/green" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Sfide attive"
                             android:textSize="14sp"
-                            android:textColor="#666666" />
+                            android:textColor="@color/text_gray" />
 
                     </LinearLayout>
 
@@ -207,12 +164,8 @@
             </LinearLayout>
 
             <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                style="@style/SectionTitle"
                 android:text="Le tue sfide"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:textColor="#222222"
                 android:layout_marginTop="26dp" />
 
             <TextView
@@ -220,18 +173,16 @@
                 android:layout_height="wrap_content"
                 android:text="Inizia o continua una sfida"
                 android:textSize="15sp"
-                android:textColor="#666666"
+                android:textColor="@color/text_gray"
                 android:layout_marginTop="6dp" />
 
             <androidx.cardview.widget.CardView
                 android:id="@+id/cardFumo"
+                style="@style/CardBase"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:layout_marginBottom="18dp"
-                app:cardCornerRadius="10dp"
-                app:cardElevation="4dp"
-                app:cardBackgroundColor="#FFFFFF">
+                android:layout_marginBottom="18dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -240,8 +191,8 @@
 
                     <FrameLayout
                         android:layout_width="match_parent"
-                        android:layout_height="110dp"
-                        android:background="#6C8496">
+                        android:layout_height="@dimen/challenge_image_height"
+                        android:background="@color/fumo_bg">
 
                         <ImageView
                             android:layout_width="match_parent"
@@ -260,36 +211,20 @@
                         android:paddingEnd="16dp"
                         android:paddingTop="12dp"
                         android:paddingBottom="14dp"
-                        android:background="#FFFFFF">
+                        android:background="@color/white">
 
                         <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Fumo"
-                            android:textSize="17sp"
-                            android:textStyle="bold"
-                            android:textColor="#1F2937"
-                            android:gravity="center" />
+                            style="@style/ChallengeTitle"
+                            android:text="Fumo" />
 
                         <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Respira aria pulita"
-                            android:textSize="13sp"
-                            android:textColor="#8A97A8"
-                            android:gravity="center"
-                            android:layout_marginTop="2dp" />
+                            style="@style/ChallengeSubtitle"
+                            android:text="Respira aria pulita" />
 
                         <Button
                             android:id="@+id/btnSfidaFumo"
-                            android:layout_width="match_parent"
-                            android:layout_height="46dp"
-                            android:text="Continua Sfida"
-                            android:textAllCaps="false"
-                            android:textStyle="bold"
-                            android:textColor="#FFFFFF"
-                            android:backgroundTint="#2563EB"
-                            android:layout_marginTop="12dp" />
+                            style="@style/PrimaryButton"
+                            android:text="Continua Sfida" />
 
                     </LinearLayout>
 
@@ -297,15 +232,14 @@
 
             </androidx.cardview.widget.CardView>
 
+
             <androidx.cardview.widget.CardView
                 android:id="@+id/cardAzzardo"
+                style="@style/CardBase"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:layout_marginBottom="18dp"
-                app:cardCornerRadius="10dp"
-                app:cardElevation="4dp"
-                app:cardBackgroundColor="#FFFFFF">
+                android:layout_marginBottom="18dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -314,8 +248,8 @@
 
                     <FrameLayout
                         android:layout_width="match_parent"
-                        android:layout_height="110dp"
-                        android:background="#6D846A">
+                        android:layout_height="@dimen/challenge_image_height"
+                        android:background="@color/azzardo_bg">
 
                         <ImageView
                             android:layout_width="match_parent"
@@ -334,36 +268,20 @@
                         android:paddingEnd="16dp"
                         android:paddingTop="12dp"
                         android:paddingBottom="14dp"
-                        android:background="#FFFFFF">
+                        android:background="@color/white">
 
                         <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Gioco d'azzardo"
-                            android:textSize="17sp"
-                            android:textStyle="bold"
-                            android:textColor="#1F2937"
-                            android:gravity="center" />
+                            style="@style/ChallengeTitle"
+                            android:text="Gioco d'azzardo" />
 
                         <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Smetti di scommettere"
-                            android:textSize="13sp"
-                            android:textColor="#8A97A8"
-                            android:gravity="center"
-                            android:layout_marginTop="2dp" />
+                            style="@style/ChallengeSubtitle"
+                            android:text="Smetti di scommettere" />
 
                         <Button
                             android:id="@+id/btnSfidaAzzardo"
-                            android:layout_width="match_parent"
-                            android:layout_height="46dp"
-                            android:text="Continua Sfida"
-                            android:textAllCaps="false"
-                            android:textStyle="bold"
-                            android:textColor="#FFFFFF"
-                            android:backgroundTint="#2563EB"
-                            android:layout_marginTop="12dp" />
+                            style="@style/PrimaryButton"
+                            android:text="Continua Sfida" />
 
                     </LinearLayout>
 
@@ -371,15 +289,14 @@
 
             </androidx.cardview.widget.CardView>
 
+
             <androidx.cardview.widget.CardView
                 android:id="@+id/cardMedia"
+                style="@style/CardBase"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:layout_marginBottom="18dp"
-                app:cardCornerRadius="10dp"
-                app:cardElevation="4dp"
-                app:cardBackgroundColor="#FFFFFF">
+                android:layout_marginBottom="18dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -388,8 +305,8 @@
 
                     <FrameLayout
                         android:layout_width="match_parent"
-                        android:layout_height="110dp"
-                        android:background="#F3B1C2">
+                        android:layout_height="@dimen/challenge_image_height"
+                        android:background="@color/media_bg">
 
                         <ImageView
                             android:layout_width="match_parent"
@@ -408,36 +325,20 @@
                         android:paddingEnd="16dp"
                         android:paddingTop="12dp"
                         android:paddingBottom="14dp"
-                        android:background="#FFFFFF">
+                        android:background="@color/white">
 
                         <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Social Media"
-                            android:textSize="17sp"
-                            android:textStyle="bold"
-                            android:textColor="#1F2937"
-                            android:gravity="center" />
+                            style="@style/ChallengeTitle"
+                            android:text="Social Media" />
 
                         <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Riconnettiti con la realtà"
-                            android:textSize="13sp"
-                            android:textColor="#8A97A8"
-                            android:gravity="center"
-                            android:layout_marginTop="2dp" />
+                            style="@style/ChallengeSubtitle"
+                            android:text="Riconnettiti con la realtà" />
 
                         <Button
                             android:id="@+id/btnSfidaMedia"
-                            android:layout_width="match_parent"
-                            android:layout_height="46dp"
-                            android:text="Continua Sfida"
-                            android:textAllCaps="false"
-                            android:textStyle="bold"
-                            android:textColor="#FFFFFF"
-                            android:backgroundTint="#2563EB"
-                            android:layout_marginTop="12dp" />
+                            style="@style/PrimaryButton"
+                            android:text="Continua Sfida" />
 
                     </LinearLayout>
 
@@ -445,15 +346,14 @@
 
             </androidx.cardview.widget.CardView>
 
+
             <androidx.cardview.widget.CardView
                 android:id="@+id/cardAlcol"
+                style="@style/CardBase"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:layout_marginBottom="18dp"
-                app:cardCornerRadius="10dp"
-                app:cardElevation="4dp"
-                app:cardBackgroundColor="#FFFFFF">
+                android:layout_marginBottom="18dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -462,8 +362,8 @@
 
                     <FrameLayout
                         android:layout_width="match_parent"
-                        android:layout_height="110dp"
-                        android:background="#F7C681">
+                        android:layout_height="@dimen/challenge_image_height"
+                        android:background="@color/alcol_bg">
 
                         <ImageView
                             android:layout_width="match_parent"
@@ -482,36 +382,20 @@
                         android:paddingEnd="16dp"
                         android:paddingTop="12dp"
                         android:paddingBottom="14dp"
-                        android:background="#FFFFFF">
+                        android:background="@color/white">
 
                         <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Alcol"
-                            android:textSize="17sp"
-                            android:textStyle="bold"
-                            android:textColor="#1F2937"
-                            android:gravity="center" />
+                            style="@style/ChallengeTitle"
+                            android:text="Alcol" />
 
                         <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Vivi una vita più lucida"
-                            android:textSize="13sp"
-                            android:textColor="#8A97A8"
-                            android:gravity="center"
-                            android:layout_marginTop="2dp" />
+                            style="@style/ChallengeSubtitle"
+                            android:text="Vivi una vita più lucida" />
 
                         <Button
                             android:id="@+id/btnSfidaAlcol"
-                            android:layout_width="match_parent"
-                            android:layout_height="46dp"
-                            android:text="Continua Sfida"
-                            android:textAllCaps="false"
-                            android:textStyle="bold"
-                            android:textColor="#FFFFFF"
-                            android:backgroundTint="#2563EB"
-                            android:layout_marginTop="12dp" />
+                            style="@style/PrimaryButton"
+                            android:text="Continua Sfida" />
 
                     </LinearLayout>
 
@@ -525,14 +409,9 @@
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNavHome"
-        android:layout_width="match_parent"
-        android:layout_height="88dp"
-        android:background="#FFFFFF"
-        android:paddingTop="6dp"
-        android:paddingBottom="6dp"
+        style="@style/BottomNavStyle"
         app:itemIconTint="@null"
-        app:itemTextColor="#222222"
-        app:itemIconSize="26dp"
+        app:itemTextColor="@color/text_dark"
         app:itemRippleColor="@android:color/transparent"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/menu_bottom_nav" />

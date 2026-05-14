@@ -1,5 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="app_bg">#F4F8F6</color>
+    <color name="preview_bg">#F8FAFC</color>
+    <color name="profile_bg">#F6F8FC</color>
+    <color name="white">#FFFFFF</color>
+    <color name="toolbar_button_bg">#EEF2FF</color>
+
+    <color name="text_dark">#222222</color>
+    <color name="text_title">#1F2937</color>
+    <color name="text_black_soft">#111827</color>
+    <color name="text_slate_dark">#0F172A</color>
+    <color name="text_gray">#666666</color>
+    <color name="text_gray_2">#555555</color>
+    <color name="text_gray_3">#6B7280</color>
+    <color name="text_gray_4">#8A97A8</color>
+    <color name="text_gray_5">#8A94A6</color>
+    <color name="text_gray_6">#9CA3AF</color>
+    <color name="text_slate">#64748B</color>
+    <color name="text_motivation">#334155</color>
+    <color name="arrow_gray">#CBD5E1</color>
+
+    <color name="blue">#2563EB</color>
+    <color name="blue_dark">#1E3A8A</color>
+    <color name="green">#16A34A</color>
+    <color name="green_dark">#166534</color>
+    <color name="red">#EF4444</color>
+    <color name="red_dark">#991B1B</color>
+
+    <color name="motivation_bg">#EFF6FF</color>
+    <color name="benefit_green_bg">#DCFCE7</color>
+    <color name="benefit_blue_bg">#DBEAFE</color>
+    <color name="benefit_yellow_bg">#FEF9C3</color>
+    <color name="danger_bg">#FEE2E2</color>
+
+    <color name="fumo_bg">#6C8496</color>
+    <color name="azzardo_bg">#6D846A</color>
+    <color name="media_bg">#F3B1C2</color>
+    <color name="alcol_bg">#F7C681</color>
+    <color name="login_bg">#EEEEEE</color>
+    <color name="close_button_bg">#E5E7EB</color>
 </resources>

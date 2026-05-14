@@ -2,65 +2,31 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#F4F8F6"
-    android:fitsSystemWindows="true">
+    style="@style/ScreenRoot">
 
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbarHome"
-        android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:background="#FFFFFF"
-        android:elevation="6dp">
+        style="@style/ToolbarHome">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp">
+        <LinearLayout style="@style/ToolbarRow">
 
             <Button
                 android:id="@+id/btnInformativa"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                style="@style/ToolbarButton"
                 android:text="?"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:padding="0dp"
-                android:textAllCaps="false"
-                android:backgroundTint="#EEF2FF"
-                android:textColor="#222222" />
+                android:textStyle="bold" />
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Il tuo percorso"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                android:textColor="#222222"
-                android:gravity="center" />
+            <TextView style="@style/ToolbarTitle" />
 
             <Button
                 android:id="@+id/btnNotifiche"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:text="🔔"
-                android:textSize="20sp"
-                android:padding="0dp"
-                android:textAllCaps="false"
-                android:backgroundTint="#EEF2FF"
-                android:textColor="#222222" />
+                style="@style/ToolbarButton"
+                android:text="🔔" />
 
         </LinearLayout>
 
     </androidx.appcompat.widget.Toolbar>
 
-    <!-- CENTRO COMPOSE -->
     <androidx.compose.ui.platform.ComposeView
         android:id="@+id/composeContainer"
         android:layout_width="match_parent"
@@ -69,14 +35,9 @@
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNavHome"
-        android:layout_width="match_parent"
-        android:layout_height="88dp"
-        android:background="#FFFFFF"
-        android:paddingTop="6dp"
-        android:paddingBottom="6dp"
+        style="@style/BottomNavStyle"
         app:itemIconTint="@null"
-        app:itemTextColor="#222222"
-        app:itemIconSize="26dp"
+        app:itemTextColor="@color/text_dark"
         app:itemRippleColor="@android:color/transparent"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/menu_bottom_nav" />

@@ -50,6 +50,11 @@ class ChallengeActivity : ComponentActivity() {
         viewModel.impostaSfida(tipoSfida)
         viewModel.creaSfida(tipoSfida)
 
+
+        // QUESTO IF FA PARTIRE L'ASCOLTO DELLA SFIDA ALCOL DEL VIEW MODEL
+        //fa partire l’ascolto del documento Firebase
+
+        //-------> ORA VAI SU VIEW MODEL
         if (tipoSfida == "ALCOL") {
             viewModel.ascoltaSfidaAlcol()
         }

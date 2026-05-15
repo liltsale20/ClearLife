@@ -6,7 +6,6 @@ data class AlcolChallenge(
     val id: String = "",
     val userId: String = "",
     val tipoSfida: String = "ALCOL",
-    val attiva: Boolean = true,
     val dataInizio: Timestamp? = null,
     val ultimoAggiornamento: Timestamp? = null,
 
@@ -18,5 +17,11 @@ data class AlcolChallenge(
     val soldiRisparmiati: Double = 0.0,
     val bicchieriEvitati: Int = 0,
 
-    val note: String = ""
+    val primoAccesso: Boolean = true,
+
+    val soldiRisparmiatiTotali: Double = 0.0,
+
+    val bicchieriEvitatiTotali: Int = 0,
+
+    val ricaduteTotali: Int = 0
 )

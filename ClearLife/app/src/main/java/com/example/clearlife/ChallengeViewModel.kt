@@ -57,6 +57,19 @@ class ChallengeViewModel : ViewModel() {
         )
     }
 
+    // ASCOLTASFIDAALCOL
+
+    /*
+
+            quando Firebase manda i dati della sfida alcol
+            ↓
+            li salvo dentro _alcolChallenge
+            ↓
+            Compose li osserva
+            ↓
+            la schermata si aggiorna
+     */
+
     fun ascoltaSfidaAlcol() {
         challengeRepository.ascoltaSfidaAlcol(
             onData = { sfida ->
@@ -65,6 +78,34 @@ class ChallengeViewModel : ViewModel() {
             onError = { errore ->
                 _errorMessage.value = errore
             }
+        )
+    }
+
+    fun aggiornaStatisticheCalcolateAlcol(
+        giorniSobri: Int,
+        soldiRisparmiati: Double,
+        bicchieriEvitati: Int
+    ) {
+        challengeRepository.aggiornaStatisticheCalcolateAlcol(
+            giorniSobri = giorniSobri,
+            soldiRisparmiati = soldiRisparmiati,
+            bicchieriEvitati = bicchieriEvitati,
+            onSuccess = {},
+            onError = { errore ->
+                _errorMessage.value = errore
+            }
+        )
+    }
+
+    fun registraRicadutaAlcol(
+        soldiAttuali: Double,
+        bicchieriAttuali: Int
+    ) {
+        challengeRepository.registraRicadutaAlcol(
+            soldiAttuali = soldiAttuali,
+            bicchieriAttuali = bicchieriAttuali,
+            onSuccess = {},
+            onError = { errore -> _errorMessage.value = errore }
         )
     }
 }

@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -26,6 +27,9 @@ class HomeActivity : AppCompatActivity() {
 
     private lateinit var bottomNavHome: BottomNavigationView
 
+    private lateinit var txtRisparmioTotale: TextView
+    private lateinit var txtSfideAttive: TextView
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -43,6 +47,7 @@ class HomeActivity : AppCompatActivity() {
 
         viewModel.mostraDatiUtente()
         viewModel.creaProfiloSeNonEsiste()
+        viewModel.ascoltaRiepilogoHome()
     }
 
     private fun inizializzaView() {
@@ -59,15 +64,25 @@ class HomeActivity : AppCompatActivity() {
 
         bottomNavHome = findViewById(R.id.bottomNavHome)
         bottomNavHome.itemIconTintList = null //SERVE PER FORZARE I COLORI DELLA NAVBAR
+
+        txtRisparmioTotale = findViewById(R.id.txtRisparmioTotale)
+        txtSfideAttive = findViewById(R.id.txtSfideAttive)
     }
 
     private fun setupToolbar() {
         btnInformativa.setOnClickListener {
-            // Vuoto per ora
+            AlertDialog.Builder(this)
+                .setTitle("Tutorial ClearLife")
+                .setMessage("Vuoi iniziare il tutorial dell'app?")
+                .setPositiveButton("Inizia") { _, _ ->
+                    startActivity(Intent(this, TutorialActivity::class.java))
+                }
+                .setNegativeButton("Salta", null)
+                .show()
         }
 
         btnNotifiche.setOnClickListener {
-            // Vuoto per ora
+            startActivity(Intent(this, NotificationsActivity::class.java))
         }
     }
 
@@ -80,11 +95,13 @@ class HomeActivity : AppCompatActivity() {
                     true
                 }
 
-                R.id.nav_statistiche -> {
+                R.id.nav_statistiche -> { startActivity(Intent(this, StatisticsActivity::class.java))
+                    finish()
                     true
                 }
 
-                R.id.nav_amici -> {
+                R.id.nav_amici -> { startActivity(Intent(this, FriendsActivity::class.java))
+                    finish()
                     true
                 }
 
@@ -125,6 +142,14 @@ class HomeActivity : AppCompatActivity() {
             if (shouldGo) {
                 goToMainActivity()
             }
+        }
+
+        viewModel.risparmioTotale.observe(this) { valore ->
+            txtRisparmioTotale.text = "€ %.2f".format(valore)
+        }
+
+        viewModel.sfideAttive.observe(this) { valore ->
+            txtSfideAttive.text = valore.toString()
         }
 
         viewModel.errorMessage.observe(this) { messaggio ->

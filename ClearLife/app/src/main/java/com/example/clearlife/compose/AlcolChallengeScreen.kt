@@ -1,5 +1,6 @@
 package com.example.clearlife.compose
 
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -11,15 +12,17 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.clearlife.ChallengeViewModel
+import com.example.clearlife.SosSupportActivity
+import kotlinx.coroutines.delay
 import java.util.concurrent.TimeUnit
 
 @Composable
 fun AlcolChallengeScreen(viewModel: ChallengeViewModel) {
 
     val sfida = viewModel.alcolChallenge.observeAsState().value
-
     val primoAccesso = sfida?.primoAccesso ?: true
 
     var spesaGiornaliera by remember { mutableStateOf("") }
@@ -28,16 +31,34 @@ fun AlcolChallengeScreen(viewModel: ChallengeViewModel) {
     var mostraDialogHoBevuto by remember { mutableStateOf(false) }
     var mostraModificaAbitudini by remember { mutableStateOf(false) }
 
-    val soldiTotali = sfida?.soldiRisparmiatiTotali ?: 0.0
-    val bicchieriTotali = sfida?.bicchieriEvitatiTotali ?: 0
-    val ricaduteTotali = sfida?.ricaduteTotali ?: 0
+    var nowMillis by remember { mutableStateOf(System.currentTimeMillis()) }
+
+    var soldiSpesiRicaduta by remember { mutableStateOf("") }
+    var litriBevutiRicaduta by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            nowMillis = System.currentTimeMillis()
+            delay(1000)
+        }
+    }
 
     val dataInizioMillis =
         sfida?.dataInizio?.toDate()?.time ?: System.currentTimeMillis()
 
-    val giorniSobri = TimeUnit.MILLISECONDS.toDays(
-        System.currentTimeMillis() - dataInizioMillis
-    ).toInt()
+    val differenzaMillis = nowMillis - dataInizioMillis
+
+    val giorniSobri =
+        TimeUnit.MILLISECONDS.toDays(differenzaMillis).toInt()
+
+    val oreSobrie =
+        TimeUnit.MILLISECONDS.toHours(differenzaMillis).toInt() % 24
+
+    val minutiSobri =
+        TimeUnit.MILLISECONDS.toMinutes(differenzaMillis).toInt() % 60
+
+    val secondiSobri =
+        TimeUnit.MILLISECONDS.toSeconds(differenzaMillis).toInt() % 60
 
     val soldiRisparmiati =
         giorniSobri * (sfida?.spesaGiornalieraAlcol ?: 0.0)
@@ -48,6 +69,7 @@ fun AlcolChallengeScreen(viewModel: ChallengeViewModel) {
     val bicchieriEvitati =
         (giorniSobri * bicchieriAlGiorno).toInt()
 
+    // aggiorna i campi principali del documento alcol
     LaunchedEffect(giorniSobri, soldiRisparmiati, bicchieriEvitati, primoAccesso) {
         if (!primoAccesso && sfida != null) {
             viewModel.aggiornaStatisticheCalcolateAlcol(
@@ -58,17 +80,29 @@ fun AlcolChallengeScreen(viewModel: ChallengeViewModel) {
         }
     }
 
+// genera la sottoraccolta dailyStats
+    LaunchedEffect(sfida?.dataInizio, sfida?.spesaGiornalieraAlcol, sfida?.litriGiornalieriAlcol) {
+        if (!primoAccesso && sfida?.dataInizio != null) {
+            viewModel.generaStoricoAlcolDaDataInizio(
+                dataInizioMillis = sfida.dataInizio.toDate().time,
+                spesaGiornaliera = sfida.spesaGiornalieraAlcol,
+                litriGiornalieri = sfida.litriGiornalieriAlcol
+            )
+        }
+    }
+
     if (primoAccesso) {
         AlcolSetupContent(
             spesaGiornaliera = spesaGiornaliera,
-            //onSpesaChange è semplicemente la funzione che dice: quando cambia il testo della spesa, aggiorna la variabile.
             onSpesaChange = { spesaGiornaliera = it },
             litriGiornalieri = litriGiornalieri,
-            //stessa cosa onLitriChange
             onLitriChange = { litriGiornalieri = it },
             onIniziaSfida = {
-                val spesa = spesaGiornaliera.replace(",", ".").toDoubleOrNull() ?: 0.0
-                val litri = litriGiornalieri.replace(",", ".").toDoubleOrNull() ?: 0.0
+                val spesa =
+                    spesaGiornaliera.replace(",", ".").toDoubleOrNull() ?: 0.0
+
+                val litri =
+                    litriGiornalieri.replace(",", ".").toDoubleOrNull() ?: 0.0
 
                 viewModel.aggiornaDatiAlcol(spesa, litri)
             }
@@ -76,11 +110,9 @@ fun AlcolChallengeScreen(viewModel: ChallengeViewModel) {
     } else {
         AlcolProgressContent(
             giorniSobri = giorniSobri,
-            soldiRisparmiati = soldiRisparmiati,
-            bicchieriEvitati = bicchieriEvitati,
-            soldiRisparmiatiTotali = soldiTotali,
-            bicchieriEvitatiTotali = bicchieriTotali,
-            ricaduteTotali = ricaduteTotali,
+            oreSobrie = oreSobrie,
+            minutiSobri = minutiSobri,
+            secondiSobri = secondiSobri,
             onHoBevutoClick = {
                 mostraDialogHoBevuto = true
             },
@@ -105,18 +137,59 @@ fun AlcolChallengeScreen(viewModel: ChallengeViewModel) {
                 Text("Hai bevuto?")
             },
             text = {
-                Text(
-                    "Il conteggio dei giorni sobri ripartirà da oggi. " +
-                            "I progressi precedenti resteranno salvati nelle statistiche."
-                )
+                Column {
+                    Text(
+                        "Il conteggio dei giorni sobri ripartirà da oggi. " +
+                                "I progressi precedenti resteranno salvati nelle statistiche."
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    OutlinedTextField(
+                        value = soldiSpesiRicaduta,
+                        onValueChange = {
+                            soldiSpesiRicaduta = it
+                        },
+                        label = {
+                            Text("Soldi spesi (€)")
+                        },
+                        singleLine = true
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    OutlinedTextField(
+                        value = litriBevutiRicaduta,
+                        onValueChange = {
+                            litriBevutiRicaduta = it
+                        },
+                        label = {
+                            Text("Litri bevuti")
+                        },
+                        singleLine = true
+                    )
+                }
             },
             confirmButton = {
                 Button(
                     onClick = {
+                        val soldiSpesi =
+                            soldiSpesiRicaduta.replace(",", ".").toDoubleOrNull() ?: 0.0
+
+                        val litriBevuti =
+                            litriBevutiRicaduta.replace(",", ".").toDoubleOrNull() ?: 0.0
+
                         viewModel.registraRicadutaAlcol(
+                            giorniAttuali = giorniSobri,
                             soldiAttuali = soldiRisparmiati,
-                            bicchieriAttuali = bicchieriEvitati
+                            bicchieriAttuali = bicchieriEvitati,
+                            soldiSpesiRicaduta = soldiSpesi,
+                            litriBevutiRicaduta = litriBevuti
                         )
+
+                        soldiSpesiRicaduta = ""
+                        litriBevutiRicaduta = ""
+
                         mostraDialogHoBevuto = false
                     }
                 ) {
@@ -151,8 +224,12 @@ fun AlcolChallengeScreen(viewModel: ChallengeViewModel) {
 
                     OutlinedTextField(
                         value = spesaGiornaliera,
-                        onValueChange = { spesaGiornaliera = it },
-                        label = { Text("Spesa giornaliera (€)") },
+                        onValueChange = {
+                            spesaGiornaliera = it
+                        },
+                        label = {
+                            Text("Spesa giornaliera (€)")
+                        },
                         singleLine = true
                     )
 
@@ -160,8 +237,12 @@ fun AlcolChallengeScreen(viewModel: ChallengeViewModel) {
 
                     OutlinedTextField(
                         value = litriGiornalieri,
-                        onValueChange = { litriGiornalieri = it },
-                        label = { Text("Litri bevuti al giorno") },
+                        onValueChange = {
+                            litriGiornalieri = it
+                        },
+                        label = {
+                            Text("Litri bevuti al giorno")
+                        },
                         singleLine = true
                     )
                 }
@@ -169,8 +250,11 @@ fun AlcolChallengeScreen(viewModel: ChallengeViewModel) {
             confirmButton = {
                 Button(
                     onClick = {
-                        val spesa = spesaGiornaliera.replace(",", ".").toDoubleOrNull() ?: 0.0
-                        val litri = litriGiornalieri.replace(",", ".").toDoubleOrNull() ?: 0.0
+                        val spesa =
+                            spesaGiornaliera.replace(",", ".").toDoubleOrNull() ?: 0.0
+
+                        val litri =
+                            litriGiornalieri.replace(",", ".").toDoubleOrNull() ?: 0.0
 
                         viewModel.aggiornaDatiAlcol(spesa, litri)
                         mostraModificaAbitudini = false
@@ -241,7 +325,9 @@ private fun AlcolSetupContent(
                 OutlinedTextField(
                     value = spesaGiornaliera,
                     onValueChange = onSpesaChange,
-                    label = { Text("Spesa giornaliera (€)") },
+                    label = {
+                        Text("Spesa giornaliera (€)")
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -251,7 +337,9 @@ private fun AlcolSetupContent(
                 OutlinedTextField(
                     value = litriGiornalieri,
                     onValueChange = onLitriChange,
-                    label = { Text("Litri bevuti al giorno") },
+                    label = {
+                        Text("Litri bevuti al giorno")
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -261,7 +349,9 @@ private fun AlcolSetupContent(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF7EF))
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color(0xFFEAF7EF)
+                    )
                 ) {
                     Text(
                         text = "💡 Questi dati serviranno per calcolare soldi risparmiati e bicchieri evitati.",
@@ -289,143 +379,104 @@ private fun AlcolSetupContent(
 @Composable
 private fun AlcolProgressContent(
     giorniSobri: Int,
-    soldiRisparmiati: Double,
-    bicchieriEvitati: Int,
-
-    // Totali storici salvati su Firebase.
-    // Questi NON si azzerano quando l’utente preme "Ho bevuto".
-    soldiRisparmiatiTotali: Double,
-    bicchieriEvitatiTotali: Int,
-    ricaduteTotali: Int,
-
+    oreSobrie: Int,
+    minutiSobri: Int,
+    secondiSobri: Int,
     onHoBevutoClick: () -> Unit,
     onModificaAbitudiniClick: () -> Unit
 ) {
+    val context = LocalContext.current
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFFF4F8F6))
             .verticalScroll(rememberScrollState())
-            .padding(18.dp),
+            .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = "Sfida Alcol",
-            style = MaterialTheme.typography.headlineMedium,
-            color = Color(0xFF1F2937)
-        )
-
-        Text(
-            text = "Continua così, ogni giorno conta! 💚",
-            style = MaterialTheme.typography.bodyMedium,
-            color = Color(0xFF166534)
-        )
-
         Spacer(modifier = Modifier.height(18.dp))
 
-        // CARD PRINCIPALE: streak attuale, cioè i giorni sobri correnti.
-        // Questa riparte da 0 quando l’utente preme "Ho bevuto".
+        Text(
+            text = "Alcol",
+            style = MaterialTheme.typography.headlineMedium,
+            color = Color(0xFF111827)
+        )
+
+        Spacer(modifier = Modifier.height(34.dp))
+
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(22.dp),
+            shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(24.dp),
+                    .padding(30.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("🔥", style = MaterialTheme.typography.headlineLarge)
-
                 Text(
-                    text = giorniSobri.toString(),
-                    style = MaterialTheme.typography.displayMedium,
-                    color = Color(0xFF166534)
+                    text = "Stay Strong",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = Color(0xFF111827)
                 )
 
+                Spacer(modifier = Modifier.height(8.dp))
+
                 Text(
-                    text = "Giorni sobri",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = Color(0xFF111827)
+                    text = "\"Every day is a victory.\"",
+                    color = Color(0xFF6B7280),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+
+                Spacer(modifier = Modifier.height(30.dp))
+
+                Text(
+                    text = "%02d : %02d : %02d : %02d".format(
+                        giorniSobri,
+                        oreSobrie,
+                        minutiSobri,
+                        secondiSobri
+                    ),
+                    style = MaterialTheme.typography.displaySmall,
+                    color = Color(0xFF2563EB)
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Text(
+                    text = "DAYS   HRS   MINS   SECS",
+                    color = Color(0xFF6B7280),
+                    style = MaterialTheme.typography.bodySmall
                 )
             }
         }
 
+        Spacer(modifier = Modifier.height(30.dp))
+
+        Button(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(55.dp),
+            shape = RoundedCornerShape(14.dp),
+            onClick = {
+                val intent = Intent(context, SosSupportActivity::class.java)
+                intent.putExtra("tipoSfida", "ALCOL")
+                context.startActivity(intent)
+            }
+        ) {
+            Text("SOS SUPPORT")
+        }
+
         Spacer(modifier = Modifier.height(14.dp))
 
-        // STATISTICHE DELLA STREAK ATTUALE.
-        // Dipendono dai giorni sobri correnti, quindi si azzerano dopo una ricaduta.
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            SmallStatCard(
-                modifier = Modifier.weight(1f),
-                icon = "💰",
-                value = "€ %.2f".format(soldiRisparmiati),
-                label = "Risparmiati ora"
-            )
-
-            SmallStatCard(
-                modifier = Modifier.weight(1f),
-                icon = "🥤",
-                value = bicchieriEvitati.toString(),
-                label = "Evitati ora"
-            )
-        }
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // SEZIONE TOTALI STORICI.
-        // Questi valori vengono salvati quando l’utente conferma una ricaduta.
-        Text(
-            text = "Totali storici",
-            style = MaterialTheme.typography.titleMedium,
-            color = Color(0xFF1F2937),
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            SmallStatCard(
-                modifier = Modifier.weight(1f),
-                icon = "🏦",
-                value = "€ %.2f".format(soldiRisparmiatiTotali),
-                label = "Totale salvato"
-            )
-
-            SmallStatCard(
-                modifier = Modifier.weight(1f),
-                icon = "📊",
-                value = bicchieriEvitatiTotali.toString(),
-                label = "Bicchieri totali"
-            )
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        SmallStatCard(
-            modifier = Modifier.fillMaxWidth(),
-            icon = "⚠️",
-            value = ricaduteTotali.toString(),
-            label = "Ricadute registrate"
-        )
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // Bottone ricaduta: non modifica direttamente la UI.
-        // Apre il dialog di conferma, poi il ViewModel aggiorna Firebase.
         OutlinedButton(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),
-            shape = RoundedCornerShape(15.dp),
+            shape = RoundedCornerShape(14.dp),
             onClick = onHoBevutoClick,
             colors = ButtonDefaults.outlinedButtonColors(
                 contentColor = Color(0xFFDC2626)
@@ -434,54 +485,14 @@ private fun AlcolProgressContent(
             Text("Ho bevuto")
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
-        // Modifica solo le abitudini di riferimento.
-        // Non deve azzerare i giorni sobri.
         TextButton(
             onClick = onModificaAbitudiniClick
         ) {
-            Text("✎ Modifica abitudini")
+            Text("Modifica abitudini")
         }
 
         Spacer(modifier = Modifier.height(24.dp))
-    }
-}
-
-@Composable
-private fun SmallStatCard(
-    modifier: Modifier = Modifier,
-    icon: String,
-    value: String,
-    label: String
-) {
-    Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(18.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(icon, style = MaterialTheme.typography.headlineMedium)
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = value,
-                style = MaterialTheme.typography.headlineSmall,
-                color = Color(0xFF166534)
-            )
-
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodySmall,
-                color = Color(0xFF6B7280)
-            )
-        }
     }
 }

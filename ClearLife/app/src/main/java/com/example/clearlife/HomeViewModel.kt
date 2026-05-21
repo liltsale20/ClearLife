@@ -3,8 +3,17 @@ package com.example.clearlife
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import com.example.clearlife.data.ChallengeRepository
 
 class HomeViewModel : ViewModel() {
+
+    private val challengeRepository = ChallengeRepository()
+
+    private val _risparmioTotale = MutableLiveData<Double>()
+    val risparmioTotale: LiveData<Double> = _risparmioTotale
+
+    private val _sfideAttive = MutableLiveData<Int>()
+    val sfideAttive: LiveData<Int> = _sfideAttive
 
     private val authRepository = AuthRepository()
     private val userRepository = UserRepository()
@@ -87,6 +96,18 @@ class HomeViewModel : ViewModel() {
             user = user,
             onSuccess = {
                 // Non mostro Toast inutili.
+            },
+            onError = { errore ->
+                _errorMessage.value = errore
+            }
+        )
+    }
+
+    fun ascoltaRiepilogoHome() {
+        challengeRepository.ascoltaRiepilogoHome(
+            onData = { numeroSfide, risparmio ->
+                _sfideAttive.value = numeroSfide
+                _risparmioTotale.value = risparmio
             },
             onError = { errore ->
                 _errorMessage.value = errore

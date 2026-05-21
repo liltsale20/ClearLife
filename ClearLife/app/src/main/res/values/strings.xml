@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">ClearLife</string>
+
+    <string name="social_accessibility_service_description">
+        Servizio di blocco app social di ClearLife
+    </string>
 </resources>

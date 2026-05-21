@@ -107,7 +107,7 @@
                         android:orientation="vertical">
 
                         <TextView
-                            android:id="@+id/txtGiorniTotali"
+                            android:id="@+id/txtRisparmioTotale"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="0"
@@ -118,7 +118,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Giorni"
+                            android:text="Soldi Risparmiati"
                             android:textSize="14sp"
                             android:textColor="@color/text_gray" />
 

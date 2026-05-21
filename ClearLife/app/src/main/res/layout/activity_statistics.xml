@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    style="@style/ScreenRoot">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbarHome"
+        style="@style/ToolbarHome">
+
+        <LinearLayout style="@style/ToolbarRow">
+
+            <Button
+                android:id="@+id/btnInformativa"
+                style="@style/ToolbarButton"
+                android:text="?"
+                android:textStyle="bold" />
+
+            <TextView style="@style/ToolbarTitle" />
+
+            <Button
+                android:id="@+id/btnNotifiche"
+                style="@style/ToolbarButton"
+                android:text="🔔" />
+
+        </LinearLayout>
+
+    </androidx.appcompat.widget.Toolbar>
+
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/composeContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavHome"
+        style="@style/BottomNavStyle"
+        app:itemIconTint="@null"
+        app:itemTextColor="@color/text_dark"
+        app:itemRippleColor="@android:color/transparent"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/menu_bottom_nav" />
+
+</LinearLayout>

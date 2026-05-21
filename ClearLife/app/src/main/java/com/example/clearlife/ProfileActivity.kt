@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
+import androidx.compose.ui.platform.ComposeView
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
@@ -20,10 +21,13 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.firebase.auth.GoogleAuthProvider
 import kotlinx.coroutines.launch
+import com.example.clearlife.compose.MedaglieObiettivi
+import com.example.clearlife.FriendsViewModel
 
 class ProfileActivity : AppCompatActivity() {
 
     private lateinit var viewModel: ProfileViewModel
+    private lateinit var viewModelPerMedaglie : FriendsViewModel
     private lateinit var credentialManager: CredentialManager
 
     private lateinit var btnImpostazioniAccount: CardView
@@ -47,7 +51,21 @@ class ProfileActivity : AppCompatActivity() {
         viewModel = ViewModelProvider(this)[ProfileViewModel::class.java]
         credentialManager = CredentialManager.create(this)
 
+        viewModelPerMedaglie = ViewModelProvider(this)[FriendsViewModel::class.java]
+        viewModelPerMedaglie.ascoltaNotifiche()
+
+
         setContentView(R.layout.activity_profile)
+
+        val composeMedaglie = findViewById<ComposeView>(R.id.composeMedaglieObiettivi)
+
+        viewModelPerMedaglie.notifiche.observe(this) { notifiche ->
+            composeMedaglie.setContent {
+                MedaglieObiettivi(
+                    notifiche = notifiche
+                )
+            }
+        }
 
         //Poi colleghi le variabili agli elementi XML:
 
@@ -130,11 +148,18 @@ class ProfileActivity : AppCompatActivity() {
 
     private fun setupToolbar() {
         btnInformativa.setOnClickListener {
-            // Vuoto per ora
+            AlertDialog.Builder(this)
+                .setTitle("Tutorial ClearLife")
+                .setMessage("Vuoi iniziare il tutorial dell'app?")
+                .setPositiveButton("Inizia") { _, _ ->
+                    startActivity(Intent(this, TutorialActivity::class.java))
+                }
+                .setNegativeButton("Salta", null)
+                .show()
         }
 
         btnNotifiche.setOnClickListener {
-            // Vuoto per ora
+            startActivity(Intent(this, NotificationsActivity::class.java))
         }
     }
 
@@ -148,11 +173,13 @@ class ProfileActivity : AppCompatActivity() {
                     true
                 }
 
-                R.id.nav_statistiche -> {
+                R.id.nav_statistiche -> { startActivity(Intent(this, StatisticsActivity::class.java))
+                    finish()
                     true
                 }
 
-                R.id.nav_amici -> {
+                R.id.nav_amici -> { startActivity(Intent(this, FriendsActivity::class.java))
+                    finish()
                     true
                 }
 

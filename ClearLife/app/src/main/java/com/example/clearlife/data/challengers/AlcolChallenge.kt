@@ -21,7 +21,5 @@ data class AlcolChallenge(
 
     val soldiRisparmiatiTotali: Double = 0.0,
 
-    val bicchieriEvitatiTotali: Int = 0,
-
-    val ricaduteTotali: Int = 0
+    val bicchieriEvitatiTotali: Int = 0
 )

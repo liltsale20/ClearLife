@@ -58,14 +58,25 @@ class ChallengeActivity : ComponentActivity() {
         if (tipoSfida == "ALCOL") {
             viewModel.ascoltaSfidaAlcol()
         }
+        if (tipoSfida == "FUMO"){
+            viewModel.ascoltaSfidaFumo()
+        }
+        if (tipoSfida=="SOCIAL")
+        {
+            viewModel.ascoltaSfidaSocial()
+        }
+        if (tipoSfida=="AZZARDO")
+        {
+            viewModel.ascoltaSfidaAzzardo()
+        }
 
         val composeContainer = findViewById<ComposeView>(R.id.composeContainer)
 
         composeContainer.setContent {
             when (tipoSfida) {
-                "FUMO" -> FumoChallengeScreen()
-                "AZZARDO" -> AzzardoChallengeScreen()
-                "SOCIAL" -> SocialChallengeScreen()
+                "FUMO" -> FumoChallengeScreen(viewModel)
+                "AZZARDO" -> AzzardoChallengeScreen(viewModel)
+                "SOCIAL" -> SocialChallengeScreen(viewModel)
                 "ALCOL" -> AlcolChallengeScreen(viewModel)
                 else -> finish()
             }
@@ -92,7 +103,8 @@ class ChallengeActivity : ComponentActivity() {
                     true
                 }
 
-                R.id.nav_statistiche -> {
+                R.id.nav_statistiche -> { startActivity(Intent(this, StatisticsActivity::class.java))
+                    finish()
                     true
                 }
 

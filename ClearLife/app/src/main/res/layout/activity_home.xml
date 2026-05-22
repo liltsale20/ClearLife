@@ -37,7 +37,7 @@
                 android:layout_marginTop="18dp"
                 app:cardCornerRadius="@dimen/radius_large"
                 app:cardElevation="4dp"
-                app:cardBackgroundColor="@color/white">
+                app:cardBackgroundColor="@color/card_bg">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -98,7 +98,7 @@
                     android:layout_marginEnd="8dp"
                     app:cardCornerRadius="@dimen/radius_medium"
                     app:cardElevation="3dp"
-                    app:cardBackgroundColor="@color/white">
+                    app:cardBackgroundColor="@color/card_bg">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -133,7 +133,7 @@
                     android:layout_marginStart="8dp"
                     app:cardCornerRadius="@dimen/radius_medium"
                     app:cardElevation="3dp"
-                    app:cardBackgroundColor="@color/white">
+                    app:cardBackgroundColor="@color/card_bg">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -211,7 +211,7 @@
                         android:paddingEnd="16dp"
                         android:paddingTop="12dp"
                         android:paddingBottom="14dp"
-                        android:background="@color/white">
+                        android:background="@color/card_bg">
 
                         <TextView
                             style="@style/ChallengeTitle"
@@ -231,7 +231,6 @@
                 </LinearLayout>
 
             </androidx.cardview.widget.CardView>
-
 
             <androidx.cardview.widget.CardView
                 android:id="@+id/cardAzzardo"
@@ -268,7 +267,7 @@
                         android:paddingEnd="16dp"
                         android:paddingTop="12dp"
                         android:paddingBottom="14dp"
-                        android:background="@color/white">
+                        android:background="@color/card_bg">
 
                         <TextView
                             style="@style/ChallengeTitle"
@@ -288,7 +287,6 @@
                 </LinearLayout>
 
             </androidx.cardview.widget.CardView>
-
 
             <androidx.cardview.widget.CardView
                 android:id="@+id/cardMedia"
@@ -325,7 +323,7 @@
                         android:paddingEnd="16dp"
                         android:paddingTop="12dp"
                         android:paddingBottom="14dp"
-                        android:background="@color/white">
+                        android:background="@color/card_bg">
 
                         <TextView
                             style="@style/ChallengeTitle"
@@ -345,7 +343,6 @@
                 </LinearLayout>
 
             </androidx.cardview.widget.CardView>
-
 
             <androidx.cardview.widget.CardView
                 android:id="@+id/cardAlcol"
@@ -382,7 +379,7 @@
                         android:paddingEnd="16dp"
                         android:paddingTop="12dp"
                         android:paddingBottom="14dp"
-                        android:background="@color/white">
+                        android:background="@color/card_bg">
 
                         <TextView
                             style="@style/ChallengeTitle"
@@ -411,7 +408,7 @@
         android:id="@+id/bottomNavHome"
         style="@style/BottomNavStyle"
         app:itemIconTint="@null"
-        app:itemTextColor="@color/text_dark"
+        app:itemTextColor="@color/text_black_soft"
         app:itemRippleColor="@android:color/transparent"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/menu_bottom_nav" />

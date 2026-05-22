@@ -5,6 +5,7 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,12 +24,27 @@ import com.example.clearlife.ChallengeViewModel
 import com.example.clearlife.SosSupportActivity
 import kotlinx.coroutines.delay
 import java.util.concurrent.TimeUnit
-import android.util.Log
 
 data class AzzardoAppItem(
     val nome: String,
     val packageName: String
 )
+
+@Composable
+private fun appBackgroundColor() =
+    if (isSystemInDarkTheme()) Color(0xFF0F172A) else Color(0xFFF4F8F6)
+
+@Composable
+private fun appCardColor() =
+    if (isSystemInDarkTheme()) Color(0xFF1E293B) else Color.White
+
+@Composable
+private fun appTextPrimary() =
+    if (isSystemInDarkTheme()) Color(0xFFF8FAFC) else Color(0xFF111827)
+
+@Composable
+private fun appTextSecondary() =
+    if (isSystemInDarkTheme()) Color(0xFFCBD5E1) else Color(0xFF6B7280)
 
 @Composable
 fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
@@ -42,7 +58,6 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
     var mostraBloccoApp by remember { mutableStateOf(false) }
 
     var soldiSpesiRicaduta by remember { mutableStateOf("") }
-
     var nowMillis by remember { mutableStateOf(System.currentTimeMillis()) }
 
     LaunchedEffect(Unit) {
@@ -144,12 +159,8 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
 
     if (mostraDialogHoGiocato) {
         AlertDialog(
-            onDismissRequest = {
-                mostraDialogHoGiocato = false
-            },
-            title = {
-                Text("Hai giocato?")
-            },
+            onDismissRequest = { mostraDialogHoGiocato = false },
+            title = { Text("Hai giocato?") },
             text = {
                 Column {
                     Text(
@@ -161,12 +172,8 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
 
                     OutlinedTextField(
                         value = soldiSpesiRicaduta,
-                        onValueChange = {
-                            soldiSpesiRicaduta = it
-                        },
-                        label = {
-                            Text("Soldi spesi (€)")
-                        },
+                        onValueChange = { soldiSpesiRicaduta = it },
+                        label = { Text("Soldi spesi (€)") },
                         singleLine = true
                     )
                 }
@@ -191,11 +198,7 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
                 }
             },
             dismissButton = {
-                TextButton(
-                    onClick = {
-                        mostraDialogHoGiocato = false
-                    }
-                ) {
+                TextButton(onClick = { mostraDialogHoGiocato = false }) {
                     Text("Annulla")
                 }
             }
@@ -204,12 +207,8 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
 
     if (mostraModificaAbitudini) {
         AlertDialog(
-            onDismissRequest = {
-                mostraModificaAbitudini = false
-            },
-            title = {
-                Text("Modifica abitudini")
-            },
+            onDismissRequest = { mostraModificaAbitudini = false },
+            title = { Text("Modifica abitudini") },
             text = {
                 Column {
                     Text("Questa modifica non azzera i tuoi giorni senza gioco.")
@@ -218,12 +217,8 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
 
                     OutlinedTextField(
                         value = spesaGiornaliera,
-                        onValueChange = {
-                            spesaGiornaliera = it
-                        },
-                        label = {
-                            Text("Spesa giornaliera (€)")
-                        },
+                        onValueChange = { spesaGiornaliera = it },
+                        label = { Text("Spesa giornaliera (€)") },
                         singleLine = true
                     )
                 }
@@ -245,11 +240,7 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
                 }
             },
             dismissButton = {
-                TextButton(
-                    onClick = {
-                        mostraModificaAbitudini = false
-                    }
-                ) {
+                TextButton(onClick = { mostraModificaAbitudini = false }) {
                     Text("Chiudi")
                 }
             }
@@ -266,7 +257,7 @@ private fun AzzardoSetupContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF4F8F6))
+            .background(appBackgroundColor())
             .verticalScroll(rememberScrollState())
             .padding(22.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -283,12 +274,12 @@ private fun AzzardoSetupContent(
         Text(
             text = "Sfida Gioco d'Azzardo",
             style = MaterialTheme.typography.headlineMedium,
-            color = Color(0xFF111827)
+            color = appTextPrimary()
         )
 
         Text(
             text = "Imposta quanto spendevi mediamente al giorno.",
-            color = Color(0xFF6B7280)
+            color = appTextSecondary()
         )
 
         Spacer(modifier = Modifier.height(28.dp))
@@ -296,16 +287,14 @@ private fun AzzardoSetupContent(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = appCardColor()),
             elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
                 OutlinedTextField(
                     value = spesaGiornaliera,
                     onValueChange = onSpesaChange,
-                    label = {
-                        Text("Spesa giornaliera (€)")
-                    },
+                    label = { Text("Spesa giornaliera (€)") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -358,7 +347,7 @@ private fun AzzardoProgressContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF4F8F6))
+            .background(appBackgroundColor())
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -368,7 +357,7 @@ private fun AzzardoProgressContent(
         Text(
             text = "Gioco d'Azzardo",
             style = MaterialTheme.typography.headlineMedium,
-            color = Color(0xFF111827)
+            color = appTextPrimary()
         )
 
         Spacer(modifier = Modifier.height(34.dp))
@@ -376,7 +365,7 @@ private fun AzzardoProgressContent(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = appCardColor()),
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
             Column(
@@ -388,14 +377,14 @@ private fun AzzardoProgressContent(
                 Text(
                     text = "Stay Strong",
                     style = MaterialTheme.typography.headlineSmall,
-                    color = Color(0xFF111827)
+                    color = appTextPrimary()
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
                     text = "\"Ogni giorno libero è una vittoria.\"",
-                    color = Color(0xFF6B7280)
+                    color = appTextSecondary()
                 )
 
                 Spacer(modifier = Modifier.height(30.dp))
@@ -415,7 +404,7 @@ private fun AzzardoProgressContent(
 
                 Text(
                     text = "DAYS   HRS   MINS   SECS",
-                    color = Color(0xFF6B7280),
+                    color = appTextSecondary(),
                     style = MaterialTheme.typography.bodySmall
                 )
 
@@ -474,9 +463,7 @@ private fun AzzardoProgressContent(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        TextButton(
-            onClick = onModificaAbitudiniClick
-        ) {
+        TextButton(onClick = onModificaAbitudiniClick) {
             Text("Modifica abitudini")
         }
 
@@ -527,7 +514,7 @@ private fun AzzardoBloccoAppContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF4F8F6))
+            .background(appBackgroundColor())
             .verticalScroll(rememberScrollState())
             .padding(22.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -544,14 +531,14 @@ private fun AzzardoBloccoAppContent(
         Text(
             text = "🎰 Blocca app di gioco",
             style = MaterialTheme.typography.headlineMedium,
-            color = Color(0xFF111827)
+            color = appTextPrimary()
         )
 
         Spacer(Modifier.height(8.dp))
 
         Text(
             text = "Scegli le app di scommesse e gioco d'azzardo che vuoi bloccare.",
-            color = Color(0xFF6B7280)
+            color = appTextSecondary()
         )
 
         Spacer(Modifier.height(24.dp))
@@ -559,7 +546,7 @@ private fun AzzardoBloccoAppContent(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White)
+            colors = CardDefaults.cardColors(containerColor = appCardColor())
         ) {
             Row(
                 modifier = Modifier
@@ -570,12 +557,13 @@ private fun AzzardoBloccoAppContent(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Blocco attivo",
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium,
+                        color = appTextPrimary()
                     )
 
                     Text(
                         text = "Se attivo, le app selezionate verranno bloccate.",
-                        color = Color(0xFF6B7280)
+                        color = appTextSecondary()
                     )
                 }
 
@@ -677,7 +665,7 @@ private fun AzzardoAppRow(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = appCardColor()),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Row(
@@ -705,12 +693,12 @@ private fun AzzardoAppRow(
                 Text(
                     text = app.nome,
                     style = MaterialTheme.typography.titleMedium,
-                    color = Color(0xFF111827)
+                    color = appTextPrimary()
                 )
 
                 Text(
                     text = app.packageName,
-                    color = Color(0xFF9CA3AF),
+                    color = if (isSystemInDarkTheme()) Color(0xFF94A3B8) else Color(0xFF9CA3AF),
                     style = MaterialTheme.typography.bodySmall
                 )
             }

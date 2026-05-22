@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.ui.platform.ComposeView
 import com.example.clearlife.compose.AlcolChallengeScreen
 import com.example.clearlife.compose.AzzardoChallengeScreen
@@ -14,7 +15,7 @@ import com.example.clearlife.compose.FumoChallengeScreen
 import com.example.clearlife.compose.SocialChallengeScreen
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
-class ChallengeActivity : ComponentActivity() {
+class ChallengeActivity : AppCompatActivity() {
 
     private val viewModel: ChallengeViewModel by viewModels()
 

@@ -4,14 +4,14 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.Toast
-import androidx.activity.ComponentActivity
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.ui.platform.ComposeView
 import com.example.clearlife.compose.FriendsScreen
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
-class FriendsActivity : ComponentActivity() {
+class FriendsActivity : AppCompatActivity() {
 
     private val viewModel: FriendsViewModel by viewModels()
 
@@ -39,9 +39,6 @@ class FriendsActivity : ComponentActivity() {
         viewModel.ascoltaRichiesteRicevute()
         viewModel.ascoltaNotifiche()
         viewModel.ascoltaAmici()
-
-        //GESTIONE CLASSIFICHE
-
         viewModel.ascoltaClassificheAmici()
 
         val composeContainer = findViewById<ComposeView>(R.id.composeContainer)

@@ -1,6 +1,8 @@
 package com.example.clearlife.compose.Tutorial
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -12,8 +14,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
@@ -27,108 +29,171 @@ private data class TutorialPage(
 )
 
 @Composable
+private fun tutorialBackgroundColor(): Color =
+    if (isSystemInDarkTheme()) Color(0xFF0F172A) else Color(0xFFF4F8F6)
+
+@Composable
+private fun tutorialCardColor(): Color =
+    if (isSystemInDarkTheme()) Color(0xFF1E293B) else Color.White
+
+@Composable
+private fun tutorialTextPrimary(): Color =
+    if (isSystemInDarkTheme()) Color(0xFFF8FAFC) else Color(0xFF111827)
+
+@Composable
+private fun tutorialTextSecondary(): Color =
+    if (isSystemInDarkTheme()) Color(0xFFCBD5E1) else Color(0xFF6B7280)
+
+@Composable
+private fun tutorialTextMuted(): Color =
+    if (isSystemInDarkTheme()) Color(0xFF94A3B8) else Color(0xFF94A3B8)
+
+@Composable
+private fun tutorialToolbarButtonColor(): Color =
+    if (isSystemInDarkTheme()) Color(0xFF334155) else Color(0xFFEFF3FF)
+
+@Composable
+private fun tutorialSoftPurpleColor(): Color =
+    if (isSystemInDarkTheme()) Color(0xFF312E81) else Color(0xFFEDE9FE)
+
+@Composable
+private fun tutorialSoftBlueColor(): Color =
+    if (isSystemInDarkTheme()) Color(0xFF1E3A8A) else Color(0xFFEFF6FF)
+
+@Composable
+private fun tutorialDangerSoftColor(): Color =
+    if (isSystemInDarkTheme()) Color(0xFF7F1D1D) else Color(0xFFFFE4E6)
+
+@Composable
+private fun tutorialDividerColor(): Color =
+    if (isSystemInDarkTheme()) Color(0xFF475569) else Color(0xFFE5E7EB)
+
+@Composable
+private fun tutorialAxisColor(): Color =
+    if (isSystemInDarkTheme()) Color(0xFF64748B) else Color(0xFFCBD5E1)
+
+@Composable
+private fun tutorialBlueColor(): Color =
+    if (isSystemInDarkTheme()) Color(0xFF60A5FA) else Color(0xFF2563EB)
+
+@Composable
+private fun tutorialPurpleColor(): Color =
+    if (isSystemInDarkTheme()) Color(0xFFC4B5FD) else Color(0xFF6D55B3)
+
+@Composable
+private fun tutorialMiniStatColor(): Color =
+    if (isSystemInDarkTheme()) Color(0xFF334155) else Color(0xFFEDE7F0)
+
+
+@Composable
 fun TutorialScreen(
     onFinish: () -> Unit
 ) {
     var currentPage by remember { mutableIntStateOf(0) }
 
     val pages = listOf(
-        TutorialPage("Home", "Impara dove iniziare o continuare una sfida."),
-        TutorialPage("Sfida", "Scopri come controllare il tuo percorso."),
+        TutorialPage("Home", "Scegli una sfida e premi Continua Sfida."),
+        TutorialPage("Sfida -", "Controlla timer, SOS, risparmio e ricadute."),
         TutorialPage("Social Media", "Blocca le app e proteggi i tuoi giorni."),
         TutorialPage("Gioco d'Azzardo", "Gestisci il blocco delle app di gioco."),
         TutorialPage("SOS Support", "Usa il supporto quando senti un impulso."),
-        TutorialPage("Statistiche", "Leggi i tuoi progressi nel tempo."),
-        TutorialPage("Richieste", "Cerca utenti e gestisci le richieste."),
-        TutorialPage("Classifiche", "Scegli una sfida e confrontati con gli amici."),
-        TutorialPage("Profilo", "Gestisci account e impostazioni.")
+        TutorialPage("Statistiche", "Leggi progressi, richieste, amici e grafici."),
+        TutorialPage("Richieste", "Gestisci richieste ricevute e amici."),
+        TutorialPage("Classifiche", "Confronta i progressi con gli amici."),
+        TutorialPage("Profilo", "Gestisci account, impostazioni e medaglie."),
+        TutorialPage("Notifiche", "Campanella: richieste e obiettivi raggiunti.")
     )
 
-    Scaffold(
-        containerColor = Color(0xFFF4F8F6),
-        topBar = { TutorialTopBar() },
-        bottomBar = { TutorialBottomBar(selectedPage = currentPage) }
-    ) { padding ->
-
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 12.dp)
-        ) {
-            Spacer(Modifier.height(10.dp))
-
-            Text(
-                text = "${currentPage + 1} / ${pages.size}",
-                modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFF6D55B3),
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(Modifier.height(8.dp))
-
-            Text(
-                text = pages[currentPage].title,
-                modifier = Modifier.fillMaxWidth(),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                color = Color(0xFF111827)
-            )
-
-            Spacer(Modifier.height(4.dp))
-
-            Text(
-                text = pages[currentPage].subtitle,
-                modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFF6B7280),
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(Modifier.height(16.dp))
-
-            Box(
+    CompositionLocalProvider(LocalContentColor provides tutorialTextPrimary()) {
+        Scaffold(
+            containerColor = tutorialBackgroundColor(),
+            contentColor = tutorialTextPrimary(),
+            topBar = { TutorialTopBar(onBellClick = { currentPage = 9 }) },
+            bottomBar = { TutorialBottomBar(selectedPage = currentPage) }
+        ) { padding ->
+            Column(
                 modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(horizontal = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                when (currentPage) {
-                    0 -> TutorialHomePage()
-                    1 -> TutorialChallengePage()
-                    2 -> TutorialSocialMediaPage()
-                    3 -> TutorialGamblingPage()
-                    4 -> TutorialSosPage()
-                    5 -> TutorialStatsPage()
-                    6 -> TutorialFriendRequestsPage()
-                    7 -> TutorialFriendRankingPage()
-                    8 -> TutorialProfilePage()
+                Spacer(Modifier.height(10.dp))
+
+                Text(
+                    text = "${currentPage + 1} / ${pages.size}",
+                    modifier = Modifier.fillMaxWidth(),
+                    color = tutorialPurpleColor(),
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(Modifier.height(8.dp))
+
+                Text(
+                    text = pages[currentPage].title,
+                    modifier = Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    color = tutorialTextPrimary()
+                )
+
+                Spacer(Modifier.height(4.dp))
+
+                Text(
+                    text = pages[currentPage].subtitle,
+                    modifier = Modifier.fillMaxWidth(),
+                    color = tutorialTextSecondary(),
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(Modifier.height(16.dp))
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    when (currentPage) {
+                        0 -> TutorialHomePage()
+                        1 -> TutorialChallengePage()
+                        2 -> TutorialSocialMediaPage()
+                        3 -> TutorialGamblingPage()
+                        4 -> TutorialSosPage()
+                        5 -> TutorialStatsPage()
+                        6 -> TutorialFriendRequestsPage()
+                        7 -> TutorialFriendRankingPage()
+                        8 -> TutorialProfilePage()
+                        9 -> TutorialNotificationsPage()
+                    }
                 }
+
+                PageDots(currentPage = currentPage, totalPages = pages.size)
+
+                TutorialNavigationButtons(
+                    currentPage = currentPage,
+                    lastPage = pages.lastIndex,
+                    onBack = { if (currentPage > 0) currentPage-- },
+                    onNext = {
+                        if (currentPage == pages.lastIndex) onFinish()
+                        else currentPage++
+                    }
+                )
             }
-
-            PageDots(currentPage = currentPage, totalPages = pages.size)
-
-            TutorialNavigationButtons(
-                currentPage = currentPage,
-                lastPage = pages.lastIndex,
-                onBack = { currentPage-- },
-                onNext = {
-                    if (currentPage == pages.lastIndex) onFinish()
-                    else currentPage++
-                }
-            )
         }
     }
 }
 
 @Composable
-private fun TutorialTopBar() {
+private fun TutorialTopBar(onBellClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(58.dp)
-            .background(Color(0xFFF4F8F6))
+            .background(tutorialBackgroundColor())
             .padding(horizontal = 22.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
@@ -139,521 +204,251 @@ private fun TutorialTopBar() {
             text = "Tutorial ClearLife",
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFF202124),
+            color = tutorialTextPrimary(),
             textAlign = TextAlign.Center
         )
 
-        HeaderButton("🔔")
+        HeaderButton("🔔", onClick = onBellClick)
     }
 }
 
 @Composable
-private fun HeaderButton(text: String) {
+private fun HeaderButton(text: String, onClick: () -> Unit = {}) {
     Surface(
         modifier = Modifier.size(width = 42.dp, height = 34.dp),
-        color = Color(0xFFEFF3FF),
+        color = tutorialToolbarButtonColor(),
+        contentColor = tutorialTextPrimary(),
         shape = RoundedCornerShape(9.dp),
-        shadowElevation = 1.dp
+        shadowElevation = 2.dp,
+        onClick = onClick
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Text(
-                text = text,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
+            Text(text = text, color = tutorialTextPrimary(), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         }
     }
 }
 
 @Composable
-private fun TutorialHint(
-    step: String,
-    title: String,
-    text: String
-) {
+private fun TutorialHint(step: String, title: String, text: String) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFEDE9FE)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(
+                    Brush.linearGradient(listOf(tutorialSoftPurpleColor(), tutorialSoftBlueColor()))
+                )
                 .padding(horizontal = 18.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = step,
-                color = Color(0xFF6D55B3),
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
-
+            Text(step, color = tutorialPurpleColor(), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
-
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF111827),
-                textAlign = TextAlign.Center
-            )
-
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = tutorialTextPrimary(), textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
-
-            Text(
-                text = text,
-                color = Color(0xFF4B5563),
-                textAlign = TextAlign.Center
-            )
+            Text(text, color = tutorialTextSecondary(), textAlign = TextAlign.Center)
         }
     }
 }
 
 @Composable
 private fun TutorialHomePage() {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         TutorialHint(
             step = "PASSO 1",
             title = "Scegli o continua una sfida",
-            text = "Nella Home trovi tutte le sfide disponibili. Tocca una card per entrare nella sfida e continuare il percorso."
+            text = "Nella Home tocchi una card, entri nella sfida e continui il percorso. Tutti i valori del tutorial restano generici."
         )
-
         Spacer(Modifier.height(14.dp))
 
         AppCard {
-            Text(
-                text = "Bentornato!",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
-
+            Text("Bentornato!", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = tutorialTextPrimary(), textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
-
-            Text(
-                text = "Continua il tuo percorso e scegli una sfida.",
-                color = Color(0xFF6B7280),
-                textAlign = TextAlign.Center
-            )
-
+            Text("Continua il tuo percorso e scegli una sfida.", color = tutorialTextSecondary(), textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
-
-            Text(
-                text = "NEVER GIVE UP",
-                color = Color(0xFF2563EB),
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
+            Text("NEVER GIVE UP", color = tutorialBlueColor(), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         }
 
         Spacer(Modifier.height(12.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             MiniStat(value = "-", label = "Giorni", modifier = Modifier.weight(1f))
             MiniStat(value = "-", label = "Sfide", modifier = Modifier.weight(1f))
         }
 
         Spacer(Modifier.height(14.dp))
-
-        Text(
-            text = "⬇ Tocca una sfida per continuare",
-            color = Color(0xFF6D55B3),
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
-        )
-
+        Text("⬇ Tocca una sfida per continuare", color = tutorialPurpleColor(), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Spacer(Modifier.height(10.dp))
-
         ChallengeCard()
-
         Spacer(Modifier.height(12.dp))
-
         AlcoholCard()
-
         Spacer(Modifier.height(12.dp))
-
         SocialMediaCard()
-
         Spacer(Modifier.height(12.dp))
-
         GamblingCard()
     }
 }
 
 @Composable
 private fun TutorialChallengePage() {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         TutorialHint(
             step = "PASSO 2",
             title = "Controlla la sfida attiva",
-            text = "Qui vedi il timer della sfida: giorni, ore, minuti e secondi. Se la sfida prevede un risparmio, verrà mostrato anche il totale risparmiato."
+            text = "Qui vedi dati generici della sfida: giorni, ore, minuti, secondi, risparmio e pulsante SOS."
         )
 
         Spacer(Modifier.height(16.dp))
-
-        Text(
-            text = "Alcol",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
-        )
-
+        Text("Sfida -", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = tutorialTextPrimary(), textAlign = TextAlign.Center)
         Spacer(Modifier.height(14.dp))
 
         AppCard {
-            Text(
-                text = "Stay Strong",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
-
+            Text("Stay Strong", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = tutorialTextPrimary(), textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
-
-            Text(
-                text = "\"Ogni giorno è una vittoria.\"",
-                color = Color(0xFF6B7280),
-                textAlign = TextAlign.Center
-            )
-
+            Text("\"Ogni giorno è una vittoria.\"", color = tutorialTextSecondary(), textAlign = TextAlign.Center)
             Spacer(Modifier.height(22.dp))
-
-            CleanTimerText("12 : 08 : 30 : 00")
-
-            Text(
-                text = "GIORNI   ORE   MIN   SEC",
-                color = Color(0xFF6B7280),
-                textAlign = TextAlign.Center
-            )
-
+            CleanTimerText("- : - : - : -")
+            Text("GIORNI   ORE   MIN   SEC", color = tutorialTextSecondary(), textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
-
-            Text(
-                text = "€ - risparmiati",
-                color = Color(0xFF00A63E),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
+            Text("€ - risparmiati", color = Color(0xFF00A63E), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         }
 
         Spacer(Modifier.height(14.dp))
-
-        Text(
-            text = "⬇ Premi SOS quando senti un impulso",
-            color = Color(0xFF6D55B3),
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
-        )
-
+        Text("⬇ Premi SOS quando senti un impulso", color = tutorialPurpleColor(), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
 
         Button(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp),
+            modifier = Modifier.fillMaxWidth().height(48.dp),
             onClick = {},
             shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6D55B3))
-        ) {
-            Text("SOS SUPPORT", fontWeight = FontWeight.Bold)
-        }
+            colors = ButtonDefaults.buttonColors(containerColor = tutorialPurpleColor())
+        ) { Text("SOS SUPPORT", fontWeight = FontWeight.Bold) }
 
         Spacer(Modifier.height(8.dp))
-
         OutlinedButton(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp),
             onClick = {},
-            shape = RoundedCornerShape(12.dp)
+            shape = RoundedCornerShape(12.dp),
+            border = BorderStroke(
+                width = 1.dp,
+                color = if (isSystemInDarkTheme()) Color.White else Color.Red
+            ),
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = if (isSystemInDarkTheme()) Color.White else Color.Red
+            )
         ) {
-            Text("Ho bevuto", color = Color.Red)
+            Text(
+                "Ho ceduto",
+                color = if (isSystemInDarkTheme()) Color.White else Color.Red
+            )
         }
-
         Spacer(Modifier.height(8.dp))
-
-        Text(
-            text = "Usa questo pulsante solo per registrare una ricaduta.",
-            color = Color(0xFF6B7280),
-            textAlign = TextAlign.Center
-        )
+        Text("Usa questo pulsante solo per registrare una ricaduta.", color = tutorialTextSecondary(), textAlign = TextAlign.Center)
     }
 }
 
 @Composable
 private fun TutorialSocialMediaPage() {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         TutorialHint(
             step = "PASSO 3",
             title = "Blocca le app",
-            text = "Nella sfida Social Media premi “Blocca app”, poi seleziona le app da bloccare. Quando il blocco è attivo, il timer continua. Se disattivi il blocco, registri una ricaduta e perdi i giorni accumulati."
+            text = "Premi Blocca app, seleziona le app e mantieni il blocco attivo per proteggere i progressi."
         )
-
         Spacer(Modifier.height(16.dp))
-
-        Text(
-            text = "Social Media",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
-        )
-
+        Text("Social Media", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Spacer(Modifier.height(14.dp))
 
         AppCard {
-            Text(
-                text = "Stay Focused",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
-
+            Text("Stay Focused", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = tutorialTextPrimary(), textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
-
-            Text(
-                text = "\"Riprendi il controllo della tua attenzione.\"",
-                color = Color(0xFF6B7280),
-                textAlign = TextAlign.Center
-            )
-
+            Text("\"Riprendi il controllo della tua attenzione.\"", color = tutorialTextSecondary(), textAlign = TextAlign.Center)
             Spacer(Modifier.height(22.dp))
-
-            CleanTimerText("30 : 14 : 25 : 10")
-
-            Text(
-                text = "GIORNI   ORE   MIN   SEC",
-                color = Color(0xFF6B7280),
-                textAlign = TextAlign.Center
-            )
-
+            CleanTimerText("- : - : - : -")
+            Text("GIORNI   ORE   MIN   SEC", color = tutorialTextSecondary(), textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
-
-            Text(
-                text = "Blocco attivo",
-                color = Color(0xFF008C3A),
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
+            Text("Blocco attivo", color = Color(0xFF008C3A), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         }
 
         Spacer(Modifier.height(14.dp))
-
         AppBlockStatusCard()
-
         Spacer(Modifier.height(14.dp))
-
-        Button(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp),
-            onClick = {},
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6D55B3))
-        ) {
+        Button(modifier = Modifier.fillMaxWidth().height(48.dp), onClick = {}, shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = tutorialPurpleColor())) {
             Text("Blocca app", fontWeight = FontWeight.Bold)
         }
-
         Spacer(Modifier.height(14.dp))
-
-        BlockableAppCard(
-            icon = "📱",
-            name = "WhatsApp",
-            packageName = "com.whatsapp"
-        )
-
+        BlockableAppCard(icon = "📱", name = "WhatsApp", packageName = "com.whatsapp")
         Spacer(Modifier.height(10.dp))
-
-        BlockableAppCard(
-            icon = "📱",
-            name = "Instagram",
-            packageName = "com.instagram.android"
-        )
+        BlockableAppCard(icon = "📱", name = "Instagram", packageName = "com.instagram.android")
     }
 }
 
 @Composable
 private fun TutorialGamblingPage() {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         TutorialHint(
             step = "PASSO 4",
             title = "Gestisci le app di gioco",
-            text = "Nella sfida Gioco d'Azzardo puoi attivare il blocco app per limitare l’accesso alle app di scommesse o casinò. Il timer mostra da quanto tempo stai resistendo."
+            text = "Attiva il blocco per limitare l’accesso alle app di scommesse o casinò."
         )
-
         Spacer(Modifier.height(16.dp))
-
-        Text(
-            text = "Gioco d'Azzardo",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
-        )
-
+        Text("Gioco d'Azzardo", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Spacer(Modifier.height(14.dp))
 
         AppCard {
-            Text(
-                text = "Stay Strong",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
-
+            Text("Stay Strong", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = tutorialTextPrimary(), textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
-
-            Text(
-                text = "\"Ogni giorno libero è una vittoria.\"",
-                color = Color(0xFF6B7280),
-                textAlign = TextAlign.Center
-            )
-
+            Text("\"Ogni giorno libero è una vittoria.\"", color = tutorialTextSecondary(), textAlign = TextAlign.Center)
             Spacer(Modifier.height(22.dp))
-
-            CleanTimerText("45 : 06 : 15 : 20")
-
-            Text(
-                text = "GIORNI   ORE   MIN   SEC",
-                color = Color(0xFF6B7280),
-                textAlign = TextAlign.Center
-            )
-
+            CleanTimerText("- : - : - : -")
+            Text("GIORNI   ORE   MIN   SEC", color = tutorialTextSecondary(), textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
-
-            Text(
-                text = "€ - risparmiati",
-                color = Color(0xFF00A63E),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
+            Text("€ - risparmiati", color = Color(0xFF00A63E), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         }
 
         Spacer(Modifier.height(14.dp))
-
         AppBlockStatusCard()
-
         Spacer(Modifier.height(14.dp))
-
-        Button(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp),
-            onClick = {},
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6D55B3))
-        ) {
+        Button(modifier = Modifier.fillMaxWidth().height(48.dp), onClick = {}, shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = tutorialPurpleColor())) {
             Text("Blocca app", fontWeight = FontWeight.Bold)
         }
-
         Spacer(Modifier.height(14.dp))
-
-        BlockableAppCard(
-            icon = "🎲",
-            name = "App scommesse",
-            packageName = "app.selezionata"
-        )
-
+        BlockableAppCard(icon = "🎲", name = "App scommesse", packageName = "app.selezionata")
         Spacer(Modifier.height(10.dp))
-
-        BlockableAppCard(
-            icon = "🎰",
-            name = "App casinò",
-            packageName = "app.selezionata"
-        )
+        BlockableAppCard(icon = "🎰", name = "App casinò", packageName = "app.selezionata")
     }
 }
 
 @Composable
 private fun TutorialSosPage() {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         TutorialHint(
             step = "PASSO 5",
             title = "SOS valido per tutte le sfide",
-            text = "Il pulsante SOS Support serve per tutte le sfide: Alcol, Fumo, Social Media e Gioco d'Azzardo. Usalo quando senti un impulso."
+            text = "Usa SOS Support quando senti un impulso: respiri, aspetti e poi torni alla sfida."
         )
-
         Spacer(Modifier.height(20.dp))
-
-        Text(
-            text = "SOS Support",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
-        )
-
+        Text("SOS Support", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Spacer(Modifier.height(6.dp))
-
-        Text(
-            text = "Non devi cedere adesso.",
-            color = Color(0xFF6B7280),
-            textAlign = TextAlign.Center
-        )
-
+        Text("Non devi cedere adesso.", color = tutorialTextSecondary(), textAlign = TextAlign.Center)
         Spacer(Modifier.height(22.dp))
 
         AppCard {
-            Text(
-                text = "58",
-                style = MaterialTheme.typography.displayLarge,
-                color = Color(0xFF2563EB),
-                textAlign = TextAlign.Center
-            )
-
-            Text(
-                text = "secondi",
-                color = Color(0xFF6B7280),
-                textAlign = TextAlign.Center
-            )
-
+            Text("-", style = MaterialTheme.typography.displayLarge, color = tutorialBlueColor(), textAlign = TextAlign.Center)
+            Text("secondi", color = tutorialTextSecondary(), textAlign = TextAlign.Center)
             Spacer(Modifier.height(14.dp))
-
-            Text(
-                text = "Respira. Aspetta. L’impulso passerà.",
-                color = Color(0xFF166534),
-                textAlign = TextAlign.Center,
-                fontWeight = FontWeight.Bold
-            )
+            Text("Respira. Aspetta. L’impulso passerà.", color = Color(0xFF166534), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
         }
 
         Spacer(Modifier.height(14.dp))
-
-        Text(
-            text = "Quando il timer finisce, torna alla sfida e continua il percorso.",
-            color = Color(0xFF6B7280),
-            textAlign = TextAlign.Center
-        )
-
+        Text("Quando il timer finisce, torna alla sfida e continua il percorso.", color = tutorialTextSecondary(), textAlign = TextAlign.Center)
         Spacer(Modifier.height(16.dp))
-
-        OutlinedButton(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp),
-            onClick = {},
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Text("Torna alla sfida", color = Color(0xFF6D55B3))
+        OutlinedButton(modifier = Modifier.fillMaxWidth().height(48.dp), onClick = {}, shape = RoundedCornerShape(12.dp)) {
+            Text("Torna alla sfida", color = tutorialPurpleColor())
         }
     }
 }
@@ -664,21 +459,13 @@ private fun TutorialStatsPage() {
         TutorialHint(
             step = "PASSO 6",
             title = "Leggi i tuoi progressi",
-            text = "Qui controlli giorni di astinenza, soldi risparmiati, quantità evitate, ricadute e andamento nel tempo."
+            text = "Qui controlli giorni, soldi risparmiati, quantità evitata, ricadute e andamento nel tempo."
         )
-
         Spacer(Modifier.height(14.dp))
 
         AppCard {
-            Text(
-                text = "🍷 Sfida Alcol",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
-
+            Text("Sfida -", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = tutorialTextPrimary(), textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
-
             InfoRow("Giorni", "-")
             InfoRow("Soldi risparmiati", "€ -")
             InfoRow("Quantità evitata", "-")
@@ -686,30 +473,21 @@ private fun TutorialStatsPage() {
         }
 
         Spacer(Modifier.height(14.dp))
-
         AppCard {
-            Text(
-                text = "Andamento soldi nel tempo",
-                modifier = Modifier.fillMaxWidth(),
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Start
-            )
-
+            Text("Andamento soldi nel tempo", modifier = Modifier.fillMaxWidth(), fontWeight = FontWeight.Bold, color = tutorialTextPrimary(), textAlign = TextAlign.Start)
             Spacer(Modifier.height(8.dp))
-
-            RealTutorialLineChart(
+            TutorialLineChart(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(170.dp),
-                values = listOf(4f, 8f, 13f, 18f, 24f, 30f, 37f)
+                values = listOf(4f, 9f, 7f, 15f, 12f, 20f, 18f)
             )
-
             Spacer(Modifier.height(6.dp))
-
             Text(
                 text = "Il grafico mostra l’andamento dei progressi nel tempo.",
-                color = Color(0xFF6B7280),
-                textAlign = TextAlign.Center
+                color = tutorialTextSecondary(),
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.bodySmall
             )
         }
     }
@@ -721,104 +499,31 @@ private fun TutorialFriendRequestsPage() {
         TutorialHint(
             step = "PASSO 7",
             title = "Richieste amici",
-            text = "Nel menu Richieste puoi cercare un utente tramite email, inviare una richiesta di amicizia, vedere le richieste ricevute e controllare la lista dei tuoi amici."
+            text = "Qui vedi una richiesta ricevuta da Utente 1 e sotto la lista amici con Utente 2."
         )
-
         Spacer(Modifier.height(14.dp))
-
         FriendTabs(selectedRequests = true)
-
         Spacer(Modifier.height(14.dp))
 
-        Text(
-            text = "Aggiungi amico",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFF111827)
-        )
-
+        SectionTitle("Aggiungi amico")
         Spacer(Modifier.height(8.dp))
-
         AppCard {
-            OutlinedTextField(
-                value = "",
-                onValueChange = {},
-                placeholder = { Text("Email utente") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
-            )
-
+            OutlinedTextField(value = "", onValueChange = {}, placeholder = { Text("Email utente") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
             Spacer(Modifier.height(12.dp))
-
-            Button(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(46.dp),
-                onClick = {},
-                shape = RoundedCornerShape(24.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6D55B3))
-            ) {
+            Button(modifier = Modifier.fillMaxWidth().height(46.dp), onClick = {}, shape = RoundedCornerShape(24.dp), colors = ButtonDefaults.buttonColors(containerColor = tutorialPurpleColor())) {
                 Text("Cerca", fontWeight = FontWeight.Bold)
             }
         }
 
         Spacer(Modifier.height(18.dp))
-
-        Text(
-            text = "Richieste ricevute",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFF111827)
-        )
-
+        SectionTitle("Richieste ricevute")
         Spacer(Modifier.height(8.dp))
-
-        SmallWhiteCard {
-            Text(
-                text = "Nessuna richiesta ricevuta.",
-                color = Color(0xFF6B7280),
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
+        UserRequestCard(name = "Utente 1", email = "utente1@example.com")
 
         Spacer(Modifier.height(18.dp))
-
-        Text(
-            text = "I tuoi amici",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFF111827)
-        )
-
+        SectionTitle("I tuoi amici")
         Spacer(Modifier.height(8.dp))
-
-        SmallWhiteCard {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Utente 1",
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF111827)
-                    )
-
-                    Text(
-                        text = "utente1@example.com",
-                        color = Color(0xFF94A3B8),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-
-                Text(
-                    text = "Amico",
-                    color = Color(0xFF008C3A),
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-        }
+        FriendCard(name = "Utente 2", email = "utente2@example.com")
     }
 }
 
@@ -828,19 +533,13 @@ private fun TutorialFriendRankingPage() {
         TutorialHint(
             step = "PASSO 8",
             title = "Classifiche amici",
-            text = "Nel menu Classifiche puoi scegliere una sfida tra Alcol, Fumo, Social Media e Azzardo. Dopo aver scelto la sfida, vedi la classifica basata sui giorni di astinenza."
+            text = "Scegli una sfida e confronta i giorni generici con i tuoi amici."
         )
-
         Spacer(Modifier.height(14.dp))
-
         FriendTabs(selectedRequests = false)
-
         Spacer(Modifier.height(14.dp))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ChallengeChip("Alcol", true, Modifier.weight(1f))
             ChallengeChip("Fumo", false, Modifier.weight(1f))
             ChallengeChip("Social", false, Modifier.weight(1f))
@@ -848,63 +547,15 @@ private fun TutorialFriendRankingPage() {
         }
 
         Spacer(Modifier.height(18.dp))
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "ALCOL",
-                    modifier = Modifier.fillMaxWidth(),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF111827),
-                    textAlign = TextAlign.Start
-                )
-
-                Text(
-                    text = "Classifica basata sui giorni di astinenza",
-                    modifier = Modifier.fillMaxWidth(),
-                    color = Color(0xFF6B7280),
-                    style = MaterialTheme.typography.bodySmall,
-                    textAlign = TextAlign.Start
-                )
-
+        Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = tutorialCardColor(), contentColor = tutorialTextPrimary()), elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)) {
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("SFIDA -", modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = tutorialTextPrimary(), textAlign = TextAlign.Start)
+                Text("Classifica basata sui giorni di astinenza", modifier = Modifier.fillMaxWidth(), color = tutorialTextSecondary(), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Start)
                 Spacer(Modifier.height(24.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceAround,
-                    verticalAlignment = Alignment.Bottom
-                ) {
-                    RankingColumn(
-                        name = "Utente 1",
-                        days = "12 giorni",
-                        position = "2",
-                        height = 88.dp
-                    )
-
-                    RankingColumn(
-                        name = "Tu",
-                        days = "30 giorni",
-                        position = "1",
-                        height = 116.dp
-                    )
-
-                    RankingColumn(
-                        name = "Utente 2",
-                        days = "8 giorni",
-                        position = "3",
-                        height = 78.dp
-                    )
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.Bottom) {
+                    RankingColumn(name = "Utente 1", days = "- giorni", position = "2", height = 88.dp)
+                    RankingColumn(name = "Tu", days = "- giorni", position = "1", height = 116.dp)
+                    RankingColumn(name = "Utente 2", days = "- giorni", position = "3", height = 78.dp)
                 }
             }
         }
@@ -920,7 +571,7 @@ private fun TutorialProfilePage() {
         TutorialHint(
             step = "PASSO 9",
             title = "Gestisci il tuo profilo",
-            text = "Nel profilo puoi controllare i tuoi dati, modificare le impostazioni o uscire dall’account."
+            text = "Nel profilo puoi controllare i tuoi dati, vedere le medaglie e modificare le impostazioni."
         )
 
         Spacer(Modifier.height(18.dp))
@@ -928,7 +579,7 @@ private fun TutorialProfilePage() {
         Surface(
             modifier = Modifier.size(84.dp),
             shape = CircleShape,
-            color = Color.White,
+            color = tutorialCardColor(),
             shadowElevation = 3.dp
         ) {
             Box(contentAlignment = Alignment.Center) {
@@ -947,15 +598,39 @@ private fun TutorialProfilePage() {
 
         Text(
             text = "utente@example.com",
-            color = Color(0xFF94A3B8),
+            color = tutorialTextMuted(),
             textAlign = TextAlign.Center
         )
 
         Text(
             text = "Città",
-            color = Color(0xFF94A3B8),
+            color = tutorialTextMuted(),
             textAlign = TextAlign.Center
         )
+
+        Spacer(Modifier.height(20.dp))
+
+        Text(
+            text = "Medaglie",
+            modifier = Modifier.fillMaxWidth(),
+            fontWeight = FontWeight.Bold,
+            color = tutorialTextPrimary(),
+            textAlign = TextAlign.Start
+        )
+
+        Spacer(Modifier.height(10.dp))
+
+        SmallWhiteCard {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceAround,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                MedalPreview("🏅", "7 giorni", Modifier.weight(1f))
+                MedalPreview("🏆", "30 giorni", Modifier.weight(1f))
+                MedalPreview("💎", "60 giorni", Modifier.weight(1f))
+            }
+        }
 
         Spacer(Modifier.height(20.dp))
 
@@ -963,6 +638,7 @@ private fun TutorialProfilePage() {
             text = "Impostazioni",
             modifier = Modifier.fillMaxWidth(),
             fontWeight = FontWeight.Bold,
+            color = tutorialTextPrimary(),
             textAlign = TextAlign.Start
         )
 
@@ -975,230 +651,75 @@ private fun TutorialProfilePage() {
 }
 
 @Composable
-private fun CleanTimerText(value: String) {
-    Text(
-        text = value,
-        style = MaterialTheme.typography.headlineMedium,
-        color = Color(0xFF2563EB),
-        textAlign = TextAlign.Center
-    )
-}
+private fun TutorialNotificationsPage() {
+    var selectedTab by remember { mutableIntStateOf(0) }
 
-@Composable
-private fun AppBlockStatusCard() {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "Blocco attivo",
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF111827)
-                )
-
-                Spacer(Modifier.height(2.dp))
-
-                Text(
-                    text = "Quando lo attivi parte il conteggio. Quando lo disattivi registri una ricaduta.",
-                    color = Color(0xFF6B7280),
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-
-            Switch(
-                checked = true,
-                onCheckedChange = {},
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color.White,
-                    checkedTrackColor = Color(0xFF6D55B3)
-                )
-            )
-        }
-    }
-}
-
-@Composable
-private fun BlockableAppCard(
-    icon: String,
-    name: String,
-    packageName: String
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = icon,
-                style = MaterialTheme.typography.titleLarge
-            )
-
-            Spacer(Modifier.width(14.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = name,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF111827)
-                )
-
-                Text(
-                    text = packageName,
-                    color = Color(0xFF94A3B8),
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-
-            Switch(
-                checked = false,
-                onCheckedChange = {},
-                colors = SwitchDefaults.colors(
-                    uncheckedThumbColor = Color(0xFF6B7280),
-                    uncheckedTrackColor = Color(0xFFE5E7EB)
-                )
-            )
-        }
-    }
-}
-
-@Composable
-private fun FriendTabs(selectedRequests: Boolean) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Button(
-            modifier = Modifier
-                .weight(1f)
-                .height(44.dp),
-            onClick = {},
-            shape = RoundedCornerShape(22.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = if (selectedRequests) Color(0xFF6D55B3) else Color.White,
-                contentColor = if (selectedRequests) Color.White else Color(0xFF6D55B3)
-            )
-        ) {
-            Text("Richieste")
-        }
-
-        Button(
-            modifier = Modifier
-                .weight(1f)
-                .height(44.dp),
-            onClick = {},
-            shape = RoundedCornerShape(22.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = if (!selectedRequests) Color(0xFF6D55B3) else Color.White,
-                contentColor = if (!selectedRequests) Color.White else Color(0xFF6D55B3)
-            )
-        ) {
-            Text("Classifiche")
-        }
-    }
-}
-
-@Composable
-private fun ChallengeChip(
-    text: String,
-    selected: Boolean,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier.height(42.dp),
-        color = if (selected) Color(0xFF7DD3FC) else Color.White,
-        shape = RoundedCornerShape(22.dp),
-        shadowElevation = 1.dp
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(
-                text = text,
-                color = Color(0xFF111827),
-                style = MaterialTheme.typography.bodySmall,
-                textAlign = TextAlign.Center
-            )
-        }
-    }
-}
-
-@Composable
-private fun RankingColumn(
-    name: String,
-    days: String,
-    position: String,
-    height: Dp
-) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = name,
-            fontWeight = FontWeight.Bold,
-            style = MaterialTheme.typography.bodySmall,
-            color = Color(0xFF111827),
-            textAlign = TextAlign.Center
+    Column(modifier = Modifier.fillMaxWidth()) {
+        TutorialHint(
+            step = "CAMPANELLA",
+            title = "Notifiche",
+            text = "Quando tocchi la campanella in alto arrivi qui: puoi cambiare tra Richieste e Obiettivi."
         )
+        Spacer(Modifier.height(14.dp))
 
-        Text(
-            text = days,
-            color = Color.Red,
-            style = MaterialTheme.typography.bodySmall,
-            textAlign = TextAlign.Center
-        )
+        Text("Notifiche", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = tutorialTextPrimary())
+        Spacer(Modifier.height(14.dp))
 
-        Box(
-            modifier = Modifier
-                .width(78.dp)
-                .height(height)
-                .background(
-                    color = when (position) {
-                        "1" -> Color(0xFFFFC928)
-                        "2" -> Color(0xFFE5E7EB)
-                        else -> Color(0xFFFF8A34)
-                    },
-                    shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = position,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF111827)
-            )
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Button(
+                modifier = Modifier.weight(1f).height(44.dp),
+                onClick = { selectedTab = 0 },
+                shape = RoundedCornerShape(22.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (selectedTab == 0) tutorialPurpleColor() else tutorialCardColor(),
+                    contentColor = if (selectedTab == 0) Color.White else if (isSystemInDarkTheme()) Color.White else tutorialPurpleColor()
+                )
+            ) { Text("Richieste") }
+
+            Button(
+                modifier = Modifier.weight(1f).height(44.dp),
+                onClick = { selectedTab = 1 },
+                shape = RoundedCornerShape(22.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (selectedTab == 1) tutorialPurpleColor() else tutorialCardColor(),
+                    contentColor = if (selectedTab == 1) Color.White else if (isSystemInDarkTheme()) Color.White else tutorialPurpleColor()
+                )
+            ) { Text("Obiettivi") }
+        }
+
+        Spacer(Modifier.height(18.dp))
+
+        if (selectedTab == 0) {
+            SectionTitle("Richieste di amicizia")
+            Spacer(Modifier.height(8.dp))
+            UserRequestCard(name = "Utente 1", email = "utente1@example.com")
+            Spacer(Modifier.height(10.dp))
+            UserRequestCard(name = "Utente 2", email = "utente2@example.com")
+        } else {
+            SectionTitle("Obiettivi raggiunti")
+            Spacer(Modifier.height(8.dp))
+            ObjectiveNotificationCard("Obiettivo raggiunto!", "Hai raggiunto - giorni nella sfida - 💪", "Raggiunto il: -")
+            ObjectiveNotificationCard("Nuova medaglia!", "Hai sbloccato una medaglia generica 🏅", "Raggiunto il: -")
+            ObjectiveNotificationCard("Progresso aggiornato!", "Hai completato un nuovo traguardo", "Raggiunto il: -")
         }
     }
 }
 
 @Composable
-private fun RealTutorialLineChart(
+private fun TutorialLineChart(
     modifier: Modifier = Modifier,
     values: List<Float>
 ) {
-    val lineColor = Color(0xFF2563EB)
-    val gridColor = Color(0xFFE5E7EB)
-    val axisColor = Color(0xFFCBD5E1)
-    val pointColor = Color(0xFF2563EB)
+    val lineColor = tutorialPurpleColor()
+    val gridColor = tutorialDividerColor()
+    val axisColor = tutorialAxisColor()
 
     Canvas(modifier = modifier) {
         if (values.size < 2) return@Canvas
 
-        val leftPadding = 26f
-        val rightPadding = 14f
-        val topPadding = 18f
+        val leftPadding = 28f
+        val rightPadding = 12f
+        val topPadding = 12f
         val bottomPadding = 26f
 
         val chartWidth = size.width - leftPadding - rightPadding
@@ -1214,7 +735,7 @@ private fun RealTutorialLineChart(
                 color = gridColor,
                 start = Offset(leftPadding, y),
                 end = Offset(size.width - rightPadding, y),
-                strokeWidth = 1.5f
+                strokeWidth = 1.4f
             )
         }
 
@@ -1239,85 +760,228 @@ private fun RealTutorialLineChart(
             Offset(x, y)
         }
 
-        val path = Path().apply {
-            moveTo(points.first().x, points.first().y)
-            points.drop(1).forEach { point ->
-                lineTo(point.x, point.y)
-            }
+        points.zipWithNext().forEach { (startPoint, endPoint) ->
+            drawLine(
+                color = lineColor,
+                start = startPoint,
+                end = endPoint,
+                strokeWidth = 5f,
+                cap = StrokeCap.Round
+            )
         }
-
-        drawPath(
-            path = path,
-            color = lineColor,
-            style = Stroke(width = 5f, cap = StrokeCap.Round)
-        )
 
         points.forEach { point ->
-            drawCircle(
-                color = Color.White,
-                radius = 6.5f,
-                center = point
-            )
-
-            drawCircle(
-                color = pointColor,
-                radius = 4.5f,
-                center = point
-            )
+            drawCircle(color = Color.White, radius = 6.5f, center = point)
+            drawCircle(color = lineColor, radius = 4.5f, center = point)
         }
     }
 }
 
 @Composable
-private fun AppCard(
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            content = content
-        )
+private fun ProgressGridChart() {
+    val columns = 7
+    val rows = 5
+    val activeCells = listOf(1, 2, 3, 7, 8, 9, 10, 14, 15, 16, 17, 18, 21, 22, 23, 24, 25, 28, 29, 30)
+
+    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        for (row in 0 until rows) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (column in 0 until columns) {
+                    val index = row * columns + column
+                    val active = index in activeCells
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .background(
+                                color = if (active) tutorialPurpleColor() else tutorialSoftPurpleColor(),
+                                shape = RoundedCornerShape(8.dp)
+                            )
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            listOf("Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom").forEach {
+                Text(it, color = tutorialTextSecondary(), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+            }
+        }
     }
 }
 
 @Composable
-private fun SmallWhiteCard(
-    content: @Composable ColumnScope.() -> Unit
-) {
+private fun UserRequestCard(name: String, email: String) {
+    SmallWhiteCard {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Surface(modifier = Modifier.size(44.dp), shape = CircleShape, color = tutorialSoftPurpleColor()) {
+                Box(contentAlignment = Alignment.Center) { Text("👤") }
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(name, fontWeight = FontWeight.Bold, color = tutorialTextPrimary())
+                Text(email, color = tutorialTextMuted(), style = MaterialTheme.typography.bodySmall)
+                Text("Vuole essere tuo amico", color = tutorialTextSecondary(), style = MaterialTheme.typography.bodySmall)
+            }
+            Button(onClick = {}, shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = tutorialPurpleColor()), contentPadding = PaddingValues(horizontal = 12.dp)) {
+                Text("✓")
+            }
+            Spacer(Modifier.width(6.dp))
+            OutlinedButton(onClick = {}, shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 12.dp)) {
+                Text("×", color = tutorialTextPrimary())
+            }
+        }
+    }
+}
+
+@Composable
+private fun FriendCard(name: String, email: String) {
+    SmallWhiteCard {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Surface(modifier = Modifier.size(44.dp), shape = CircleShape, color = Color(0xFFE0F2FE)) {
+                Box(contentAlignment = Alignment.Center) { Text("🙂") }
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(name, fontWeight = FontWeight.Bold, color = tutorialTextPrimary())
+                Text(email, color = tutorialTextMuted(), style = MaterialTheme.typography.bodySmall)
+            }
+            Text("Amico", color = Color(0xFF008C3A), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun ObjectiveNotificationCard(title: String, subtitle: String, date: String) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFEDD5)),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            content = content
-        )
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(title, fontWeight = FontWeight.Bold, color = tutorialTextPrimary())
+            Spacer(Modifier.height(4.dp))
+            Text(subtitle, color = tutorialTextSecondary(), style = MaterialTheme.typography.bodySmall)
+            Spacer(Modifier.height(2.dp))
+            Text(date, color = tutorialTextSecondary(), style = MaterialTheme.typography.bodySmall)
+        }
     }
 }
 
 @Composable
-private fun MiniStat(
-    value: String,
-    label: String,
-    modifier: Modifier = Modifier
-) {
+private fun MedalPreview(icon: String, label: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Surface(modifier = Modifier.size(62.dp), shape = RoundedCornerShape(18.dp), color = tutorialSoftBlueColor(), shadowElevation = 2.dp) {
+            Box(contentAlignment = Alignment.Center) { Text(icon, style = MaterialTheme.typography.headlineMedium) }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(label, color = tutorialTextSecondary(), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+private fun CleanTimerText(value: String) {
+    Text(text = value, style = MaterialTheme.typography.headlineMedium, color = tutorialBlueColor(), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+}
+
+@Composable
+private fun AppBlockStatusCard() {
+    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = tutorialCardColor(), contentColor = tutorialTextPrimary()), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
+        Row(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Blocco attivo", fontWeight = FontWeight.Bold, color = tutorialTextPrimary())
+                Spacer(Modifier.height(2.dp))
+                Text("Quando lo attivi parte il conteggio. Quando lo disattivi registri una ricaduta.", color = tutorialTextSecondary(), style = MaterialTheme.typography.bodySmall)
+            }
+            Switch(checked = true, onCheckedChange = {}, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = tutorialPurpleColor()))
+        }
+    }
+}
+
+@Composable
+private fun BlockableAppCard(icon: String, name: String, packageName: String) {
+    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = tutorialCardColor(), contentColor = tutorialTextPrimary()), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
+        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(icon, style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(name, fontWeight = FontWeight.Bold, color = tutorialTextPrimary())
+                Text(packageName, color = tutorialTextMuted(), style = MaterialTheme.typography.bodySmall)
+            }
+            Switch(checked = false, onCheckedChange = {}, colors = SwitchDefaults.colors(uncheckedThumbColor = tutorialTextSecondary(), uncheckedTrackColor = tutorialDividerColor()))
+        }
+    }
+}
+
+@Composable
+private fun FriendTabs(selectedRequests: Boolean) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Button(
+            modifier = Modifier.weight(1f).height(44.dp),
+            onClick = {},
+            shape = RoundedCornerShape(22.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = if (selectedRequests) tutorialPurpleColor() else tutorialCardColor(), contentColor = if (selectedRequests) Color.White else if (isSystemInDarkTheme()) Color.White else tutorialPurpleColor())
+        ) { Text("Richieste") }
+        Button(
+            modifier = Modifier.weight(1f).height(44.dp),
+            onClick = {},
+            shape = RoundedCornerShape(22.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = if (!selectedRequests) tutorialPurpleColor() else tutorialCardColor(), contentColor = if (!selectedRequests) Color.White else if (isSystemInDarkTheme()) Color.White else tutorialPurpleColor())
+        ) { Text("Classifiche") }
+    }
+}
+
+@Composable
+private fun ChallengeChip(text: String, selected: Boolean, modifier: Modifier = Modifier) {
+    Surface(modifier = modifier.height(42.dp), color = if (selected) Color(0xFF7DD3FC) else tutorialCardColor(), shape = RoundedCornerShape(22.dp), shadowElevation = 1.dp) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(text = text, color = tutorialTextPrimary(), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+private fun RankingColumn(name: String, days: String, position: String, height: Dp) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall, color = tutorialTextPrimary(), textAlign = TextAlign.Center)
+        Text(days, color = Color.Red, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+        Box(
+            modifier = Modifier.width(78.dp).height(height).background(
+                color = when (position) {
+                    "1" -> Color(0xFFFFC928)
+                    "2" -> tutorialDividerColor()
+                    else -> Color(0xFFFF8A34)
+                },
+                shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
+            ),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(position, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = tutorialTextPrimary())
+        }
+    }
+}
+
+@Composable
+private fun AppCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Card(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = tutorialCardColor(), contentColor = tutorialTextPrimary()), elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally, content = content)
+    }
+}
+
+@Composable
+private fun SmallWhiteCard(content: @Composable ColumnScope.() -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = tutorialCardColor(), contentColor = tutorialTextPrimary()), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(14.dp), content = content)
+    }
+}
+
+@Composable
+private fun MiniStat(value: String, label: String, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier.height(88.dp),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFEDE7F0)),
+        colors = CardDefaults.cardColors(containerColor = tutorialMiniStatColor()),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(
@@ -1328,8 +992,8 @@ private fun MiniStat(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = value,
-                color = Color(0xFF2563EB),
+                value,
+                color = tutorialBlueColor(),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
@@ -1338,8 +1002,8 @@ private fun MiniStat(
             Spacer(Modifier.height(4.dp))
 
             Text(
-                text = label,
-                color = Color(0xFF111827),
+                label,
+                color = tutorialTextSecondary(),
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodySmall
             )
@@ -1347,205 +1011,78 @@ private fun MiniStat(
     }
 }
 
+
 @Composable
 private fun ChallengeCard() {
-    ChallengeCardBase(
-        emoji = "🚬",
-        bgColor = Color(0xFF78909C),
-        iconColor = Color(0xFF607D8B),
-        title = "Fumo",
-        subtitle = "Respira aria pulita"
-    )
+    ChallengeCardBase(emoji = "🚬", bgColor = Color(0xFF78909C), iconColor = Color(0xFF607D8B), title = "Fumo", subtitle = "Respira aria pulita")
 }
 
 @Composable
 private fun AlcoholCard() {
-    ChallengeCardBase(
-        emoji = "🍺",
-        bgColor = Color(0xFFFFD54F),
-        iconColor = Color(0xFFFFB300),
-        title = "Alcol",
-        subtitle = "Resta lucido ogni giorno"
-    )
+    ChallengeCardBase(emoji = "🍺", bgColor = Color(0xFFFFD54F), iconColor = Color(0xFFFFB300), title = "Alcol", subtitle = "Resta lucido ogni giorno")
 }
 
 @Composable
 private fun SocialMediaCard() {
-    ChallengeCardBase(
-        emoji = "📱",
-        bgColor = Color(0xFFF8BBD0),
-        iconColor = Color(0xFFF48FB1),
-        title = "Social Media",
-        subtitle = "Riconnettiti con la realtà"
-    )
+    ChallengeCardBase(emoji = "📱", bgColor = Color(0xFFF8BBD0), iconColor = Color(0xFFF48FB1), title = "Social Media", subtitle = "Riconnettiti con la realtà")
 }
 
 @Composable
 private fun GamblingCard() {
-    ChallengeCardBase(
-        emoji = "🎲",
-        bgColor = Color(0xFF7A9475),
-        iconColor = Color(0xFF5F7F5A),
-        title = "Gioco d'Azzardo",
-        subtitle = "Smetti di scommettere"
-    )
+    ChallengeCardBase(emoji = "🎲", bgColor = Color(0xFF7A9475), iconColor = Color(0xFF5F7F5A), title = "Gioco d'Azzardo", subtitle = "Smetti di scommettere")
 }
 
 @Composable
-private fun ChallengeCardBase(
-    emoji: String,
-    bgColor: Color,
-    iconColor: Color,
-    title: String,
-    subtitle: String
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(96.dp)
-                    .background(
-                        bgColor,
-                        RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Surface(
-                    modifier = Modifier.size(78.dp),
-                    color = iconColor,
-                    shape = RoundedCornerShape(18.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = emoji,
-                            style = MaterialTheme.typography.displaySmall,
-                            textAlign = TextAlign.Center
-                        )
-                    }
+private fun ChallengeCardBase(emoji: String, bgColor: Color, iconColor: Color, title: String, subtitle: String) {
+    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = tutorialCardColor(), contentColor = tutorialTextPrimary()), elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)) {
+        Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(modifier = Modifier.fillMaxWidth().height(96.dp).background(bgColor, RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)), contentAlignment = Alignment.Center) {
+                Surface(modifier = Modifier.size(78.dp), color = iconColor, shape = RoundedCornerShape(18.dp)) {
+                    Box(contentAlignment = Alignment.Center) { Text(emoji, style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center) }
                 }
             }
-
             Spacer(Modifier.height(12.dp))
-
-            Text(
-                text = title,
-                fontWeight = FontWeight.Bold,
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center
-            )
-
+            Text(title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             Spacer(Modifier.height(4.dp))
-
-            Text(
-                text = subtitle,
-                color = Color(0xFF94A3B8),
-                textAlign = TextAlign.Center
-            )
-
+            Text(subtitle, color = tutorialTextMuted(), textAlign = TextAlign.Center)
             Spacer(Modifier.height(14.dp))
-
-            Button(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .padding(horizontal = 18.dp),
-                onClick = {},
-                shape = RoundedCornerShape(24.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2563EB))
-            ) {
-                Text(
-                    text = "Continua Sfida",
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
+            Button(modifier = Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 18.dp), onClick = {}, shape = RoundedCornerShape(24.dp), colors = ButtonDefaults.buttonColors(containerColor = tutorialBlueColor())) {
+                Text("Continua Sfida", fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             }
-
             Spacer(Modifier.height(16.dp))
         }
     }
 }
 
 @Composable
-private fun InfoRow(
-    label: String,
-    value: String
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 5.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(label, color = Color(0xFF6B7280))
-        Text(value, color = Color(0xFF111827), fontWeight = FontWeight.Medium)
+private fun InfoRow(label: String, value: String) {
+    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = tutorialTextSecondary())
+        Text(value, color = tutorialTextPrimary(), fontWeight = FontWeight.Medium)
     }
 }
 
 @Composable
-private fun SettingsCard(
-    icon: String,
-    title: String,
-    subtitle: String,
-    danger: Boolean = false
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 10.dp),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Surface(
-                modifier = Modifier.size(42.dp),
-                color = if (danger) Color(0xFFFFE4E6) else Color(0xFFEFF6FF),
-                shape = RoundedCornerShape(8.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        text = icon,
-                        color = if (danger) Color.Red else Color(0xFF2563EB),
-                        textAlign = TextAlign.Center
-                    )
-                }
+private fun SectionTitle(text: String) {
+    Text(text = text, modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = tutorialTextPrimary(), textAlign = TextAlign.Start)
+}
+
+@Composable
+private fun SettingsCard(icon: String, title: String, subtitle: String, danger: Boolean = false) {
+    Card(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = tutorialCardColor(), contentColor = tutorialTextPrimary()), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+        Row(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Surface(modifier = Modifier.size(42.dp), color = if (danger) tutorialDangerSoftColor() else tutorialSoftBlueColor(), shape = RoundedCornerShape(8.dp)) {
+                Box(contentAlignment = Alignment.Center) { Text(icon, color = if (danger) Color.Red else tutorialBlueColor(), textAlign = TextAlign.Center) }
             }
-
             Spacer(Modifier.width(14.dp))
-
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    color = if (danger) Color.Red else Color(0xFF111827),
-                    fontWeight = FontWeight.Bold
-                )
-
+                Text(title, color = if (danger) Color.Red else tutorialTextPrimary(), fontWeight = FontWeight.Bold)
                 if (subtitle.isNotBlank()) {
                     Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = subtitle,
-                        color = Color(0xFF94A3B8),
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                    Text(subtitle, color = tutorialTextMuted(), style = MaterialTheme.typography.bodySmall)
                 }
             }
-
-            Text("›", color = Color(0xFFCBD5E1))
+            Text("›", color = tutorialAxisColor())
         }
     }
 }
@@ -1560,41 +1097,15 @@ private fun TutorialBottomBar(selectedPage: Int) {
         else -> 0
     }
 
-    val items = listOf(
-        "🏠" to "Home",
-        "📊" to "Statistiche",
-        "👥" to "Amici",
-        "👤" to "Profilo"
-    )
+    val items = listOf("🏠" to "Home", "📊" to "Statistiche", "👥" to "Amici", "👤" to "Profilo")
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(74.dp)
-            .background(Color.White),
-        horizontalArrangement = Arrangement.SpaceAround,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    Row(modifier = Modifier.fillMaxWidth().height(74.dp).background(tutorialCardColor()), horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically) {
         items.forEachIndexed { index, item ->
             val active = index == selectedIndex
-
-            Surface(
-                color = if (active) Color(0xFFEDE9FE) else Color.Transparent,
-                shape = RoundedCornerShape(24.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
+            Surface(color = if (active) tutorialSoftPurpleColor() else Color.Transparent, shape = RoundedCornerShape(24.dp)) {
+                Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(item.first)
-
-                    Text(
-                        text = item.second,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
-                        color = if (active) Color(0xFF6D55B3) else Color(0xFF111827),
-                        textAlign = TextAlign.Center
-                    )
+                    Text(item.second, style = MaterialTheme.typography.labelSmall, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal, color = if (active && isSystemInDarkTheme()) Color.White else if (active) tutorialPurpleColor() else tutorialTextPrimary(), textAlign = TextAlign.Center)
                 }
             }
         }
@@ -1602,62 +1113,30 @@ private fun TutorialBottomBar(selectedPage: Int) {
 }
 
 @Composable
-private fun PageDots(
-    currentPage: Int,
-    totalPages: Int
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 6.dp, bottom = 4.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+private fun PageDots(currentPage: Int, totalPages: Int) {
+    Row(modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         repeat(totalPages) { index ->
-            Box(
-                modifier = Modifier
-                    .padding(horizontal = 4.dp)
-                    .size(if (index == currentPage) 10.dp else 8.dp)
-                    .background(
-                        color = if (index == currentPage) Color(0xFF6D55B3) else Color(0xFFE5E7EB),
-                        shape = CircleShape
-                    )
-            )
+            Box(modifier = Modifier.padding(horizontal = 4.dp).size(if (index == currentPage) 10.dp else 8.dp).background(color = if (index == currentPage) tutorialPurpleColor() else tutorialDividerColor(), shape = CircleShape))
         }
     }
 }
 
 @Composable
-private fun TutorialNavigationButtons(
-    currentPage: Int,
-    lastPage: Int,
-    onBack: () -> Unit,
-    onNext: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 10.dp, top = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        OutlinedButton(
-            enabled = currentPage > 0,
-            onClick = onBack,
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.width(112.dp)
-        ) {
-            Text("Indietro")
+private fun TutorialNavigationButtons(currentPage: Int, lastPage: Int, onBack: () -> Unit, onNext: () -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp, top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        OutlinedButton(enabled = currentPage > 0, onClick = onBack, shape = RoundedCornerShape(16.dp), modifier = Modifier.width(112.dp)) {
+            Text("Indietro", color = tutorialTextPrimary())
         }
-
         Button(
             onClick = onNext,
             shape = RoundedCornerShape(16.dp),
             modifier = Modifier.width(112.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFF6D55B3)
+                containerColor = tutorialPurpleColor()
             )
         ) {
             Text(if (currentPage == lastPage) "Fine" else "Avanti")
         }
     }
 }
+

@@ -1,6 +1,7 @@
 package com.example.clearlife.compose
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -10,6 +11,41 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+
+@Composable
+private fun appBackgroundColor() =
+    if (isSystemInDarkTheme()) Color(0xFF0F172A)
+    else Color(0xFFF4F8F6)
+
+@Composable
+private fun appCardColor() =
+    if (isSystemInDarkTheme()) Color(0xFF1E293B)
+    else Color.White
+
+@Composable
+private fun appTextPrimary() =
+    if (isSystemInDarkTheme()) Color(0xFFF8FAFC)
+    else Color(0xFF111827)
+
+@Composable
+private fun appTextSecondary() =
+    if (isSystemInDarkTheme()) Color(0xFFCBD5E1)
+    else Color(0xFF6B7280)
+
+@Composable
+private fun appGreenText() =
+    if (isSystemInDarkTheme()) Color(0xFF86EFAC)
+    else Color(0xFF166534)
+
+@Composable
+private fun appMotivationText() =
+    if (isSystemInDarkTheme()) Color(0xFFE2E8F0)
+    else Color(0xFF374151)
+
+@Composable
+private fun appBlueText() =
+    if (isSystemInDarkTheme()) Color(0xFF60A5FA)
+    else Color(0xFF2563EB)
 
 @Composable
 fun SosSupportScreen(
@@ -121,7 +157,8 @@ fun SosSupportScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF4F8F6))
+            .background(appBackgroundColor())
+            .navigationBarsPadding()
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -130,7 +167,7 @@ fun SosSupportScreen(
         Text(
             text = "SOS Support",
             style = MaterialTheme.typography.headlineMedium,
-            color = Color(0xFF111827)
+            color = appTextPrimary()
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -138,7 +175,7 @@ fun SosSupportScreen(
         Text(
             text = nomeSfida,
             style = MaterialTheme.typography.titleMedium,
-            color = Color(0xFF2563EB)
+            color = appBlueText()
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -146,7 +183,7 @@ fun SosSupportScreen(
         Text(
             text = messaggioPrincipale,
             style = MaterialTheme.typography.bodyMedium,
-            color = Color(0xFF6B7280)
+            color = appTextSecondary()
         )
 
         Spacer(modifier = Modifier.height(50.dp))
@@ -154,8 +191,12 @@ fun SosSupportScreen(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(28.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            colors = CardDefaults.cardColors(
+                containerColor = appCardColor()
+            ),
+            elevation = CardDefaults.cardElevation(
+                defaultElevation = 4.dp
+            )
         ) {
             Column(
                 modifier = Modifier
@@ -166,19 +207,19 @@ fun SosSupportScreen(
                 Text(
                     text = if (secondi > 0) secondi.toString() else "0",
                     style = MaterialTheme.typography.displayLarge,
-                    color = Color(0xFF2563EB)
+                    color = appBlueText()
                 )
 
                 Text(
                     text = "secondi",
-                    color = Color(0xFF6B7280)
+                    color = appTextSecondary()
                 )
 
                 Spacer(modifier = Modifier.height(18.dp))
 
                 Text(
                     text = testoTimer,
-                    color = Color(0xFF166534),
+                    color = appGreenText(),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
@@ -190,8 +231,12 @@ fun SosSupportScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                colors = CardDefaults.cardColors(
+                    containerColor = appCardColor()
+                ),
+                elevation = CardDefaults.cardElevation(
+                    defaultElevation = 3.dp
+                )
             ) {
                 Column(
                     modifier = Modifier.padding(20.dp)
@@ -199,7 +244,7 @@ fun SosSupportScreen(
                     Text(
                         text = titoloMotivazionale,
                         style = MaterialTheme.typography.titleLarge,
-                        color = Color(0xFF111827)
+                        color = appTextPrimary()
                     )
 
                     Spacer(modifier = Modifier.height(10.dp))
@@ -207,7 +252,7 @@ fun SosSupportScreen(
                     Text(
                         text = testoMotivazionale,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFF374151)
+                        color = appMotivationText()
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -216,7 +261,7 @@ fun SosSupportScreen(
                         Text(
                             text = "✓ $beneficio",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFF166534)
+                            color = appGreenText()
                         )
 
                         Spacer(modifier = Modifier.height(6.dp))
@@ -232,9 +277,15 @@ fun SosSupportScreen(
                 .fillMaxWidth()
                 .height(52.dp),
             shape = RoundedCornerShape(14.dp),
-            onClick = onBackClick
+            onClick = onBackClick,
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = Color.White
+            )
         ) {
-            Text("Torna alla sfida")
+            Text(
+                text = "Torna alla sfida",
+                color = Color.White
+            )
         }
     }
 

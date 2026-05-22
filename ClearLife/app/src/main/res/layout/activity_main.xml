@@ -12,7 +12,7 @@
         android:gravity="center_vertical"
         android:paddingStart="@dimen/screen_padding"
         android:paddingEnd="@dimen/screen_padding"
-        android:background="@color/white"
+        android:background="@color/card_bg"
         android:elevation="6dp">
 
         <TextView
@@ -88,7 +88,6 @@
                 android:layout_marginTop="8dp" />
 
             <androidx.cardview.widget.CardView
-                
                 style="@style/CardBase"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -122,7 +121,7 @@
                         android:paddingEnd="16dp"
                         android:paddingTop="12dp"
                         android:paddingBottom="14dp"
-                        android:background="@color/white">
+                        android:background="@color/card_bg">
 
                         <TextView
                             style="@style/ChallengeTitle"
@@ -143,9 +142,7 @@
 
             </androidx.cardview.widget.CardView>
 
-
             <androidx.cardview.widget.CardView
-                
                 style="@style/CardBase"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -179,7 +176,7 @@
                         android:paddingEnd="16dp"
                         android:paddingTop="12dp"
                         android:paddingBottom="14dp"
-                        android:background="@color/white">
+                        android:background="@color/card_bg">
 
                         <TextView
                             style="@style/ChallengeTitle"
@@ -200,9 +197,7 @@
 
             </androidx.cardview.widget.CardView>
 
-
             <androidx.cardview.widget.CardView
-                
                 style="@style/CardBase"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -236,7 +231,7 @@
                         android:paddingEnd="16dp"
                         android:paddingTop="12dp"
                         android:paddingBottom="14dp"
-                        android:background="@color/white">
+                        android:background="@color/card_bg">
 
                         <TextView
                             style="@style/ChallengeTitle"
@@ -257,9 +252,7 @@
 
             </androidx.cardview.widget.CardView>
 
-
             <androidx.cardview.widget.CardView
-                
                 style="@style/CardBase"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -293,7 +286,7 @@
                         android:paddingEnd="16dp"
                         android:paddingTop="12dp"
                         android:paddingBottom="14dp"
-                        android:background="@color/white">
+                        android:background="@color/card_bg">
 
                         <TextView
                             style="@style/ChallengeTitle"

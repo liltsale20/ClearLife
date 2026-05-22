@@ -69,7 +69,7 @@
                     android:layout_height="@dimen/profile_avatar_size"
                     app:cardCornerRadius="48dp"
                     app:cardElevation="4dp"
-                    app:cardBackgroundColor="@color/white">
+                    app:cardBackgroundColor="@color/card_bg">
 
                     <FrameLayout
                         android:layout_width="match_parent"
@@ -161,13 +161,54 @@
                 style="@style/ProfileOptionCard"
                 android:layout_marginTop="14dp">
 
-                <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="14dp" android:paddingEnd="14dp">
-                    <TextView android:layout_width="44dp" android:layout_height="44dp" android:text="👤" android:textSize="22sp" android:gravity="center" android:background="@color/toolbar_button_bg" />
-                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="14dp">
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Impostazioni Account" android:textSize="15sp" android:textStyle="bold" android:textColor="@color/text_title" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Email, password e dati personali" android:textSize="12sp" android:textColor="@color/text_gray_6" android:layout_marginTop="2dp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp">
+
+                    <TextView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:text="👤"
+                        android:textSize="22sp"
+                        android:gravity="center"
+                        android:background="@color/toolbar_button_bg" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:layout_marginStart="14dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Impostazioni Account"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_title" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Email, password e dati personali"
+                            android:textSize="12sp"
+                            android:textColor="@color/text_gray_6"
+                            android:layout_marginTop="2dp" />
+
                     </LinearLayout>
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="›" android:textSize="30sp" android:textColor="@color/arrow_gray" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="›"
+                        android:textSize="30sp"
+                        android:textColor="@color/arrow_gray" />
+
                 </LinearLayout>
 
             </androidx.cardview.widget.CardView>
@@ -178,13 +219,111 @@
                 android:layout_marginTop="14dp"
                 android:visibility="gone">
 
-                <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="14dp" android:paddingEnd="14dp">
-                    <TextView android:layout_width="44dp" android:layout_height="44dp" android:text="+" android:textSize="26sp" android:textStyle="bold" android:textColor="@color/blue" android:gravity="center" android:background="@color/toolbar_button_bg" />
-                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="14dp">
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Trasforma in account" android:textSize="15sp" android:textStyle="bold" android:textColor="@color/text_title" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Crea un account definitivo" android:textSize="12sp" android:textColor="@color/text_gray_6" android:layout_marginTop="2dp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp">
+
+                    <TextView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:text="+"
+                        android:textSize="26sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/blue"
+                        android:gravity="center"
+                        android:background="@color/toolbar_button_bg" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:layout_marginStart="14dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Trasforma in account"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_title" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Crea un account definitivo"
+                            android:textSize="12sp"
+                            android:textColor="@color/text_gray_6"
+                            android:layout_marginTop="2dp" />
+
                     </LinearLayout>
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="›" android:textSize="30sp" android:textColor="@color/arrow_gray" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="›"
+                        android:textSize="30sp"
+                        android:textColor="@color/arrow_gray" />
+
+                </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/btnTemaApp"
+                style="@style/ProfileOptionCard"
+                android:layout_marginTop="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp">
+
+                    <TextView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:text="🌙"
+                        android:textSize="22sp"
+                        android:gravity="center"
+                        android:background="@color/toolbar_button_bg" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:layout_marginStart="14dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Tema app"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_title" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Sistema, chiaro o scuro"
+                            android:textSize="12sp"
+                            android:textColor="@color/text_gray_6"
+                            android:layout_marginTop="2dp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="›"
+                        android:textSize="30sp"
+                        android:textColor="@color/arrow_gray" />
                 </LinearLayout>
 
             </androidx.cardview.widget.CardView>
@@ -194,9 +333,33 @@
                 style="@style/ProfileOptionCard"
                 android:layout_marginTop="18dp">
 
-                <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="14dp" android:paddingEnd="14dp">
-                    <TextView android:layout_width="44dp" android:layout_height="44dp" android:text="↪" android:textSize="24sp" android:textColor="@color/red" android:gravity="center" android:background="@color/danger_bg" />
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Disconnetti" android:textSize="15sp" android:textStyle="bold" android:textColor="@color/red" android:layout_marginStart="14dp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp">
+
+                    <TextView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:text="↪"
+                        android:textSize="24sp"
+                        android:textColor="@color/red"
+                        android:gravity="center"
+                        android:background="@color/danger_bg" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Disconnetti"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/red"
+                        android:layout_marginStart="14dp" />
+
                 </LinearLayout>
 
             </androidx.cardview.widget.CardView>
@@ -206,9 +369,34 @@
                 style="@style/ProfileOptionCard"
                 android:layout_marginTop="10dp">
 
-                <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="14dp" android:paddingEnd="14dp">
-                    <TextView android:layout_width="44dp" android:layout_height="44dp" android:text="!" android:textSize="22sp" android:textStyle="bold" android:textColor="@color/red_dark" android:gravity="center" android:background="@color/danger_bg" />
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Elimina account" android:textSize="15sp" android:textStyle="bold" android:textColor="@color/red_dark" android:layout_marginStart="14dp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp">
+
+                    <TextView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:text="!"
+                        android:textSize="22sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/red_dark"
+                        android:gravity="center"
+                        android:background="@color/danger_bg" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Elimina account"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/red_dark"
+                        android:layout_marginStart="14dp" />
+
                 </LinearLayout>
 
             </androidx.cardview.widget.CardView>
@@ -221,7 +409,7 @@
         android:id="@+id/bottomNavHome"
         style="@style/BottomNavStyle"
         app:itemIconTint="@null"
-        app:itemTextColor="@color/text_dark"
+        app:itemTextColor="@color/text_black_soft"
         app:itemRippleColor="@android:color/transparent"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/menu_bottom_nav" />

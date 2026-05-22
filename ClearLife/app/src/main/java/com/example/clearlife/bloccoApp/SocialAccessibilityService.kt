@@ -3,88 +3,145 @@ package com.example.clearlife.bloccoApp
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import com.example.clearlife.data.ChallengeRepository
 
 class SocialAccessibilityService : AccessibilityService() {
 
-    private val challengeRepository = ChallengeRepository()
+    private lateinit var challengeRepository: ChallengeRepository
 
     private var ultimaAppBloccata: String? = null
     private var ultimoBloccoMillis: Long = 0L
 
+    override fun onCreate() {
+        super.onCreate()
+
+        try {
+            challengeRepository = ChallengeRepository()
+            Log.d("SOCIAL_SERVICE", "Repository inizializzato")
+        } catch (e: Exception) {
+            Log.e("SOCIAL_SERVICE", "Errore inizializzazione repository", e)
+        }
+    }
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        Log.d("SOCIAL_SERVICE", "Servizio Accessibility collegato")
+    }
+
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (event == null) return
+        try {
+            if (event == null) return
 
-        if (
-            event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
-            event.eventType != AccessibilityEvent.TYPE_WINDOWS_CHANGED
-        ) {
-            return
+            Log.d("SOCIAL_SERVICE", "Evento ricevuto: $event")
+
+            if (
+                event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+                event.eventType != AccessibilityEvent.TYPE_WINDOWS_CHANGED
+            ) return
+
+            val packageName = event.packageName?.toString() ?: return
+
+            Log.d("SOCIAL_SERVICE", "Package aperto: $packageName")
+
+            val socialPrefs = getSharedPreferences("social_block", Context.MODE_PRIVATE)
+            val azzardoPrefs = getSharedPreferences("azzardo_block", Context.MODE_PRIVATE)
+
+            val socialBloccoAttivo = socialPrefs.getBoolean("bloccoAttivo", false)
+            val socialAppBloccate =
+                socialPrefs.getStringSet("appBloccate", emptySet()) ?: emptySet()
+
+            val azzardoBloccoAttivo = azzardoPrefs.getBoolean("bloccoAttivo", false)
+            val azzardoAppBloccate =
+                azzardoPrefs.getStringSet("appBloccate", emptySet()) ?: emptySet()
+
+            Log.d("SOCIAL_SERVICE", "Social attivo: $socialBloccoAttivo")
+            Log.d("SOCIAL_SERVICE", "Social app bloccate: $socialAppBloccate")
+            Log.d("SOCIAL_SERVICE", "Azzardo attivo: $azzardoBloccoAttivo")
+            Log.d("SOCIAL_SERVICE", "Azzardo app bloccate: $azzardoAppBloccate")
+
+            if (socialBloccoAttivo && socialAppBloccate.contains(packageName)) {
+                bloccaApp(packageName, "SOCIAL")
+                return
+            }
+
+            if (azzardoBloccoAttivo && azzardoAppBloccate.contains(packageName)) {
+                bloccaApp(packageName, "AZZARDO")
+                return
+            }
+
+        } catch (e: Exception) {
+            Log.e("SOCIAL_SERVICE", "Errore in onAccessibilityEvent", e)
         }
-
-        val packageName = event.packageName?.toString() ?: return
-
-        //getSheredprefences non legge Compose.
-        //
-        //Legge direttamente: la memoria locale dell’app nel telefono
-
-        val socialPrefs = getSharedPreferences("social_block", Context.MODE_PRIVATE)
-        val azzardoPrefs = getSharedPreferences("azzardo_block", Context.MODE_PRIVATE)
-
-        val socialBloccoAttivo = socialPrefs.getBoolean("bloccoAttivo", false)
-        val socialAppBloccate = socialPrefs.getStringSet("appBloccate", emptySet()) ?: emptySet()
-
-        val azzardoBloccoAttivo = azzardoPrefs.getBoolean("bloccoAttivo", false)
-        val azzardoAppBloccate = azzardoPrefs.getStringSet("appBloccate", emptySet()) ?: emptySet()
-
-        if (socialBloccoAttivo && socialAppBloccate.contains(packageName)) {
-            bloccaApp(packageName, "SOCIAL")
-            return
-        }
-
-        if (azzardoBloccoAttivo && azzardoAppBloccate.contains(packageName)) {
-            bloccaApp(packageName, "AZZARDO")
-            return
-        }
-
     }
 
     private fun bloccaApp(packageName: String, tipoBlocco: String) {
-        val adesso = System.currentTimeMillis()
+        try {
+            val adesso = System.currentTimeMillis()
 
-        val possoRegistrareTentativo =
-            packageName != ultimaAppBloccata || adesso - ultimoBloccoMillis > 3000
+            val possoRegistrareTentativo =
+                packageName != ultimaAppBloccata || adesso - ultimoBloccoMillis > 3000
 
-        val appName = getAppName(packageName)
+            val appName = getAppName(packageName)
 
-        val intent = Intent(this, BlockedAppActivity::class.java).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            putExtra("appName", appName)
+            Log.d("SOCIAL_SERVICE", "Blocco app: $appName - tipo: $tipoBlocco")
+
+
+
+            val intent = Intent(this, BlockedAppActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                putExtra("appName", appName)
+            }
+
+            startActivity(intent)
+
+            if (possoRegistrareTentativo) {
+                registraTentativo(tipoBlocco)
+
+                ultimaAppBloccata = packageName
+                ultimoBloccoMillis = adesso
+            }
+
+        } catch (e: Exception) {
+            Log.e("SOCIAL_SERVICE", "Errore durante bloccaApp", e)
         }
+    }
 
-        startActivity(intent)
+    private fun registraTentativo(tipoBlocco: String) {
+        try {
+            if (!::challengeRepository.isInitialized) {
+                Log.e("SOCIAL_SERVICE", "Repository non inizializzato")
+                return
+            }
 
-        if (possoRegistrareTentativo) {
             when (tipoBlocco) {
                 "SOCIAL" -> {
                     challengeRepository.registraTentativoBloccatoSocial(
-                        onSuccess = {},
-                        onError = {}
+                        onSuccess = {
+                            Log.d("SOCIAL_SERVICE", "Tentativo social registrato")
+                        },
+                        onError = {
+                            Log.e("SOCIAL_SERVICE", "Errore registrazione social")
+                        }
                     )
                 }
 
                 "AZZARDO" -> {
                     challengeRepository.registraTentativoBloccatoAzzardo(
-                        onSuccess = {},
-                        onError = {}
+                        onSuccess = {
+                            Log.d("SOCIAL_SERVICE", "Tentativo azzardo registrato")
+                        },
+                        onError = {
+                            Log.e("SOCIAL_SERVICE", "Errore registrazione azzardo")
+                        }
                     )
                 }
             }
 
-            ultimaAppBloccata = packageName
-            ultimoBloccoMillis = adesso
+        } catch (e: Exception) {
+            Log.e("SOCIAL_SERVICE", "Crash durante registraTentativo", e)
         }
     }
 
@@ -97,5 +154,7 @@ class SocialAccessibilityService : AccessibilityService() {
         }
     }
 
-    override fun onInterrupt() {}
+    override fun onInterrupt() {
+        Log.d("SOCIAL_SERVICE", "Servizio interrotto")
+    }
 }

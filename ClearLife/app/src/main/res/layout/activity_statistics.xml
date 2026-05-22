@@ -37,7 +37,7 @@
         android:id="@+id/bottomNavHome"
         style="@style/BottomNavStyle"
         app:itemIconTint="@null"
-        app:itemTextColor="@color/text_dark"
+        app:itemTextColor="@color/text_black_soft"
         app:itemRippleColor="@android:color/transparent"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/menu_bottom_nav" />

@@ -2,6 +2,7 @@ package com.example.clearlife.compose
 
 import android.content.Intent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,6 +19,22 @@ import com.example.clearlife.ChallengeViewModel
 import com.example.clearlife.SosSupportActivity
 import kotlinx.coroutines.delay
 import java.util.concurrent.TimeUnit
+
+@Composable
+private fun appBackgroundColor() =
+    if (isSystemInDarkTheme()) Color(0xFF0F172A) else Color(0xFFF4F8F6)
+
+@Composable
+private fun appCardColor() =
+    if (isSystemInDarkTheme()) Color(0xFF1E293B) else Color.White
+
+@Composable
+private fun appTextPrimary() =
+    if (isSystemInDarkTheme()) Color(0xFFF8FAFC) else Color(0xFF111827)
+
+@Composable
+private fun appTextSecondary() =
+    if (isSystemInDarkTheme()) Color(0xFFCBD5E1) else Color(0xFF6B7280)
 
 @Composable
 fun FumoChallengeScreen(viewModel: ChallengeViewModel) {
@@ -293,7 +310,7 @@ private fun FumoSetupContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF4F8F6))
+            .background(appBackgroundColor())
             .verticalScroll(rememberScrollState())
             .padding(22.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -310,13 +327,13 @@ private fun FumoSetupContent(
         Text(
             text = "Sfida Fumo",
             style = MaterialTheme.typography.headlineMedium,
-            color = Color(0xFF111827)
+            color = appTextPrimary()
         )
 
         Text(
             text = "Imposta le tue abitudini per iniziare il tuo percorso.",
             style = MaterialTheme.typography.bodyMedium,
-            color = Color(0xFF6B7280)
+            color = appTextSecondary()
         )
 
         Spacer(modifier = Modifier.height(28.dp))
@@ -324,7 +341,7 @@ private fun FumoSetupContent(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = appCardColor()),
             elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
@@ -356,13 +373,13 @@ private fun FumoSetupContent(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = Color(0xFFEAF7EF)
+                        containerColor = if (isSystemInDarkTheme()) Color(0xFF14532D) else Color(0xFFEAF7EF)
                     )
                 ) {
                     Text(
                         text = "💡 Questi dati serviranno per calcolare soldi risparmiati e sigarette evitate.",
                         modifier = Modifier.padding(14.dp),
-                        color = Color(0xFF166534)
+                        color = if (isSystemInDarkTheme()) Color(0xFFBBF7D0) else Color(0xFF166534)
                     )
                 }
             }
@@ -396,7 +413,7 @@ private fun FumoProgressContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF4F8F6))
+            .background(appBackgroundColor())
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -406,7 +423,7 @@ private fun FumoProgressContent(
         Text(
             text = "Fumo",
             style = MaterialTheme.typography.headlineMedium,
-            color = Color(0xFF111827)
+            color = appTextPrimary()
         )
 
         Spacer(modifier = Modifier.height(34.dp))
@@ -414,7 +431,7 @@ private fun FumoProgressContent(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = appCardColor()),
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
             Column(
@@ -426,14 +443,14 @@ private fun FumoProgressContent(
                 Text(
                     text = "Stay Strong",
                     style = MaterialTheme.typography.headlineSmall,
-                    color = Color(0xFF111827)
+                    color = appTextPrimary()
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
                     text = "\"Respira aria pulita.\"",
-                    color = Color(0xFF6B7280),
+                    color = appTextSecondary(),
                     style = MaterialTheme.typography.bodyMedium
                 )
 
@@ -454,7 +471,7 @@ private fun FumoProgressContent(
 
                 Text(
                     text = "DAYS   HRS   MINS   SECS",
-                    color = Color(0xFF6B7280),
+                    color = appTextSecondary(),
                     style = MaterialTheme.typography.bodySmall
                 )
             }

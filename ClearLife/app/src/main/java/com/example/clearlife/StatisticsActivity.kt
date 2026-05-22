@@ -7,11 +7,12 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.ui.platform.ComposeView
 import com.example.clearlife.compose.StatisticsScreen
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
-class StatisticsActivity : ComponentActivity() {
+class StatisticsActivity : AppCompatActivity() {
 
     private val viewModel: StatisticsViewModel by viewModels()
 

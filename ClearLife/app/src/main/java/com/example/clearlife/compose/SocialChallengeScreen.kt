@@ -5,6 +5,7 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,6 +29,31 @@ data class SocialAppItem(
     val nome: String,
     val packageName: String
 )
+
+@Composable
+private fun appBackgroundColor() =
+    if (isSystemInDarkTheme()) Color(0xFF0F172A)
+    else Color(0xFFF4F8F6)
+
+@Composable
+private fun appCardColor() =
+    if (isSystemInDarkTheme()) Color(0xFF1E293B)
+    else Color.White
+
+@Composable
+private fun appTextPrimary() =
+    if (isSystemInDarkTheme()) Color(0xFFF8FAFC)
+    else Color(0xFF111827)
+
+@Composable
+private fun appTextSecondary() =
+    if (isSystemInDarkTheme()) Color(0xFFCBD5E1)
+    else Color(0xFF6B7280)
+
+@Composable
+private fun appPackageColor() =
+    if (isSystemInDarkTheme()) Color(0xFF94A3B8)
+    else Color(0xFF9CA3AF)
 
 @Composable
 fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
@@ -122,6 +148,7 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
     }
 
     if (mostraDialogDisattiva) {
+
         AlertDialog(
             onDismissRequest = {
                 mostraDialogDisattiva = false
@@ -175,7 +202,7 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF4F8F6))
+            .background(appBackgroundColor())
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -186,7 +213,7 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
         Text(
             text = "Social Media",
             style = MaterialTheme.typography.headlineMedium,
-            color = Color(0xFF111827)
+            color = appTextPrimary()
         )
 
         Spacer(modifier = Modifier.height(34.dp))
@@ -194,26 +221,32 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            colors = CardDefaults.cardColors(
+                containerColor = appCardColor()
+            ),
+            elevation = CardDefaults.cardElevation(
+                defaultElevation = 4.dp
+            )
         ) {
+
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(30.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
+
                 Text(
                     text = "Stay Focused",
                     style = MaterialTheme.typography.headlineSmall,
-                    color = Color(0xFF111827)
+                    color = appTextPrimary()
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
                     text = "\"Take back your attention.\"",
-                    color = Color(0xFF6B7280),
+                    color = appTextSecondary(),
                     style = MaterialTheme.typography.bodyMedium
                 )
 
@@ -234,15 +267,24 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
 
                 Text(
                     text = "DAYS   HRS   MINS   SECS",
-                    color = Color(0xFF6B7280),
+                    color = appTextSecondary(),
                     style = MaterialTheme.typography.bodySmall
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    text = if (bloccoAttivo) "Blocco attivo" else "Blocco non attivo",
-                    color = if (bloccoAttivo) Color(0xFF166534) else Color(0xFF991B1B)
+                    text =
+                        if (bloccoAttivo)
+                            "Blocco attivo"
+                        else
+                            "Blocco non attivo",
+
+                    color =
+                        if (bloccoAttivo)
+                            Color(0xFF16A34A)
+                        else
+                            Color(0xFFDC2626)
                 )
             }
         }
@@ -252,32 +294,41 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            colors = CardDefaults.cardColors(
+                containerColor = appCardColor()
+            ),
+            elevation = CardDefaults.cardElevation(
+                defaultElevation = 2.dp
+            )
         ) {
+
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+
                 Column(modifier = Modifier.weight(1f)) {
+
                     Text(
                         text = "Blocco attivo",
                         style = MaterialTheme.typography.titleMedium,
-                        color = Color(0xFF111827)
+                        color = appTextPrimary()
                     )
 
                     Text(
                         text = "Quando lo attivi parte il conteggio. Quando lo disattivi registri una ricaduta.",
-                        color = Color(0xFF6B7280)
+                        color = appTextSecondary()
                     )
                 }
 
                 Switch(
                     checked = bloccoAttivo,
                     onCheckedChange = { checked ->
+
                         if (checked) {
+
                             bloccoAttivo = true
 
                             salvaBloccoLocale(
@@ -289,6 +340,7 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
                             viewModel.attivaSfidaSocial(
                                 appBloccate = appSelezionate
                             )
+
                         } else {
                             mostraDialogDisattiva = true
                         }
@@ -300,17 +352,21 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
         Spacer(modifier = Modifier.height(18.dp))
 
         appDisponibili.forEach { app ->
-            val checked = appSelezionate.contains(app.packageName)
+
+            val checked =
+                appSelezionate.contains(app.packageName)
 
             SocialAppRow(
                 app = app,
                 checked = checked,
                 onCheckedChange = { isChecked ->
-                    appSelezionate = if (isChecked) {
-                        appSelezionate + app.packageName
-                    } else {
-                        appSelezionate - app.packageName
-                    }
+
+                    appSelezionate =
+                        if (isChecked) {
+                            appSelezionate + app.packageName
+                        } else {
+                            appSelezionate - app.packageName
+                        }
 
                     salvaBloccoLocale(
                         context = context,
@@ -335,7 +391,11 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
                 .height(55.dp),
             shape = RoundedCornerShape(14.dp),
             onClick = {
-                val intent = Intent(context, SosSupportActivity::class.java)
+                val intent = Intent(
+                    context,
+                    SosSupportActivity::class.java
+                )
+
                 intent.putExtra("tipoSfida", "SOCIAL")
                 context.startActivity(intent)
             }
@@ -393,14 +453,18 @@ private fun SocialAppRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
+
     val context = LocalContext.current
 
     val icon = remember(app.packageName) {
+
         try {
+
             context.packageManager
                 .getApplicationIcon(app.packageName)
                 .toBitmap()
                 .asImageBitmap()
+
         } catch (e: Exception) {
             null
         }
@@ -409,22 +473,31 @@ private fun SocialAppRow(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        colors = CardDefaults.cardColors(
+            containerColor = appCardColor()
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 2.dp
+        )
     ) {
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+
             if (icon != null) {
+
                 Image(
                     bitmap = icon,
                     contentDescription = app.nome,
                     modifier = Modifier.size(38.dp)
                 )
+
             } else {
+
                 Text(
                     text = "📱",
                     style = MaterialTheme.typography.headlineSmall
@@ -434,15 +507,16 @@ private fun SocialAppRow(
             Spacer(Modifier.width(14.dp))
 
             Column(modifier = Modifier.weight(1f)) {
+
                 Text(
                     text = app.nome,
                     style = MaterialTheme.typography.titleMedium,
-                    color = Color(0xFF111827)
+                    color = appTextPrimary()
                 )
 
                 Text(
                     text = app.packageName,
-                    color = Color(0xFF9CA3AF),
+                    color = appPackageColor(),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -460,9 +534,19 @@ private fun salvaBloccoLocale(
     appBloccate: List<String>,
     bloccoAttivo: Boolean
 ) {
-    context.getSharedPreferences("social_block", Context.MODE_PRIVATE)
+
+    context.getSharedPreferences(
+        "social_block",
+        Context.MODE_PRIVATE
+    )
         .edit()
-        .putStringSet("appBloccate", appBloccate.toSet())
-        .putBoolean("bloccoAttivo", bloccoAttivo)
+        .putStringSet(
+            "appBloccate",
+            appBloccate.toSet()
+        )
+        .putBoolean(
+            "bloccoAttivo",
+            bloccoAttivo
+        )
         .apply()
 }

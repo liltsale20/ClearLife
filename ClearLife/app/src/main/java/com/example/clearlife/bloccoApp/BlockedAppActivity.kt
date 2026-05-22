@@ -3,8 +3,9 @@ package com.example.clearlife.bloccoApp
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.appcompat.app.AppCompatActivity
 
-class BlockedAppActivity : ComponentActivity() {
+class BlockedAppActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

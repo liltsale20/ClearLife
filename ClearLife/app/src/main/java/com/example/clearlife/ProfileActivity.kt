@@ -23,6 +23,7 @@ import com.google.firebase.auth.GoogleAuthProvider
 import kotlinx.coroutines.launch
 import com.example.clearlife.compose.MedaglieObiettivi
 import com.example.clearlife.FriendsViewModel
+import androidx.appcompat.app.AppCompatDelegate
 
 class ProfileActivity : AppCompatActivity() {
 
@@ -42,6 +43,8 @@ class ProfileActivity : AppCompatActivity() {
     private lateinit var btnInformativa: Button
     private lateinit var btnNotifiche: Button
     private lateinit var bottomNavHome: BottomNavigationView
+
+    private lateinit var btnTemaApp: CardView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -85,6 +88,8 @@ class ProfileActivity : AppCompatActivity() {
         bottomNavHome = findViewById(R.id.bottomNavHome)
         bottomNavHome.itemIconTintList = null
 
+        btnTemaApp = findViewById(R.id.btnTemaApp)
+
         setupToolbar()
         setupBottomNavigation()
 
@@ -112,6 +117,10 @@ class ProfileActivity : AppCompatActivity() {
 
         btnTrasformaAccount.setOnClickListener {
             trasformaOspiteInAccount()
+        }
+
+        btnTemaApp.setOnClickListener {
+            mostraDialogTema()
         }
 
         btnLogout.setOnClickListener {
@@ -600,5 +609,28 @@ class ProfileActivity : AppCompatActivity() {
 
         startActivity(intent)
         finish()
+    }
+
+    private fun mostraDialogTema() {
+        val opzioni = arrayOf("Sistema", "Chiaro", "Scuro")
+
+        AlertDialog.Builder(this)
+            .setTitle("Scegli tema")
+            .setItems(opzioni) { _, which ->
+                when (which) {
+                    0 -> AppCompatDelegate.setDefaultNightMode(
+                        AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                    )
+
+                    1 -> AppCompatDelegate.setDefaultNightMode(
+                        AppCompatDelegate.MODE_NIGHT_NO
+                    )
+
+                    2 -> AppCompatDelegate.setDefaultNightMode(
+                        AppCompatDelegate.MODE_NIGHT_YES
+                    )
+                }
+            }
+            .show()
     }
 }

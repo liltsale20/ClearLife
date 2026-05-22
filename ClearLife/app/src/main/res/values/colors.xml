@@ -39,4 +39,6 @@
     <color name="alcol_bg">#F7C681</color>
     <color name="login_bg">#EEEEEE</color>
     <color name="close_button_bg">#E5E7EB</color>
+
+    <color name="card_bg">#FFFFFF</color>
 </resources>

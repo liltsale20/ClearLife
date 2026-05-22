@@ -2,6 +2,7 @@ package com.example.clearlife.compose
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -19,20 +20,46 @@ import com.example.clearlife.R
 import com.example.clearlife.data.challengers.AppNotification
 
 @Composable
+private fun appCardColor() =
+    if (isSystemInDarkTheme()) Color(0xFF1E293B) else Color.White
+
+@Composable
+private fun appTextPrimary() =
+    if (isSystemInDarkTheme()) Color(0xFFF8FAFC) else Color(0xFF111827)
+
+@Composable
+private fun appTextSecondary() =
+    if (isSystemInDarkTheme()) Color(0xFFCBD5E1) else Color(0xFF6B7280)
+
+@Composable
+private fun appContainerColor() =
+    if (isSystemInDarkTheme()) Color(0xFF172554) else Color(0xFFEAF6FF)
+
+@Composable
+private fun appButtonUnselected() =
+    if (isSystemInDarkTheme()) Color(0xFF334155) else Color.White
+
+@Composable
 fun MedaglieObiettivi(
     notifiche: List<AppNotification>
 ) {
     val soglie = listOf(1, 3, 7, 14, 30, 60, 90, 180, 365)
-    var sfidaSelezionata by remember { mutableStateOf("alcol") }
+
+    var sfidaSelezionata by remember {
+        mutableStateOf("alcol")
+    }
 
     val medaglieSfida = notifiche.filter {
-        it.type == "goal" && it.id.contains("goal_${sfidaSelezionata}_")
+        it.type == "goal" &&
+                it.id.contains("goal_${sfidaSelezionata}_")
     }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF6FF)),
+        colors = CardDefaults.cardColors(
+            containerColor = appContainerColor()
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
@@ -40,7 +67,7 @@ fun MedaglieObiettivi(
             Text(
                 text = "TUTTI I PREMI",
                 style = MaterialTheme.typography.titleLarge,
-                color = Color(0xFF111827)
+                color = appTextPrimary()
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -49,19 +76,39 @@ fun MedaglieObiettivi(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                SfidaButton("alcol", "Alcol", sfidaSelezionata, Modifier.weight(1f)) {
+                SfidaButton(
+                    "alcol",
+                    "Alcol",
+                    sfidaSelezionata,
+                    Modifier.weight(1f)
+                ) {
                     sfidaSelezionata = "alcol"
                 }
 
-                SfidaButton("fumo", "Fumo", sfidaSelezionata, Modifier.weight(1f)) {
+                SfidaButton(
+                    "fumo",
+                    "Fumo",
+                    sfidaSelezionata,
+                    Modifier.weight(1f)
+                ) {
                     sfidaSelezionata = "fumo"
                 }
 
-                SfidaButton("social", "Social", sfidaSelezionata, Modifier.weight(1f)) {
+                SfidaButton(
+                    "social",
+                    "Social",
+                    sfidaSelezionata,
+                    Modifier.weight(1f)
+                ) {
                     sfidaSelezionata = "social"
                 }
 
-                SfidaButton("azzardo", "Azzardo", sfidaSelezionata, Modifier.weight(1f)) {
+                SfidaButton(
+                    "azzardo",
+                    "Azzardo",
+                    sfidaSelezionata,
+                    Modifier.weight(1f)
+                ) {
                     sfidaSelezionata = "azzardo"
                 }
             }
@@ -69,6 +116,7 @@ fun MedaglieObiettivi(
             Spacer(modifier = Modifier.height(14.dp))
 
             if (medaglieSfida.isEmpty()) {
+
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -77,10 +125,12 @@ fun MedaglieObiettivi(
                 ) {
                     Text(
                         text = "Non ci sono medaglie per questa sfida",
-                        color = Color(0xFF6B7280)
+                        color = appTextSecondary()
                     )
                 }
+
             } else {
+
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(3),
                     modifier = Modifier.height(330.dp),
@@ -118,8 +168,17 @@ private fun SfidaButton(
         modifier = modifier.height(38.dp),
         onClick = onClick,
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (selezionata) Color(0xFFD9F99D) else Color.White,
-            contentColor = Color(0xFF111827)
+            containerColor =
+                if (selezionata)
+                    Color(0xFFD9F99D)
+                else
+                    appButtonUnselected(),
+
+            contentColor =
+                if (isSystemInDarkTheme())
+                    Color.White
+                else
+                    Color(0xFF111827)
         ),
         contentPadding = PaddingValues(horizontal = 4.dp)
     ) {
@@ -135,6 +194,7 @@ private fun MedagliaItem(
     soglia: Int,
     raggiunto: Boolean
 ) {
+
     val immagine = when (soglia) {
         1 -> R.drawable.medal_1
         3 -> R.drawable.medal_3
@@ -152,27 +212,40 @@ private fun MedagliaItem(
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                color = Color.White,
+                color = appCardColor(),
                 shape = RoundedCornerShape(16.dp)
             )
             .padding(6.dp),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
 
             Image(
                 painter = painterResource(id = immagine),
                 contentDescription = "$soglia giorni",
                 modifier = Modifier
                     .size(72.dp)
-                    .alpha(if (raggiunto) 1f else 0.25f)
+                    .alpha(
+                        if (raggiunto) 1f else 0.25f
+                    )
             )
 
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
                 text = "$soglia giorni",
-                color = if (raggiunto) Color(0xFF111827) else Color(0xFF9CA3AF),
+                color =
+                    if (raggiunto)
+                        appTextPrimary()
+                    else
+                        if (isSystemInDarkTheme())
+                            Color(0xFF64748B)
+                        else
+                            Color(0xFF9CA3AF),
+
                 style = MaterialTheme.typography.bodySmall
             )
         }

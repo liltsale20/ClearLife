@@ -2,23 +2,45 @@ package com.example.clearlife.compose
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.clearlife.StatisticsViewModel
 import com.example.clearlife.data.challengers.AlcolDailyStat
 import com.example.clearlife.data.challengers.AzzardoDailyStat
 import com.example.clearlife.data.challengers.ChallengeStats
 import com.example.clearlife.data.challengers.FumoDailyStat
+
+@Composable
+private fun appBackgroundColor() =
+    if (isSystemInDarkTheme()) Color(0xFF0F172A) else Color(0xFFF4F8F6)
+
+@Composable
+private fun appCardColor() =
+    if (isSystemInDarkTheme()) Color(0xFF1E293B) else Color.White
+
+@Composable
+private fun appTextPrimary() =
+    if (isSystemInDarkTheme()) Color(0xFFF8FAFC) else Color(0xFF111827)
+
+@Composable
+private fun appTextSecondary() =
+    if (isSystemInDarkTheme()) Color(0xFFCBD5E1) else Color(0xFF6B7280)
+
+@Composable
+private fun appButtonUnselected() =
+    if (isSystemInDarkTheme()) Color(0xFF334155) else Color.White
 
 @Composable
 fun StatisticsScreen(viewModel: StatisticsViewModel) {
@@ -39,28 +61,60 @@ fun StatisticsScreen(viewModel: StatisticsViewModel) {
         .observeAsState(emptyList())
         .value
 
+    var sfidaSelezionata by remember {
+        mutableStateOf("ALCOL")
+    }
+
+    val statisticheSfidaSelezionata =
+        statistiche.filter { it.tipoSfida == sfidaSelezionata }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF4F8F6))
+            .background(appBackgroundColor())
             .verticalScroll(rememberScrollState())
             .padding(18.dp)
     ) {
         Text(
             text = "Statistiche",
             style = MaterialTheme.typography.headlineMedium,
-            color = Color(0xFF111827)
+            color = appTextPrimary()
         )
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(18.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            SfidaStatButton("ALCOL", "Alcol", sfidaSelezionata, Modifier.weight(1f)) {
+                sfidaSelezionata = "ALCOL"
+            }
+
+            SfidaStatButton("FUMO", "Fumo", sfidaSelezionata, Modifier.weight(1f)) {
+                sfidaSelezionata = "FUMO"
+            }
+
+            SfidaStatButton("SOCIAL", "Social", sfidaSelezionata, Modifier.weight(1f)) {
+                sfidaSelezionata = "SOCIAL"
+            }
+
+            SfidaStatButton("AZZARDO", "Azzardo", sfidaSelezionata, Modifier.weight(1f)) {
+                sfidaSelezionata = "AZZARDO"
+            }
+        }
+
+        Spacer(modifier = Modifier.height(22.dp))
 
         if (statistiche.isEmpty()) {
             Text(
                 text = "Non ci sono ancora statistiche disponibili.",
-                color = Color(0xFF6B7280)
+                color = appTextSecondary()
             )
+        } else if (statisticheSfidaSelezionata.isEmpty()) {
+            EmptyStatsCard("Non ci sono ancora statistiche per questa sfida.")
         } else {
-            statistiche.forEach { sfida ->
+            statisticheSfidaSelezionata.forEach { sfida ->
                 StatisticaSfidaCard(
                     sfida = sfida,
                     storicoAlcol = storicoAlcol,
@@ -75,6 +129,32 @@ fun StatisticsScreen(viewModel: StatisticsViewModel) {
 }
 
 @Composable
+private fun SfidaStatButton(
+    sfida: String,
+    testo: String,
+    sfidaSelezionata: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val selezionata = sfida == sfidaSelezionata
+
+    Button(
+        modifier = modifier.height(38.dp),
+        onClick = onClick,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (selezionata) Color(0xFFD9F99D) else appButtonUnselected(),
+            contentColor = if (isSystemInDarkTheme() && !selezionata) Color.White else Color(0xFF111827)
+        ),
+        contentPadding = PaddingValues(horizontal = 4.dp)
+    ) {
+        Text(
+            text = testo,
+            style = MaterialTheme.typography.bodySmall
+        )
+    }
+}
+
+@Composable
 private fun StatisticaSfidaCard(
     sfida: ChallengeStats,
     storicoAlcol: List<AlcolDailyStat>,
@@ -84,14 +164,14 @@ private fun StatisticaSfidaCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = appCardColor()),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Text(
                 text = "${iconaSfida(sfida.tipoSfida)} ${nomeSfida(sfida.tipoSfida)}",
                 style = MaterialTheme.typography.titleLarge,
-                color = Color(0xFF111827)
+                color = appTextPrimary()
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -139,7 +219,7 @@ private fun StatisticaSfidaCard(
         Text(
             text = "Andamento Alcol",
             style = MaterialTheme.typography.titleLarge,
-            color = Color(0xFF111827)
+            color = appTextPrimary()
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -182,7 +262,7 @@ private fun StatisticaSfidaCard(
         Text(
             text = "Andamento Fumo",
             style = MaterialTheme.typography.titleLarge,
-            color = Color(0xFF111827)
+            color = appTextPrimary()
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -225,7 +305,7 @@ private fun StatisticaSfidaCard(
         Text(
             text = "Andamento Azzardo",
             style = MaterialTheme.typography.titleLarge,
-            color = Color(0xFF111827)
+            color = appTextPrimary()
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -265,12 +345,12 @@ private fun StatRow(
     ) {
         Text(
             text = label,
-            color = Color(0xFF6B7280)
+            color = appTextSecondary()
         )
 
         Text(
             text = value,
-            color = Color(0xFF111827)
+            color = appTextPrimary()
         )
     }
 }
@@ -291,14 +371,14 @@ private fun LineChart(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = appCardColor()),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                color = Color(0xFF111827)
+                color = appTextPrimary()
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -349,8 +429,8 @@ private fun LineChart(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(minLabel, color = Color(0xFF6B7280))
-                Text(maxLabel, color = Color(0xFF6B7280))
+                Text(minLabel, color = appTextSecondary())
+                Text(maxLabel, color = appTextSecondary())
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -362,12 +442,30 @@ private fun LineChart(
                 visibleLabels.forEach { item ->
                     Text(
                         text = item.first,
-                        color = Color(0xFF6B7280),
+                        color = appTextSecondary(),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun EmptyStatsCard(
+    message: String
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = appCardColor()),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Text(
+            text = message,
+            modifier = Modifier.padding(16.dp),
+            color = appTextSecondary()
+        )
     }
 }
 

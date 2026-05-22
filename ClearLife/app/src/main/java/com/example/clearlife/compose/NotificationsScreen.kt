@@ -1,6 +1,7 @@
 package com.example.clearlife.compose
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,22 +17,54 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 
 @Composable
+private fun appBackgroundColor() =
+    if (isSystemInDarkTheme()) Color(0xFF0F172A)
+    else Color(0xFFF4F8F6)
+
+@Composable
+private fun appCardColor() =
+    if (isSystemInDarkTheme()) Color(0xFF1E293B)
+    else Color.White
+
+@Composable
+private fun appTextPrimary() =
+    if (isSystemInDarkTheme()) Color(0xFFF8FAFC)
+    else Color(0xFF111827)
+
+@Composable
+private fun appTextSecondary() =
+    if (isSystemInDarkTheme()) Color(0xFFCBD5E1)
+    else Color(0xFF6B7280)
+
+@Composable
+private fun appButtonUnselected() =
+    if (isSystemInDarkTheme()) Color(0xFF334155)
+    else Color.White
+
+@Composable
 fun NotificationsScreen(
     viewModel: FriendsViewModel,
     onBackClick: () -> Unit
 ) {
-    val notifiche = viewModel.notifiche.observeAsState(emptyList()).value
-    val richieste = viewModel.richiesteRicevute.observeAsState(emptyList()).value
 
-    var sezioneSelezionata by remember { mutableStateOf("RICHIESTE") }
+    val notifiche =
+        viewModel.notifiche.observeAsState(emptyList()).value
+
+    val richieste =
+        viewModel.richiesteRicevute.observeAsState(emptyList()).value
+
+    var sezioneSelezionata by remember {
+        mutableStateOf("RICHIESTE")
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF4F8F6))
+            .background(appBackgroundColor())
             .verticalScroll(rememberScrollState())
             .padding(18.dp)
     ) {
+
         TextButton(onClick = onBackClick) {
             Text("← Indietro")
         }
@@ -39,7 +72,7 @@ fun NotificationsScreen(
         Text(
             text = "Notifiche",
             style = MaterialTheme.typography.headlineMedium,
-            color = Color(0xFF111827)
+            color = appTextPrimary()
         )
 
         Spacer(modifier = Modifier.height(18.dp))
@@ -48,6 +81,7 @@ fun NotificationsScreen(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+
             SezioneButton(
                 testo = "Richieste",
                 selezionato = sezioneSelezionata == "RICHIESTE",
@@ -68,34 +102,49 @@ fun NotificationsScreen(
         Spacer(modifier = Modifier.height(20.dp))
 
         if (sezioneSelezionata == "RICHIESTE") {
+
             Text(
                 text = "Richieste di amicizia",
                 style = MaterialTheme.typography.titleLarge,
-                color = Color(0xFF111827)
+                color = appTextPrimary()
             )
 
             Spacer(modifier = Modifier.height(12.dp))
 
             if (richieste.isEmpty()) {
-                EmptyNotificationCard("Non hai richieste di amicizia.")
+
+                EmptyNotificationCard(
+                    "Non hai richieste di amicizia."
+                )
+
             } else {
+
                 richieste.forEach { richiesta ->
+
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                        colors = CardDefaults.cardColors(
+                            containerColor = appCardColor()
+                        ),
+                        elevation = CardDefaults.cardElevation(
+                            defaultElevation = 2.dp
+                        )
                     ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
+
+                        Column(
+                            modifier = Modifier.padding(16.dp)
+                        ) {
+
                             Text(
                                 text = richiesta.fromName,
                                 style = MaterialTheme.typography.titleMedium,
-                                color = Color(0xFF111827)
+                                color = appTextPrimary()
                             )
 
                             Text(
                                 text = richiesta.fromEmail,
-                                color = Color.Gray
+                                color = appTextSecondary()
                             )
 
                             Spacer(modifier = Modifier.height(12.dp))
@@ -104,6 +153,7 @@ fun NotificationsScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
+
                                 Button(
                                     modifier = Modifier.weight(1f),
                                     onClick = {
@@ -128,69 +178,121 @@ fun NotificationsScreen(
                     Spacer(modifier = Modifier.height(12.dp))
                 }
             }
+
         } else {
+
             Text(
                 text = "Obiettivi raggiunti",
                 style = MaterialTheme.typography.titleLarge,
-                color = Color(0xFF111827)
+                color = appTextPrimary()
             )
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            val obiettivi = notifiche.filter { it.type == "goal" }
+            val obiettivi =
+                notifiche.filter { it.type == "goal" }
 
             if (obiettivi.isEmpty()) {
-                EmptyNotificationCard("Non hai ancora notifiche sugli obiettivi.")
+
+                EmptyNotificationCard(
+                    "Non hai ancora notifiche sugli obiettivi."
+                )
+
             } else {
+
                 obiettivi.forEach { notifica ->
 
-                    val coloreSfida = when {
-                        notifica.message.contains("fumo", ignoreCase = true) ->
-                            Color(0xFFDBEAFE)
+                    val coloreSfida =
+                        when {
 
-                        notifica.message.contains("azzardo", ignoreCase = true) ->
-                            Color(0xFFD1FAE5)
+                            notifica.message.contains(
+                                "fumo",
+                                ignoreCase = true
+                            ) -> {
+                                if (isSystemInDarkTheme())
+                                    Color(0xFF1E3A8A)
+                                else
+                                    Color(0xFFDBEAFE)
+                            }
 
-                        notifica.message.contains("social", ignoreCase = true) ->
-                            Color(0xFFFCE7F3)
+                            notifica.message.contains(
+                                "azzardo",
+                                ignoreCase = true
+                            ) -> {
+                                if (isSystemInDarkTheme())
+                                    Color(0xFF14532D)
+                                else
+                                    Color(0xFFD1FAE5)
+                            }
 
-                        notifica.message.contains("alcol", ignoreCase = true) ->
-                            Color(0xFFFFEDD5)
+                            notifica.message.contains(
+                                "social",
+                                ignoreCase = true
+                            ) -> {
+                                if (isSystemInDarkTheme())
+                                    Color(0xFF831843)
+                                else
+                                    Color(0xFFFCE7F3)
+                            }
 
-                        else -> Color.White
-                    }
+                            notifica.message.contains(
+                                "alcol",
+                                ignoreCase = true
+                            ) -> {
+                                if (isSystemInDarkTheme())
+                                    Color(0xFF7C2D12)
+                                else
+                                    Color(0xFFFFEDD5)
+                            }
+
+                            else -> appCardColor()
+                        }
 
                     val data = notifica.createdAt?.toDate()
-                    val dataFormattata = data?.let {
-                        SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.ITALIAN).format(it)
-                    } ?: ""
+
+                    val dataFormattata =
+                        data?.let {
+                            SimpleDateFormat(
+                                "dd/MM/yyyy HH:mm",
+                                Locale.ITALIAN
+                            ).format(it)
+                        } ?: ""
 
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = coloreSfida),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                        colors = CardDefaults.cardColors(
+                            containerColor = coloreSfida
+                        ),
+                        elevation = CardDefaults.cardElevation(
+                            defaultElevation = 2.dp
+                        )
                     ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
+
+                        Column(
+                            modifier = Modifier.padding(16.dp)
+                        ) {
+
                             Text(
                                 text = notifica.title,
                                 style = MaterialTheme.typography.titleMedium,
-                                color = Color(0xFF111827)
+                                color = appTextPrimary()
                             )
 
                             Spacer(modifier = Modifier.height(6.dp))
 
                             Text(
                                 text = notifica.message,
-                                color = Color.Gray
+                                color = appTextSecondary()
                             )
 
                             if (dataFormattata.isNotEmpty()) {
+
                                 Spacer(modifier = Modifier.height(6.dp))
 
                                 Text(
                                     text = "Raggiunto il: $dataFormattata",
-                                    color = Color.Gray
+                                    color = appTextSecondary()
                                 )
                             }
                         }
@@ -210,15 +312,32 @@ private fun SezioneButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+
     Button(
         modifier = modifier.height(42.dp),
         onClick = onClick,
         shape = RoundedCornerShape(50),
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (selezionato) Color(0xFF6F50B5) else Color.White,
-            contentColor = if (selezionato) Color.White else Color(0xFF6F50B5)
+            containerColor =
+                if (selezionato)
+                    Color(0xFF6F50B5)
+                else
+                    appButtonUnselected(),
+
+            contentColor =
+                if (selezionato)
+                    Color.White
+                else
+                    if (isSystemInDarkTheme())
+                        Color.White
+                    else
+                        Color(0xFF6F50B5)
         ),
-        border = if (selezionato) null else ButtonDefaults.outlinedButtonBorder
+        border =
+            if (selezionato)
+                null
+            else
+                ButtonDefaults.outlinedButtonBorder
     ) {
         Text(testo)
     }
@@ -228,16 +347,22 @@ private fun SezioneButton(
 private fun EmptyNotificationCard(
     message: String
 ) {
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        colors = CardDefaults.cardColors(
+            containerColor = appCardColor()
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 2.dp
+        )
     ) {
+
         Text(
             text = message,
             modifier = Modifier.padding(16.dp),
-            color = Color.Gray
+            color = appTextSecondary()
         )
     }
 }

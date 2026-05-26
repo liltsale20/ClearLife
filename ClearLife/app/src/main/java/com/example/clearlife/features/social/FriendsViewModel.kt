@@ -114,6 +114,23 @@ class FriendsViewModel : ViewModel() {
         )
     }
 
+    fun segnaNotificheTipoComeLette(tipo: String) {
+        friendsRepository.segnaNotificheTipoComeLette(
+            tipo = tipo,
+            onError = { errore ->
+                _errorMessage.value = errore
+            }
+        )
+    }
+
+    fun segnaTutteLeNotificheComeLette() {
+        friendsRepository.segnaTutteLeNotificheComeLette(
+            onError = { errore ->
+                _errorMessage.value = errore
+            }
+        )
+    }
+
     private val _amici = MutableLiveData<List<Friend>>()
     val amici: LiveData<List<Friend>> = _amici
 

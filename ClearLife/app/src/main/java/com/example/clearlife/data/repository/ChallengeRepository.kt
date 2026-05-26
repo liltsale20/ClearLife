@@ -1026,16 +1026,18 @@ class ChallengeRepository {
         val dataInizio = snapshot.getTimestamp("dataInizio")?.toDate()?.time ?: return
         val oraAttuale = System.currentTimeMillis()
         val diffMillis = oraAttuale - dataInizio
-        if (diffMillis <= 0L) return
-
-        val giorniCalcolati = (diffMillis / (24 * 60 * 60 * 1000L)).toInt()
+        
+        // Se la data d'inizio è nel futuro, resettiamo o ignoriamo
+        val giorniCalcolati = if (diffMillis < 0) 0 else (diffMillis / (24 * 60 * 60 * 1000L)).toInt()
 
         val giorniSalvati = when (sfidaId) {
             "alcol" -> snapshot.getLong("giorniSobri")?.toInt() ?: 0
             else -> snapshot.getLong("giorniPuliti")?.toInt() ?: 0
         }
 
-        if (giorniCalcolati > giorniSalvati) {
+        // Se i giorni calcolati sono diversi da quelli salvati (maggiore o MINORE causa cambio dataInizio)
+        // o se vogliamo forzare un riallineamento dello storico
+        if (giorniCalcolati != giorniSalvati) {
             val spesaGiornaliera = when (sfidaId) {
                 "alcol" -> snapshot.getDouble("spesaGiornalieraAlcol") ?: 0.0
                 "fumo" -> snapshot.getDouble("spesaGiornalieraFumo") ?: 0.0
@@ -1055,7 +1057,9 @@ class ChallengeRepository {
                 litri = litri,
                 sigarettePerGiorno = sigarettePerGiorno
             )
-            verificaEAssegnaMedaglie(sfidaId, giorniCalcolati)
+            if (giorniCalcolati > 0) {
+                verificaEAssegnaMedaglie(sfidaId, giorniCalcolati)
+            }
         }
     }
 
@@ -1076,8 +1080,12 @@ class ChallengeRepository {
         val campoGiorni = if (sfidaId == "alcol") "giorniSobri" else "giorniPuliti"
         val refSfida = db.collection("users").document(user.uid).collection("challenges").document(sfidaId)
 
-        // 1. Riempi lo storico mancante (dailyStats) per ogni giorno non registrato
-        for (i in giorniSalvati..giorniCalcolati) {
+        // Se i giorni calcolati sono esattamente uno in più di quelli salvati, aggiorniamo solo l'ultimo.
+        // Altrimenti (gap temporale, data d'inizio spostata, o reset) ricalcoliamo tutto da 0 per coerenza.
+        val startRange = if (giorniCalcolati == giorniSalvati + 1) giorniCalcolati else 0
+
+        // 1. Riempi lo storico (dailyStats)
+        for (i in startRange..giorniCalcolati) {
             val dataStr = getDataPerGiorno(dataInizio, i)
             val risparmioGiorno = i * spesa
             
@@ -1085,25 +1093,25 @@ class ChallengeRepository {
                 "data" to dataStr,
                 campoGiorni to i,
                 "soldiRisparmiati" to risparmioGiorno,
-                "saldoSoldiNetto" to risparmioGiorno, // Aggiunto per i grafici
-                "ricaduta" to false
+                "saldoSoldiNetto" to risparmioGiorno
             )
             
             if (sfidaId == "alcol") {
                 val bicchieri = (i * (litri / 0.125)).toInt()
                 dailyMap["bicchieriEvitati"] = bicchieri
-                dailyMap["saldoBicchieriNetto"] = bicchieri // Aggiunto per i grafici
+                dailyMap["saldoBicchieriNetto"] = bicchieri
             } else if (sfidaId == "fumo") {
                 val sigarette = i * sigarettePerGiorno
                 dailyMap["sigaretteEvitate"] = sigarette
-                dailyMap["saldoSigaretteNetto"] = sigarette // Aggiunto per i grafici
+                dailyMap["saldoSigaretteNetto"] = sigarette
             }
             
+            // Usiamo merge per non sovrascrivere campi extra (es. ricaduta: true) se il doc esiste già
             val refDaily = refSfida.collection("dailyStats").document(dataStr)
             batch.set(refDaily, dailyMap, SetOptions.merge())
         }
 
-        // 2. Aggiornamento documento principale con lo stato attuale
+        // 2. Aggiornamento documento principale
         val risparmioFinale = giorniCalcolati * spesa
         val updateMap = mutableMapOf<String, Any>(
             campoGiorni to giorniCalcolati,
@@ -1114,7 +1122,7 @@ class ChallengeRepository {
         if (sfidaId == "alcol") {
             updateMap["bicchieriEvitati"] = (giorniCalcolati * (litri / 0.125)).toInt()
         } else if (sfidaId == "fumo") {
-            updateMap["sigaretteEvitate"] = giorniCalcolati * sigarettePerGiorno
+            updateMap["sigaretteEvitate"] = (giorniCalcolati * sigarettePerGiorno)
         }
         
         batch.update(refSfida, updateMap)
@@ -1152,6 +1160,20 @@ class ChallengeRepository {
                 }
             }
         }
+    }
+
+    /**
+     * Ascolta il numero di notifiche non lette.
+     */
+    fun ascoltaNotificheNonLette(onCount: (Int) -> Unit) {
+        val user = auth.currentUser ?: return
+        db.collection("users")
+            .document(user.uid)
+            .collection("notifications")
+            .whereEqualTo("read", false)
+            .addSnapshotListener { snapshot, _ ->
+                onCount(snapshot?.size() ?: 0)
+            }
     }
 
 

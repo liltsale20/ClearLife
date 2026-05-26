@@ -17,6 +17,9 @@ class HomeViewModel : ViewModel() {
     private val _sfideAttive = MutableLiveData<Int>()
     val sfideAttive: LiveData<Int> = _sfideAttive
 
+    private val _notificheNonLette = MutableLiveData<Int>()
+    val notificheNonLette: LiveData<Int> = _notificheNonLette
+
     private val authRepository = AuthRepository()
     private val userRepository = UserRepository()
 
@@ -115,5 +118,9 @@ class HomeViewModel : ViewModel() {
                 _errorMessage.value = errore
             }
         )
+
+        challengeRepository.ascoltaNotificheNonLette { conteggio ->
+            _notificheNonLette.value = conteggio
+        }
     }
 }

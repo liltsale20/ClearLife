@@ -47,14 +47,20 @@ fun NotificationsScreen(
     onBackClick: () -> Unit
 ) {
 
-    val notifiche =
-        viewModel.notifiche.observeAsState(emptyList()).value
-
-    val richieste =
-        viewModel.richiesteRicevute.observeAsState(emptyList()).value
+    val notifiche = viewModel.notifiche.observeAsState(emptyList()).value
+    val richieste = viewModel.richiesteRicevute.observeAsState(emptyList()).value
 
     var sezioneSelezionata by remember {
         mutableStateOf("RICHIESTE")
+    }
+
+    // Effetto per segnare le notifiche come lette in base alla sezione
+    LaunchedEffect(sezioneSelezionata) {
+        if (sezioneSelezionata == "RICHIESTE") {
+            viewModel.segnaNotificheTipoComeLette("friend_request")
+        } else {
+            viewModel.segnaNotificheTipoComeLette("goal")
+        }
     }
 
     Column(

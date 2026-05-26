@@ -32,6 +32,7 @@ class HomeActivity : AppCompatActivity() {
 
     private lateinit var btnInformativa: Button
     private lateinit var btnNotifiche: Button
+    private lateinit var txtBadgeNotifiche: TextView
 
     private lateinit var bottomNavHome: BottomNavigationView
 
@@ -69,6 +70,7 @@ class HomeActivity : AppCompatActivity() {
 
         btnInformativa = findViewById(R.id.btnInformativa)
         btnNotifiche = findViewById(R.id.btnNotifiche)
+        txtBadgeNotifiche = findViewById(R.id.txtBadgeNotifiche)
 
         bottomNavHome = findViewById(R.id.bottomNavHome)
         bottomNavHome.itemIconTintList = null //SERVE PER FORZARE I COLORI DELLA NAVBAR
@@ -158,6 +160,15 @@ class HomeActivity : AppCompatActivity() {
 
         viewModel.sfideAttive.observe(this) { valore ->
             txtSfideAttive.text = valore.toString()
+        }
+
+        viewModel.notificheNonLette.observe(this) { conteggio ->
+            if (conteggio > 0) {
+                txtBadgeNotifiche.visibility = android.view.View.VISIBLE
+                txtBadgeNotifiche.text = conteggio.toString()
+            } else {
+                txtBadgeNotifiche.visibility = android.view.View.GONE
+            }
         }
 
         viewModel.errorMessage.observe(this) { messaggio ->

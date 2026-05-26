@@ -266,6 +266,55 @@ class FriendsRepository {
             }
     }
 
+    fun segnaNotificheTipoComeLette(tipo: String, onError: (String) -> Unit) {
+        val user = auth.currentUser ?: return onError("Utente non autenticato")
+
+        db.collection("users")
+            .document(user.uid)
+            .collection("notifications")
+            .whereEqualTo("type", tipo)
+            .whereEqualTo("read", false)
+            .get()
+            .addOnSuccessListener { snapshot ->
+                if (snapshot.isEmpty) return@addOnSuccessListener
+
+                val batch = db.batch()
+                snapshot.documents.forEach { doc ->
+                    batch.update(doc.reference, "read", true)
+                }
+                batch.commit().addOnFailureListener { e ->
+                    onError("Errore aggiornamento notifiche $tipo: ${e.message}")
+                }
+            }
+            .addOnFailureListener { e ->
+                onError("Errore lettura notifiche $tipo: ${e.message}")
+            }
+    }
+
+    fun segnaTutteLeNotificheComeLette(onError: (String) -> Unit) {
+        val user = auth.currentUser ?: return onError("Utente non autenticato")
+
+        db.collection("users")
+            .document(user.uid)
+            .collection("notifications")
+            .whereEqualTo("read", false)
+            .get()
+            .addOnSuccessListener { snapshot ->
+                if (snapshot.isEmpty) return@addOnSuccessListener
+
+                val batch = db.batch()
+                snapshot.documents.forEach { doc ->
+                    batch.update(doc.reference, "read", true)
+                }
+                batch.commit().addOnFailureListener { e ->
+                    onError("Errore aggiornamento notifiche: ${e.message}")
+                }
+            }
+            .addOnFailureListener { e ->
+                onError("Errore lettura notifiche: ${e.message}")
+            }
+    }
+
     fun ascoltaAmici(
         onData: (List<Friend>) -> Unit,
         onError: (String) -> Unit

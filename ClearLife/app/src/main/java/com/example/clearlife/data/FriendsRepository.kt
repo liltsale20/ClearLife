@@ -316,81 +316,52 @@ class FriendsRepository {
         onData: (Map<String, List<LeaderboardUser>>) -> Unit,
         onError: (String) -> Unit
     ) {
-
-        //CONTROLLO L'UTENTE LOGGATO
         val user = auth.currentUser ?: return onError("Utente non autenticato")
 
-        //Quindi prende tutti i tuoi amici.
-        //
-        //@addSnapshotListener significa che rimane in ascolto:
-        // se aggiungi o togli amici, la classifica si aggiorna automaticamente.
         db.collection("users")
             .document(user.uid)
             .collection("friends")
             .addSnapshotListener { snapshot, errore ->
+
                 if (errore != null) {
                     onError("Errore lettura amici: ${errore.message}")
                     return@addSnapshotListener
                 }
 
-                //prende gli ID degli amici
                 val friendIds = snapshot?.documents?.map { it.id } ?: emptyList()
-                //poi aggiunge anche me alla lista
                 val allUserIds = (friendIds + user.uid).distinct()
 
-                //PREPARA LE CLASSIFICHE VUOTE
-                val classifiche = mutableMapOf<String, MutableList<LeaderboardUser>>()
-                //Qui prepara una mappa vuota dove inserirà gli utenti.
-                val sfideValide = listOf("alcol", "fumo", "social", "azzardo")
-
-                /*
-                Firebase legge i dati in modo asincrono.
-                    Questo significa che non legge tutto in ordine come un normale ciclo.
-
-                    Quindi completati serve per sapere quanti utenti sono stati letti.
-                 */
-                var completati = 0
-
-                //QUANDO COMPLETATI è UGUALE A TUTTI GLI AMICI DELL'AMICO SALVATI PRIMA NELLA LISTA PRECEDENTE
-                fun completa() {
-                    completati++
-
-                    //QUANDO QUESTA UGUALIANZA è VERA HA TERMINATO
-                    if (completati == allUserIds.size) {
-                        val ordinate = classifiche.mapValues { entry ->
-                            entry.value.sortedByDescending { it.days }
-                        }
-
-                        //A quel punto ordina ogni classifica:
-                        //
-                        //sortedByDescending { it.days }
-
-                        // cioè dal numero di giorni più alto al più basso.
-                        //
-                        //Poi manda i dati al ViewModel: CON onData
-
-                        onData(ordinate)
-                    }
-                }
-
-                //per ogni utente legge il profilo
                 if (allUserIds.isEmpty()) {
                     onData(emptyMap())
                     return@addSnapshotListener
                 }
 
+                val classifiche = mutableMapOf<String, MutableList<LeaderboardUser>>()
+                val sfideValide = listOf("alcol", "fumo", "social", "azzardo")
+
+                var completati = 0
+
+                fun completa() {
+                    completati++
+
+                    if (completati == allUserIds.size) {
+                        val ordinate = classifiche.mapValues { entry ->
+                            entry.value.sortedByDescending { it.days }
+                        }
+
+                        onData(ordinate)
+                    }
+                }
+
                 allUserIds.forEach { uid ->
+
                     db.collection("users")
                         .document(uid)
                         .get()
                         .addOnSuccessListener { userDoc ->
 
-                            //e salva il nome che trova
-                            //Così nella classifica vedi “Luca”, “Alessio”, ecc.
                             val nome = userDoc.getString("nomeCompleto") ?: "Utente"
 
-                            //inoltre per ogni utente legge le challenge associate
-                            //Quindi per ogni utente guarda quali sfide ha.
                             db.collection("users")
                                 .document(uid)
                                 .collection("challenges")
@@ -398,18 +369,20 @@ class FriendsRepository {
                                 .addOnSuccessListener { challengeSnapshot ->
 
                                     challengeSnapshot.documents.forEach { doc ->
+
                                         val tipoSfida = doc.id.lowercase()
 
                                         if (tipoSfida in sfideValide) {
-                                            val giorni = when (tipoSfida) {
-                                                "alcol" -> doc.getLong("giorniSobri")?.toInt() ?: 0
-                                                "fumo" -> doc.getLong("giorniPuliti")?.toInt() ?: 0
-                                                "social" -> doc.getLong("giorniPuliti")?.toInt() ?: 0
-                                                "azzardo" -> doc.getLong("giorniPuliti")?.toInt() ?: 0
-                                                else -> 0
-                                            }
 
-                                            //INFINE INSERISCE L'UTENTE NELLA CLASSIFICA GIUSTA
+                                            val dataInizio = doc.getTimestamp("dataInizio")
+
+                                            val giorni = dataInizio?.let {
+                                                val diffMillis =
+                                                    System.currentTimeMillis() - it.toDate().time
+
+                                                (diffMillis / 86400000).toInt()
+                                            } ?: 0
+
                                             classifiche
                                                 .getOrPut(tipoSfida) { mutableListOf() }
                                                 .add(

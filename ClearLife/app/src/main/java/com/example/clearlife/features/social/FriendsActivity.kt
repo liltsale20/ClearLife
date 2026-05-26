@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.ComposeView
 import com.example.clearlife.R
 import com.example.clearlife.features.home.HomeActivity
 import com.example.clearlife.features.tutorial.TutorialActivity
+import com.example.clearlife.utils.TopBarManager
 import com.example.clearlife.features.notifications.NotificationsActivity
 import com.example.clearlife.features.profile.ProfileActivity
 import com.example.clearlife.features.stats.StatisticsActivity
@@ -55,20 +56,7 @@ class FriendsActivity : AppCompatActivity() {
     }
 
     private fun setupToolbar() {
-        btnInformativa.setOnClickListener {
-            AlertDialog.Builder(this)
-                .setTitle("Tutorial ClearLife")
-                .setMessage("Vuoi iniziare il tutorial dell'app?")
-                .setPositiveButton("Inizia") { _, _ ->
-                    startActivity(Intent(this, TutorialActivity::class.java))
-                }
-                .setNegativeButton("Salta", null)
-                .show()
-        }
-
-        btnNotifiche.setOnClickListener {
-            startActivity(Intent(this, NotificationsActivity::class.java))
-        }
+        TopBarManager.setupTopBar(this)
     }
 
     private fun setupBottomNavigation() {

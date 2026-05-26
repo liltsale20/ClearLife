@@ -14,6 +14,7 @@ import com.example.clearlife.features.notifications.NotificationsActivity
 import com.example.clearlife.features.profile.ProfileActivity
 import com.example.clearlife.features.social.FriendsActivity
 import com.example.clearlife.features.tutorial.TutorialActivity
+import com.example.clearlife.utils.TopBarManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
 class StatisticsActivity : AppCompatActivity() {
@@ -52,20 +53,7 @@ class StatisticsActivity : AppCompatActivity() {
     }
 
     private fun setupToolbar() {
-        btnInformativa.setOnClickListener {
-            AlertDialog.Builder(this)
-                .setTitle("Tutorial ClearLife")
-                .setMessage("Vuoi iniziare il tutorial dell'app?")
-                .setPositiveButton("Inizia") { _, _ ->
-                    startActivity(Intent(this, TutorialActivity::class.java))
-                }
-                .setNegativeButton("Salta", null)
-                .show()
-        }
-
-        btnNotifiche.setOnClickListener {
-            startActivity(Intent(this, NotificationsActivity::class.java))
-        }
+        TopBarManager.setupTopBar(this)
     }
 
     private fun setupBottomNavigation() {

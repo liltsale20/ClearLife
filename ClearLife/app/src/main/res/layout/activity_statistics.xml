@@ -4,28 +4,7 @@
     android:id="@+id/main"
     style="@style/ScreenRoot">
 
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/toolbarHome"
-        style="@style/ToolbarHome">
-
-        <LinearLayout style="@style/ToolbarRow">
-
-            <Button
-                android:id="@+id/btnInformativa"
-                style="@style/ToolbarButton"
-                android:text="?"
-                android:textStyle="bold" />
-
-            <TextView style="@style/ToolbarTitle" />
-
-            <Button
-                android:id="@+id/btnNotifiche"
-                style="@style/ToolbarButton"
-                android:text="🔔" />
-
-        </LinearLayout>
-
-    </androidx.appcompat.widget.Toolbar>
+    <include layout="@layout/layout_top_bar" />
 
     <androidx.compose.ui.platform.ComposeView
         android:id="@+id/composeContainer"

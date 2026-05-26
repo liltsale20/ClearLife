@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.ui.platform.ComposeView
 import com.example.clearlife.R
 import com.example.clearlife.features.challenges.screens.AlcolChallengeScreen
+import com.example.clearlife.utils.TopBarManager
 import com.example.clearlife.features.challenges.screens.AzzardoChallengeScreen
 import com.example.clearlife.features.challenges.screens.FumoChallengeScreen
 import com.example.clearlife.features.challenges.screens.SocialChallengeScreen
@@ -87,13 +88,7 @@ class ChallengeActivity : AppCompatActivity() {
     }
 
     private fun setupToolbar() {
-        btnInformativa.setOnClickListener {
-            // Vuoto per ora
-        }
-
-        btnNotifiche.setOnClickListener {
-            // Vuoto per ora
-        }
+        TopBarManager.setupTopBar(this)
     }
 
     private fun setupBottomNavigation() {

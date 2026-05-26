@@ -86,25 +86,9 @@ fun AlcolChallengeScreen(viewModel: ChallengeViewModel) {
     val bicchieriEvitati =
         (giorniSobri * bicchieriAlGiorno).toInt()
 
-    LaunchedEffect(giorniSobri, soldiRisparmiati, bicchieriEvitati, primoAccesso) {
-        if (!primoAccesso && sfida != null) {
-            viewModel.aggiornaStatisticheCalcolateAlcol(
-                giorniSobri = giorniSobri,
-                soldiRisparmiati = soldiRisparmiati,
-                bicchieriEvitati = bicchieriEvitati
-            )
-        }
-    }
-
-    LaunchedEffect(sfida?.dataInizio, sfida?.spesaGiornalieraAlcol, sfida?.litriGiornalieriAlcol) {
-        if (!primoAccesso && sfida?.dataInizio != null) {
-            viewModel.generaStoricoAlcolDaDataInizio(
-                dataInizioMillis = sfida.dataInizio.toDate().time,
-                spesaGiornaliera = sfida.spesaGiornalieraAlcol,
-                litriGiornalieri = sfida.litriGiornalieriAlcol
-            )
-        }
-    }
+    // RIMOSSI I LaunchedEffect DI AGGIORNAMENTO: 
+    // Ora il calcolo e il salvataggio avvengono automaticamente nel Repository 
+    // non appena l'utente apre l'app (Home o Statistiche).
 
     if (primoAccesso) {
         AlcolSetupContent(

@@ -10,9 +10,7 @@ import com.example.clearlife.data.model.FumoChallenge
 import com.example.clearlife.data.model.SocialChallenge
 
 class ChallengeViewModel : ViewModel() {
-
     private val challengeRepository = ChallengeRepository()
-
     private val _tipoSfida = MutableLiveData<String>()
     val tipoSfida: LiveData<String> = _tipoSfida
 
@@ -89,22 +87,6 @@ class ChallengeViewModel : ViewModel() {
         )
     }
 
-    fun aggiornaStatisticheCalcolateAlcol(
-        giorniSobri: Int,
-        soldiRisparmiati: Double,
-        bicchieriEvitati: Int
-    ) {
-        challengeRepository.aggiornaStatisticheCalcolateAlcol(
-            giorniSobri = giorniSobri,
-            soldiRisparmiati = soldiRisparmiati,
-            bicchieriEvitati = bicchieriEvitati,
-            onSuccess = {},
-            onError = { errore ->
-                _errorMessage.value = errore
-            }
-        )
-    }
-
     fun registraRicadutaAlcol(
         giorniAttuali: Int,
         soldiAttuali: Double,
@@ -120,27 +102,6 @@ class ChallengeViewModel : ViewModel() {
             litriBevutiRicaduta = litriBevutiRicaduta,
             onSuccess = {},
             onError = { errore -> _errorMessage.value = errore }
-        )
-    }
-
-    //UNA VOLTA CHE SONO STATI CALCOLATI I VALORI IN COMPOSE, IL VIEW MODEL RICEVE I VALORI CORRRISPONDENTINE E
-    // COMUNICA QUESTI VALRI AL REPOSITORY CHE LI SALVERA NEL DATABASE PER AVERE UNO STORICO PRECISO DI OGNI SFIDA
-    // CON DATA COME ID
-
-
-    fun generaStoricoAlcolDaDataInizio(
-        dataInizioMillis: Long,
-        spesaGiornaliera: Double,
-        litriGiornalieri: Double
-    ) {
-        challengeRepository.generaStoricoAlcolDaDataInizio(
-            dataInizioMillis = dataInizioMillis,
-            spesaGiornaliera = spesaGiornaliera,
-            litriGiornalieri = litriGiornalieri,
-            onSuccess = {},
-            onError = { errore ->
-                _errorMessage.value = errore
-            }
         )
     }
 
@@ -169,22 +130,6 @@ class ChallengeViewModel : ViewModel() {
         )
     }
 
-    fun aggiornaStatisticheCalcolateFumo(
-        giorniPuliti: Int,
-        soldiRisparmiati: Double,
-        sigaretteEvitate: Int
-    ) {
-        challengeRepository.aggiornaStatisticheCalcolateFumo(
-            giorniPuliti = giorniPuliti,
-            soldiRisparmiati = soldiRisparmiati,
-            sigaretteEvitate = sigaretteEvitate,
-            onSuccess = {},
-            onError = { errore ->
-                _errorMessage.value = errore
-            }
-        )
-    }
-
     fun registraRicadutaFumo(
         giorniAttuali: Int,
         soldiAttuali: Double,
@@ -202,23 +147,6 @@ class ChallengeViewModel : ViewModel() {
             onError = { errore -> _errorMessage.value = errore }
         )
     }
-
-    fun generaStoricoFumoDaDataInizio(
-        dataInizioMillis: Long,
-        spesaGiornaliera: Double,
-        sigaretteGiornaliere: Int
-    ) {
-        challengeRepository.generaStoricoFumoDaDataInizio(
-            dataInizioMillis = dataInizioMillis,
-            spesaGiornaliera = spesaGiornaliera,
-            sigaretteGiornaliere = sigaretteGiornaliere,
-            onSuccess = {},
-            onError = { errore ->
-                _errorMessage.value = errore
-            }
-        )
-    }
-
 
     //SEZIONE GIOCO D'AZZARDO --------------------------------------------------------------------------------------
 
@@ -243,18 +171,6 @@ class ChallengeViewModel : ViewModel() {
         )
     }
 
-    fun aggiornaStatisticheCalcolateAzzardo(
-        giorniPuliti: Int,
-        soldiRisparmiati: Double
-    ) {
-        challengeRepository.aggiornaStatisticheCalcolateAzzardo(
-            giorniPuliti = giorniPuliti,
-            soldiRisparmiati = soldiRisparmiati,
-            onSuccess = {},
-            onError = { errore -> _errorMessage.value = errore }
-        )
-    }
-
     fun registraRicadutaAzzardo(
         giorniAttuali: Int,
         soldiAttuali: Double,
@@ -264,18 +180,6 @@ class ChallengeViewModel : ViewModel() {
             giorniAttuali = giorniAttuali,
             soldiAttuali = soldiAttuali,
             soldiSpesiRicaduta = soldiSpesiRicaduta,
-            onSuccess = {},
-            onError = { errore -> _errorMessage.value = errore }
-        )
-    }
-
-    fun generaStoricoAzzardoDaDataInizio(
-        dataInizioMillis: Long,
-        spesaGiornaliera: Double
-    ) {
-        challengeRepository.generaStoricoAzzardoDaDataInizio(
-            dataInizioMillis = dataInizioMillis,
-            spesaGiornaliera = spesaGiornaliera,
             onSuccess = {},
             onError = { errore -> _errorMessage.value = errore }
         )
@@ -342,31 +246,6 @@ class ChallengeViewModel : ViewModel() {
             }
         )
     }
-
-    fun aggiornaStatisticheCalcolateSocial(
-        giorniPuliti: Int
-    ) {
-        challengeRepository.aggiornaStatisticheCalcolateSocial(
-            giorniPuliti = giorniPuliti,
-            onSuccess = {},
-            onError = { errore ->
-                _errorMessage.value = errore
-            }
-        )
-    }
-
-    fun generaStoricoSocialDaDataInizio(
-        dataInizioMillis: Long
-    ) {
-        challengeRepository.generaStoricoSocialDaDataInizio(
-            dataInizioMillis = dataInizioMillis,
-            onSuccess = {},
-            onError = { errore ->
-                _errorMessage.value = errore
-            }
-        )
-    }
-
 }
 
 

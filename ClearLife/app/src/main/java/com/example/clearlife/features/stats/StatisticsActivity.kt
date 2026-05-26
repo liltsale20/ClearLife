@@ -17,9 +17,7 @@ import com.example.clearlife.features.tutorial.TutorialActivity
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
 class StatisticsActivity : AppCompatActivity() {
-
     private val viewModel: StatisticsViewModel by viewModels()
-
     private lateinit var btnInformativa: Button
     private lateinit var btnNotifiche: Button
     private lateinit var bottomNavHome: BottomNavigationView

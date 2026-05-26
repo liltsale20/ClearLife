@@ -10,6 +10,7 @@ import com.example.clearlife.data.model.FumoDailyStat
 import com.example.clearlife.data.model.SocialChallenge
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 
@@ -24,6 +25,12 @@ class ChallengeRepository {
             java.util.Locale.getDefault()
         )
         return formato.format(java.util.Date())
+    }
+
+    private fun getDataPerGiorno(dataInizio: Long, giorni: Int): String {
+        val date = java.util.Date(dataInizio + giorni * 24 * 60 * 60 * 1000L)
+        val formato = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
+        return formato.format(date)
     }
 
 
@@ -203,8 +210,10 @@ class ChallengeRepository {
                     "litriGiornalieriAlcol" to litriGiornalieri,
                     "primoAccesso" to false,
                     "dataInizio" to Timestamp.now(),
-                    "ultimoAggiornamento" to Timestamp.now()
-
+                    "ultimoAggiornamento" to Timestamp.now(),
+                    "giorniSobri" to 0,
+                    "soldiRisparmiati" to 0.0,
+                    "bicchieriEvitati" to 0
                 ),
                 SetOptions.merge()
             )
@@ -252,35 +261,8 @@ class ChallengeRepository {
                 }
 
                 val sfida = snapshot?.toObject(AlcolChallenge::class.java)
+                checkAndSync("alcol", snapshot)
                 onData(sfida)
-            }
-    }
-
-    fun aggiornaStatisticheCalcolateAlcol(
-        giorniSobri: Int,
-        soldiRisparmiati: Double,
-        bicchieriEvitati: Int,
-        onSuccess: () -> Unit,
-        onError: (String) -> Unit
-    ) {
-        val user = auth.currentUser ?: return onError("Utente non autenticato")
-
-        db.collection("users")
-            .document(user.uid)
-            .collection("challenges")
-            .document("alcol")
-            .set(
-                mapOf(
-                    "giorniSobri" to giorniSobri,
-                    "soldiRisparmiati" to soldiRisparmiati,
-                    "bicchieriEvitati" to bicchieriEvitati,
-                    "ultimoAggiornamento" to Timestamp.now()
-                ),
-                SetOptions.merge()
-            )
-            .addOnSuccessListener { onSuccess() }
-            .addOnFailureListener { errore ->
-                onError("Errore aggiornamento statistiche alcol: ${errore.message}")
             }
     }
 
@@ -338,7 +320,10 @@ class ChallengeRepository {
                     "bicchieriEvitatiTotali" to bicchieriTotali + bicchieriAttuali,
                     "ricaduteTotali" to ricaduteTotali + 1,
                     "dataInizio" to Timestamp.now(),
-                    "ultimoAggiornamento" to Timestamp.now()
+                    "ultimoAggiornamento" to Timestamp.now(),
+                    "giorniSobri" to 0,
+                    "soldiRisparmiati" to 0.0,
+                    "bicchieriEvitati" to 0
                 ),
                 SetOptions.merge()
             )
@@ -348,140 +333,6 @@ class ChallengeRepository {
             onError("Errore registrazione ricaduta: ${errore.message}")
         }
     }
-
-    fun generaStoricoAlcolDaDataInizio(
-        dataInizioMillis: Long,
-        spesaGiornaliera: Double,
-        litriGiornalieri: Double,
-        onSuccess: () -> Unit,
-        onError: (String) -> Unit
-    ) {
-        val user = auth.currentUser ?: return onError("Utente non autenticato")
-
-        val calendarioInizio = java.util.Calendar.getInstance()
-        calendarioInizio.timeInMillis = dataInizioMillis
-
-        val calendarioOggi = java.util.Calendar.getInstance()
-
-        val formato = java.text.SimpleDateFormat(
-            "yyyy-MM-dd",
-            java.util.Locale.getDefault()
-        )
-
-        val batch = db.batch()
-
-        var giorni = 0
-
-        while (!calendarioInizio.after(calendarioOggi)) {
-
-            val dataId = formato.format(calendarioInizio.time)
-
-            val soldi = giorni * spesaGiornaliera
-            val bicchieri = (giorni * (litriGiornalieri / 0.125)).toInt()
-
-            val storico = AlcolDailyStat(
-                data = dataId,
-                giorniSobri = giorni,
-                soldiRisparmiati = soldi,
-                bicchieriEvitati = bicchieri,
-                ricaduta = false
-            )
-
-            val ref = db.collection("users")
-                .document(user.uid)
-                .collection("challenges")
-                .document("alcol")
-                .collection("dailyStats")
-                .document(dataId)
-
-            batch.set(
-                ref,
-                mapOf(
-                    "data" to dataId,
-                    "giorniSobri" to giorni,
-                    "soldiRisparmiati" to soldi,
-                    "bicchieriEvitati" to bicchieri
-                ),
-                SetOptions.merge()
-            )
-
-            calendarioInizio.add(java.util.Calendar.DAY_OF_MONTH, 1)
-            giorni++
-        }
-
-        batch.commit()
-            .addOnSuccessListener {
-                ricalcolaSaldoNettoAlcol(
-                    spesaGiornaliera = spesaGiornaliera,
-                    litriGiornalieri = litriGiornalieri,
-                    onSuccess = onSuccess,
-                    onError = onError
-                )
-            }
-            .addOnFailureListener { errore ->
-                onError("Errore generazione storico alcol: ${errore.message}")
-            }
-    }
-
-    fun ricalcolaSaldoNettoAlcol(
-        spesaGiornaliera: Double,
-        litriGiornalieri: Double,
-        onSuccess: () -> Unit,
-        onError: (String) -> Unit
-    ) {
-        val user = auth.currentUser ?: return onError("Utente non autenticato")
-
-        val refDaily = db.collection("users")
-            .document(user.uid)
-            .collection("challenges")
-            .document("alcol")
-            .collection("dailyStats")
-
-        refDaily.orderBy("data")
-            .get()
-            .addOnSuccessListener { snapshot ->
-
-                val batch = db.batch()
-
-                var saldoSoldi = 0.0
-                var saldoBicchieri = 0
-
-                snapshot.documents.forEach { document ->
-
-                    val ricaduta = document.getBoolean("ricaduta") ?: false
-                    val soldiSpesiRicaduta = document.getDouble("soldiSpesiRicaduta") ?: 0.0
-                    val bicchieriBevutiRicaduta =
-                        document.getLong("bicchieriBevutiRicaduta")?.toInt() ?: 0
-
-                    saldoSoldi += spesaGiornaliera
-                    saldoBicchieri += (litriGiornalieri / 0.125).toInt()
-
-                    if (ricaduta) {
-                        saldoSoldi -= soldiSpesiRicaduta
-                        saldoBicchieri -= bicchieriBevutiRicaduta
-                    }
-
-                    batch.set(
-                        document.reference,
-                        mapOf(
-                            "saldoSoldiNetto" to saldoSoldi,
-                            "saldoBicchieriNetto" to saldoBicchieri
-                        ),
-                        SetOptions.merge()
-                    )
-                }
-
-                batch.commit()
-                    .addOnSuccessListener { onSuccess() }
-                    .addOnFailureListener { errore ->
-                        onError("Errore ricalcolo saldo netto: ${errore.message}")
-                    }
-            }
-            .addOnFailureListener { errore ->
-                onError("Errore lettura storico netto: ${errore.message}")
-            }
-    }
-
 
 
     // SEZIONE FUMO -------------------------------------------------------------------------------------------------
@@ -504,7 +355,10 @@ class ChallengeRepository {
                     "sigaretteGiornaliereFumo" to sigaretteGiornaliere,
                     "primoAccesso" to false,
                     "dataInizio" to Timestamp.now(),
-                    "ultimoAggiornamento" to Timestamp.now()
+                    "ultimoAggiornamento" to Timestamp.now(),
+                    "giorniPuliti" to 0,
+                    "soldiRisparmiati" to 0.0,
+                    "sigaretteEvitate" to 0
                 ),
                 SetOptions.merge()
             )
@@ -531,35 +385,8 @@ class ChallengeRepository {
                 }
 
                 val sfida = snapshot?.toObject(FumoChallenge::class.java)
+                checkAndSync("fumo", snapshot)
                 onData(sfida)
-            }
-    }
-
-    fun aggiornaStatisticheCalcolateFumo(
-        giorniPuliti: Int,
-        soldiRisparmiati: Double,
-        sigaretteEvitate: Int,
-        onSuccess: () -> Unit,
-        onError: (String) -> Unit
-    ) {
-        val user = auth.currentUser ?: return onError("Utente non autenticato")
-
-        db.collection("users")
-            .document(user.uid)
-            .collection("challenges")
-            .document("fumo")
-            .set(
-                mapOf(
-                    "giorniPuliti" to giorniPuliti,
-                    "soldiRisparmiati" to soldiRisparmiati,
-                    "sigaretteEvitate" to sigaretteEvitate,
-                    "ultimoAggiornamento" to Timestamp.now()
-                ),
-                SetOptions.merge()
-            )
-            .addOnSuccessListener { onSuccess() }
-            .addOnFailureListener { errore ->
-                onError("Errore aggiornamento statistiche fumo: ${errore.message}")
             }
     }
 
@@ -613,7 +440,10 @@ class ChallengeRepository {
                     "sigaretteEvitateTotali" to sigaretteTotali + sigaretteAttuali,
                     "ricaduteTotali" to ricaduteTotali + 1,
                     "dataInizio" to Timestamp.now(),
-                    "ultimoAggiornamento" to Timestamp.now()
+                    "ultimoAggiornamento" to Timestamp.now(),
+                    "giorniPuliti" to 0,
+                    "soldiRisparmiati" to 0.0,
+                    "sigaretteEvitate" to 0
                 ),
                 SetOptions.merge()
             )
@@ -622,129 +452,6 @@ class ChallengeRepository {
         }.addOnFailureListener { errore ->
             onError("Errore registrazione ricaduta fumo: ${errore.message}")
         }
-    }
-
-    fun generaStoricoFumoDaDataInizio(
-        dataInizioMillis: Long,
-        spesaGiornaliera: Double,
-        sigaretteGiornaliere: Int,
-        onSuccess: () -> Unit,
-        onError: (String) -> Unit
-    ) {
-        val user = auth.currentUser ?: return onError("Utente non autenticato")
-
-        val calendarioInizio = java.util.Calendar.getInstance()
-        calendarioInizio.timeInMillis = dataInizioMillis
-
-        val calendarioOggi = java.util.Calendar.getInstance()
-
-        val formato = java.text.SimpleDateFormat(
-            "yyyy-MM-dd",
-            java.util.Locale.getDefault()
-        )
-
-        val batch = db.batch()
-
-        var giorni = 0
-
-        while (!calendarioInizio.after(calendarioOggi)) {
-            val dataId = formato.format(calendarioInizio.time)
-
-            val soldi = giorni * spesaGiornaliera
-            val sigarette = giorni * sigaretteGiornaliere
-
-            val ref = db.collection("users")
-                .document(user.uid)
-                .collection("challenges")
-                .document("fumo")
-                .collection("dailyStats")
-                .document(dataId)
-
-            batch.set(
-                ref,
-                mapOf(
-                    "data" to dataId,
-                    "giorniPuliti" to giorni,
-                    "soldiRisparmiati" to soldi,
-                    "sigaretteEvitate" to sigarette,
-                ),
-                SetOptions.merge()
-            )
-
-            calendarioInizio.add(java.util.Calendar.DAY_OF_MONTH, 1)
-            giorni++
-        }
-
-        batch.commit()
-            .addOnSuccessListener {
-                ricalcolaSaldoNettoFumo(
-                    spesaGiornaliera = spesaGiornaliera,
-                    sigaretteGiornaliere = sigaretteGiornaliere,
-                    onSuccess = onSuccess,
-                    onError = onError
-                )
-            }
-            .addOnFailureListener { errore ->
-                onError("Errore generazione storico fumo: ${errore.message}")
-            }
-    }
-
-    fun ricalcolaSaldoNettoFumo(
-        spesaGiornaliera: Double,
-        sigaretteGiornaliere: Int,
-        onSuccess: () -> Unit,
-        onError: (String) -> Unit
-    ) {
-        val user = auth.currentUser ?: return onError("Utente non autenticato")
-
-        val refDaily = db.collection("users")
-            .document(user.uid)
-            .collection("challenges")
-            .document("fumo")
-            .collection("dailyStats")
-
-        refDaily.orderBy("data")
-            .get()
-            .addOnSuccessListener { snapshot ->
-
-                val batch = db.batch()
-
-                var saldoSoldi = 0.0
-                var saldoSigarette = 0
-
-                snapshot.documents.forEach { document ->
-                    val ricaduta = document.getBoolean("ricaduta") ?: false
-                    val soldiSpesiRicaduta = document.getDouble("soldiSpesiRicaduta") ?: 0.0
-                    val sigaretteFumateRicaduta =
-                        document.getLong("sigaretteFumateRicaduta")?.toInt() ?: 0
-
-                    saldoSoldi += spesaGiornaliera
-                    saldoSigarette += sigaretteGiornaliere
-
-                    if (ricaduta) {
-                        saldoSoldi -= soldiSpesiRicaduta
-                        saldoSigarette -= sigaretteFumateRicaduta
-                    }
-
-                    batch.set(
-                        document.reference,
-                        mapOf(
-                            "saldoSoldiNetto" to saldoSoldi,
-                            "saldoSigaretteNetto" to saldoSigarette
-                        ),
-                        SetOptions.merge()
-                    )
-                }
-
-                batch.commit()
-                    .addOnSuccessListener { onSuccess() }
-                    .addOnFailureListener { errore ->
-                        onError("Errore ricalcolo saldo netto fumo: ${errore.message}")
-                    }
-            }
-            .addOnFailureListener { errore ->
-                onError("Errore lettura storico netto fumo: ${errore.message}")
-            }
     }
 
 
@@ -767,6 +474,7 @@ class ChallengeRepository {
                 }
 
                 val sfida = snapshot?.toObject(AzzardoChallenge::class.java)
+                checkAndSync("azzardo", snapshot)
                 onData(sfida)
             }
     }
@@ -787,39 +495,15 @@ class ChallengeRepository {
                     "spesaGiornalieraAzzardo" to spesaGiornaliera,
                     "primoAccesso" to false,
                     "dataInizio" to Timestamp.now(),
-                    "ultimoAggiornamento" to Timestamp.now()
+                    "ultimoAggiornamento" to Timestamp.now(),
+                    "giorniPuliti" to 0,
+                    "soldiRisparmiati" to 0.0
                 ),
                 SetOptions.merge()
             )
             .addOnSuccessListener { onSuccess() }
             .addOnFailureListener { errore ->
                 onError("Errore aggiornamento dati azzardo: ${errore.message}")
-            }
-    }
-
-    fun aggiornaStatisticheCalcolateAzzardo(
-        giorniPuliti: Int,
-        soldiRisparmiati: Double,
-        onSuccess: () -> Unit,
-        onError: (String) -> Unit
-    ) {
-        val user = auth.currentUser ?: return onError("Utente non autenticato")
-
-        db.collection("users")
-            .document(user.uid)
-            .collection("challenges")
-            .document("azzardo")
-            .set(
-                mapOf(
-                    "giorniPuliti" to giorniPuliti,
-                    "soldiRisparmiati" to soldiRisparmiati,
-                    "ultimoAggiornamento" to Timestamp.now()
-                ),
-                SetOptions.merge()
-            )
-            .addOnSuccessListener { onSuccess() }
-            .addOnFailureListener { errore ->
-                onError("Errore aggiornamento statistiche azzardo: ${errore.message}")
             }
     }
 
@@ -869,7 +553,9 @@ class ChallengeRepository {
                     "soldiPersiRicaduteTotali" to soldiPersiTotali + soldiSpesiRicaduta,
                     "ricaduteTotali" to ricaduteTotali + 1,
                     "dataInizio" to Timestamp.now(),
-                    "ultimoAggiornamento" to Timestamp.now()
+                    "ultimoAggiornamento" to Timestamp.now(),
+                    "giorniPuliti" to 0,
+                    "soldiRisparmiati" to 0.0
                 ),
                 SetOptions.merge()
             )
@@ -880,114 +566,6 @@ class ChallengeRepository {
         }
     }
 
-    fun generaStoricoAzzardoDaDataInizio(
-        dataInizioMillis: Long,
-        spesaGiornaliera: Double,
-        onSuccess: () -> Unit,
-        onError: (String) -> Unit
-    ) {
-        val user = auth.currentUser ?: return onError("Utente non autenticato")
-
-        val calendarioInizio = java.util.Calendar.getInstance()
-        calendarioInizio.timeInMillis = dataInizioMillis
-
-        val calendarioOggi = java.util.Calendar.getInstance()
-
-        val formato = java.text.SimpleDateFormat(
-            "yyyy-MM-dd",
-            java.util.Locale.getDefault()
-        )
-
-        val batch = db.batch()
-        var giorni = 0
-
-        while (!calendarioInizio.after(calendarioOggi)) {
-            val dataId = formato.format(calendarioInizio.time)
-
-            val soldi = giorni * spesaGiornaliera
-
-            val ref = db.collection("users")
-                .document(user.uid)
-                .collection("challenges")
-                .document("azzardo")
-                .collection("dailyStats")
-                .document(dataId)
-
-            batch.set(
-                ref,
-                mapOf(
-                    "data" to dataId,
-                    "giorniPuliti" to giorni,
-                    "soldiRisparmiati" to soldi
-                ),
-                SetOptions.merge()
-            )
-
-            calendarioInizio.add(java.util.Calendar.DAY_OF_MONTH, 1)
-            giorni++
-        }
-
-        batch.commit()
-            .addOnSuccessListener {
-                ricalcolaSaldoNettoAzzardo(
-                    spesaGiornaliera = spesaGiornaliera,
-                    onSuccess = onSuccess,
-                    onError = onError
-                )
-            }
-            .addOnFailureListener { errore ->
-                onError("Errore generazione storico azzardo: ${errore.message}")
-            }
-    }
-
-    fun ricalcolaSaldoNettoAzzardo(
-        spesaGiornaliera: Double,
-        onSuccess: () -> Unit,
-        onError: (String) -> Unit
-    ) {
-        val user = auth.currentUser ?: return onError("Utente non autenticato")
-
-        val refDaily = db.collection("users")
-            .document(user.uid)
-            .collection("challenges")
-            .document("azzardo")
-            .collection("dailyStats")
-
-        refDaily.orderBy("data")
-            .get()
-            .addOnSuccessListener { snapshot ->
-                val batch = db.batch()
-                var saldoSoldi = 0.0
-
-                snapshot.documents.forEach { document ->
-                    val ricaduta = document.getBoolean("ricaduta") ?: false
-                    val soldiSpesiRicaduta = document.getDouble("soldiSpesiRicaduta") ?: 0.0
-
-                    saldoSoldi += spesaGiornaliera
-
-                    if (ricaduta) {
-                        saldoSoldi -= soldiSpesiRicaduta
-                    }
-
-                    batch.set(
-                        document.reference,
-                        mapOf(
-                            "saldoSoldiNetto" to saldoSoldi
-                        ),
-                        SetOptions.merge()
-                    )
-                }
-
-                batch.commit()
-                    .addOnSuccessListener { onSuccess() }
-                    .addOnFailureListener { errore ->
-                        onError("Errore ricalcolo saldo netto azzardo: ${errore.message}")
-                    }
-            }
-            .addOnFailureListener { errore ->
-                onError("Errore lettura storico netto azzardo: ${errore.message}")
-            }
-    }
 
     fun aggiornaAppBloccateAzzardo(
         appBloccate: List<String>,
@@ -1057,60 +635,8 @@ class ChallengeRepository {
                 }
 
                 val sfida = snapshot?.toObject(SocialChallenge::class.java)
+                checkAndSync("social", snapshot)
                 onData(sfida)
-            }
-    }
-
-    fun generaStoricoSocialDaDataInizio(
-        dataInizioMillis: Long,
-        onSuccess: () -> Unit,
-        onError: (String) -> Unit
-    ) {
-        val user = auth.currentUser ?: return onError("Utente non autenticato")
-
-        val calendarioInizio = java.util.Calendar.getInstance()
-        calendarioInizio.timeInMillis = dataInizioMillis
-
-        val calendarioOggi = java.util.Calendar.getInstance()
-
-        val formato = java.text.SimpleDateFormat(
-            "yyyy-MM-dd",
-            java.util.Locale.getDefault()
-        )
-
-        val batch = db.batch()
-        var giorni = 0
-
-        while (!calendarioInizio.after(calendarioOggi)) {
-            val dataId = formato.format(calendarioInizio.time)
-
-            val ref = db.collection("users")
-                .document(user.uid)
-                .collection("challenges")
-                .document("social")
-                .collection("dailyStats")
-                .document(dataId)
-
-            batch.set(
-                ref,
-                mapOf(
-                    "data" to dataId,
-                    "giorniPuliti" to giorni,
-                    "ricaduta" to false
-                ),
-                SetOptions.merge()
-            )
-
-            calendarioInizio.add(java.util.Calendar.DAY_OF_MONTH, 1)
-            giorni++
-        }
-
-        batch.commit()
-            .addOnSuccessListener {
-                onSuccess()
-            }
-            .addOnFailureListener { errore ->
-                onError("Errore generazione storico social: ${errore.message}")
             }
     }
 
@@ -1175,30 +701,6 @@ class ChallengeRepository {
             .addOnSuccessListener { onSuccess() }
             .addOnFailureListener { errore ->
                 onError("Errore salvataggio app social: ${errore.message}")
-            }
-    }
-
-    fun aggiornaStatisticheCalcolateSocial(
-        giorniPuliti: Int,
-        onSuccess: () -> Unit,
-        onError: (String) -> Unit
-    ) {
-        val user = auth.currentUser ?: return onError("Utente non autenticato")
-
-        db.collection("users")
-            .document(user.uid)
-            .collection("challenges")
-            .document("social")
-            .set(
-                mapOf(
-                    "giorniPuliti" to giorniPuliti,
-                    "ultimoAggiornamento" to Timestamp.now()
-                ),
-                SetOptions.merge()
-            )
-            .addOnSuccessListener { onSuccess() }
-            .addOnFailureListener { errore ->
-                onError("Errore aggiornamento statistiche social: ${errore.message}")
             }
     }
 
@@ -1304,35 +806,65 @@ class ChallengeRepository {
                     return@addSnapshotListener
                 }
 
+                val oraAttuale = System.currentTimeMillis()
+
                 val lista = snapshot?.documents?.map { document ->
+                    checkAndSync(document.id, document)
+                    val dataInizio = document.getTimestamp("dataInizio")?.toDate()?.time
+                    val spesaGiornaliera = when (document.id) {
+                        "alcol" -> document.getDouble("spesaGiornalieraAlcol") ?: 0.0
+                        "fumo" -> document.getDouble("spesaGiornalieraFumo") ?: 0.0
+                        "azzardo" -> document.getDouble("spesaGiornalieraAzzardo") ?: 0.0
+                        else -> 0.0
+                    }
+
+                    var giorniCalcolati = 0
+                    var risparmioCorrente = 0.0
+
+                    if (dataInizio != null) {
+                        val diffMillis = oraAttuale - dataInizio
+                        if (diffMillis > 0) {
+                            giorniCalcolati = (diffMillis / (24 * 60 * 60 * 1000L)).toInt()
+                            risparmioCorrente = giorniCalcolati * spesaGiornaliera
+                        }
+                    }
+
+                    val risparmioStorico = document.getDouble("soldiRisparmiatiTotali") ?: 0.0
+                    
+                    val bicchieriEvitatiCalc = (giorniCalcolati * ((document.getDouble("litriGiornalieriAlcol") ?: 0.0) / 0.125)).toInt()
+                    val sigaretteEvitateCalc = (giorniCalcolati * (document.getLong("sigaretteGiornaliereFumo")?.toInt() ?: 0))
+
+                    // Recuperiamo i giorni salvati per vedere se dobbiamo sincronizzare il DB
+                    val giorniSalvati = when (document.id) {
+                        "alcol" -> document.getLong("giorniSobri")?.toInt() ?: 0
+                        else -> document.getLong("giorniPuliti")?.toInt() ?: 0
+                    }
+
+                    // Se i giorni calcolati sono aumentati, sincronizziamo il DB in background
+                    // checkAndSync rimosso perché già chiamato all'inizio del map
+
                     ChallengeStats(
                         id = document.id,
                         tipoSfida = document.getString("tipoSfida") ?: "",
 
-                        giorni = document.getLong("giorniSobri")?.toInt()
-                            ?: document.getLong("giorniPuliti")?.toInt()
-                            ?: 0,
+                        giorni = giorniCalcolati,
 
-                        soldiRisparmiati =
-                            document.getDouble("soldiRisparmiati") ?: 0.0,
+                        soldiRisparmiati = risparmioCorrente,
 
-                        soldiRisparmiatiTotali =
-                            document.getDouble("soldiRisparmiatiTotali") ?: 0.0,
+                        soldiRisparmiatiTotali = risparmioStorico + risparmioCorrente,
 
                         ricaduteTotali =
                             document.getLong("ricaduteTotali")?.toInt() ?: 0,
 
-                        bicchieriEvitati =
-                            document.getLong("bicchieriEvitati")?.toInt() ?: 0,
+                        bicchieriEvitati = bicchieriEvitatiCalc,
 
-                        bicchieriEvitatiTotali =
-                            document.getLong("bicchieriEvitatiTotali")?.toInt() ?: 0,
+                        bicchieriEvitatiTotali = (document.getLong("bicchieriEvitatiTotali")?.toInt() ?: 0) + 
+                            (if(document.id == "alcol") bicchieriEvitatiCalc else 0),
 
-                        sigaretteEvitate =
-                            document.getLong("sigaretteEvitate")?.toInt() ?: 0,
+                        sigaretteEvitate = sigaretteEvitateCalc,
 
-                        sigaretteEvitateTotali =
-                            document.getLong("sigaretteEvitateTotali")?.toInt() ?: 0,
+                        sigaretteEvitateTotali = (document.getLong("sigaretteEvitateTotali")?.toInt() ?: 0) + 
+                            (if(document.id == "fumo") sigaretteEvitateCalc else 0),
 
                         appBloccate = document.get("appBloccate") as? List<String> ?: emptyList(),
 
@@ -1342,8 +874,6 @@ class ChallengeRepository {
 
                         soldiPersiRicaduteTotali =
                             document.getDouble("soldiPersiRicaduteTotali") ?: 0.0,
-
-
                     )
                 } ?: emptyList()
 
@@ -1454,22 +984,174 @@ class ChallengeRepository {
                 }
 
                 val documenti = snapshot?.documents ?: emptyList()
-
                 val numeroSfideAttive = documenti.size
+                var risparmioTotaleComplessivo = 0.0
+                val oraAttuale = System.currentTimeMillis()
 
-                val risparmioTotale = documenti.sumOf { document ->
-                    when (document.id) {
-                        "alcol", "fumo" , "azzardo"->
-                            document.getDouble("soldiRisparmiatiTotali")
-                                ?: document.getDouble("soldiRisparmiati")
-                                ?: 0.0
-
+                documenti.forEach { document ->
+                    checkAndSync(document.id, document)
+                    val risparmioStorico = document.getDouble("soldiRisparmiatiTotali") ?: 0.0
+                    val dataInizio = document.getTimestamp("dataInizio")?.toDate()?.time
+                    val spesaGiornaliera = when (document.id) {
+                        "alcol" -> document.getDouble("spesaGiornalieraAlcol") ?: 0.0
+                        "fumo" -> document.getDouble("spesaGiornalieraFumo") ?: 0.0
+                        "azzardo" -> document.getDouble("spesaGiornalieraAzzardo") ?: 0.0
                         else -> 0.0
+                    }
+
+                    if (dataInizio != null && spesaGiornaliera > 0) {
+                        val diffMillis = oraAttuale - dataInizio
+                        if (diffMillis > 0) {
+                            val giorniTrascorsi = diffMillis / (24 * 60 * 60 * 1000.0)
+                            val risparmioCorrente = giorniTrascorsi * spesaGiornaliera
+                            risparmioTotaleComplessivo += (risparmioStorico + risparmioCorrente)
+                        } else {
+                            risparmioTotaleComplessivo += risparmioStorico
+                        }
+                    } else {
+                        risparmioTotaleComplessivo += risparmioStorico + (document.getDouble("soldiRisparmiati") ?: 0.0)
                     }
                 }
 
-                onData(numeroSfideAttive, risparmioTotale)
+                onData(numeroSfideAttive, risparmioTotaleComplessivo)
             }
+    }
+
+    /**
+     * Helper per controllare se è scattato un nuovo giorno e sincronizzare.
+     */
+    private fun checkAndSync(sfidaId: String, snapshot: DocumentSnapshot?) {
+        if (snapshot == null || !snapshot.exists()) return
+
+        val dataInizio = snapshot.getTimestamp("dataInizio")?.toDate()?.time ?: return
+        val oraAttuale = System.currentTimeMillis()
+        val diffMillis = oraAttuale - dataInizio
+        if (diffMillis <= 0L) return
+
+        val giorniCalcolati = (diffMillis / (24 * 60 * 60 * 1000L)).toInt()
+
+        val giorniSalvati = when (sfidaId) {
+            "alcol" -> snapshot.getLong("giorniSobri")?.toInt() ?: 0
+            else -> snapshot.getLong("giorniPuliti")?.toInt() ?: 0
+        }
+
+        if (giorniCalcolati > giorniSalvati) {
+            val spesaGiornaliera = when (sfidaId) {
+                "alcol" -> snapshot.getDouble("spesaGiornalieraAlcol") ?: 0.0
+                "fumo" -> snapshot.getDouble("spesaGiornalieraFumo") ?: 0.0
+                "azzardo" -> snapshot.getDouble("spesaGiornalieraAzzardo") ?: 0.0
+                else -> 0.0
+            }
+            
+            val litri = snapshot.getDouble("litriGiornalieriAlcol") ?: 0.0
+            val sigarettePerGiorno = snapshot.getLong("sigaretteGiornaliereFumo")?.toInt() ?: 0
+
+            sincronizzaProgressiSulDB(
+                sfidaId = sfidaId,
+                giorniSalvati = giorniSalvati,
+                giorniCalcolati = giorniCalcolati,
+                dataInizio = dataInizio,
+                spesa = spesaGiornaliera,
+                litri = litri,
+                sigarettePerGiorno = sigarettePerGiorno
+            )
+            verificaEAssegnaMedaglie(sfidaId, giorniCalcolati)
+        }
+    }
+
+    /**
+     * Aggiorna i dati su Firestore in background, riempiendo i giorni mancanti.
+     */
+    private fun sincronizzaProgressiSulDB(
+        sfidaId: String,
+        giorniSalvati: Int,
+        giorniCalcolati: Int,
+        dataInizio: Long,
+        spesa: Double,
+        litri: Double,
+        sigarettePerGiorno: Int
+    ) {
+        val user = auth.currentUser ?: return
+        val batch = db.batch()
+        val campoGiorni = if (sfidaId == "alcol") "giorniSobri" else "giorniPuliti"
+        val refSfida = db.collection("users").document(user.uid).collection("challenges").document(sfidaId)
+
+        // 1. Riempi lo storico mancante (dailyStats) per ogni giorno non registrato
+        for (i in giorniSalvati..giorniCalcolati) {
+            val dataStr = getDataPerGiorno(dataInizio, i)
+            val risparmioGiorno = i * spesa
+            
+            val dailyMap = mutableMapOf<String, Any>(
+                "data" to dataStr,
+                campoGiorni to i,
+                "soldiRisparmiati" to risparmioGiorno,
+                "saldoSoldiNetto" to risparmioGiorno, // Aggiunto per i grafici
+                "ricaduta" to false
+            )
+            
+            if (sfidaId == "alcol") {
+                val bicchieri = (i * (litri / 0.125)).toInt()
+                dailyMap["bicchieriEvitati"] = bicchieri
+                dailyMap["saldoBicchieriNetto"] = bicchieri // Aggiunto per i grafici
+            } else if (sfidaId == "fumo") {
+                val sigarette = i * sigarettePerGiorno
+                dailyMap["sigaretteEvitate"] = sigarette
+                dailyMap["saldoSigaretteNetto"] = sigarette // Aggiunto per i grafici
+            }
+            
+            val refDaily = refSfida.collection("dailyStats").document(dataStr)
+            batch.set(refDaily, dailyMap, SetOptions.merge())
+        }
+
+        // 2. Aggiornamento documento principale con lo stato attuale
+        val risparmioFinale = giorniCalcolati * spesa
+        val updateMap = mutableMapOf<String, Any>(
+            campoGiorni to giorniCalcolati,
+            "soldiRisparmiati" to risparmioFinale,
+            "ultimoAggiornamento" to Timestamp.now()
+        )
+        
+        if (sfidaId == "alcol") {
+            updateMap["bicchieriEvitati"] = (giorniCalcolati * (litri / 0.125)).toInt()
+        } else if (sfidaId == "fumo") {
+            updateMap["sigaretteEvitate"] = giorniCalcolati * sigarettePerGiorno
+        }
+        
+        batch.update(refSfida, updateMap)
+        batch.commit()
+    }
+
+    /**
+     * Controlla i traguardi e crea notifiche medaglia se necessario.
+     */
+    private fun verificaEAssegnaMedaglie(sfidaId: String, giorni: Int) {
+        val user = auth.currentUser ?: return
+        val soglie = listOf(1, 3, 7, 14, 30, 60, 90, 180, 365)
+        
+        soglie.forEach { soglia ->
+            if (giorni >= soglia) {
+                val medalId = "goal_${sfidaId}_$soglia"
+                val refMedaglia = db.collection("users")
+                    .document(user.uid)
+                    .collection("notifications")
+                    .document(medalId)
+
+                refMedaglia.get().addOnSuccessListener { doc ->
+                    if (!doc.exists()) {
+                        refMedaglia.set(
+                            mapOf(
+                                "id" to medalId,
+                                "type" to "goal",
+                                "title" to "Traguardo raggiunto!",
+                                "message" to "Complimenti! Hai superato $soglia giorni nella sfida $sfidaId!",
+                                "timestamp" to Timestamp.now(),
+                                "read" to false
+                            )
+                        )
+                    }
+                }
+            }
+        }
     }
 
 

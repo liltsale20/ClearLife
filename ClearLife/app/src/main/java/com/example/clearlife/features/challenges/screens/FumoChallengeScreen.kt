@@ -59,53 +59,18 @@ fun FumoChallengeScreen(viewModel: ChallengeViewModel) {
             delay(1000)
         }
     }
-
-    val dataInizioMillis =
-        sfida?.dataInizio?.toDate()?.time ?: System.currentTimeMillis()
-
+    val dataInizioMillis = sfida?.dataInizio?.toDate()?.time ?: System.currentTimeMillis()
     val differenzaMillis = nowMillis - dataInizioMillis
+    val giorniPuliti = TimeUnit.MILLISECONDS.toDays(differenzaMillis).toInt()
+    val orePulite = TimeUnit.MILLISECONDS.toHours(differenzaMillis).toInt() % 24
+    val minutiPuliti = TimeUnit.MILLISECONDS.toMinutes(differenzaMillis).toInt() % 60
+    val secondiPuliti = TimeUnit.MILLISECONDS.toSeconds(differenzaMillis).toInt() % 60
+    val soldiRisparmiati = giorniPuliti * (sfida?.spesaGiornalieraFumo ?: 0.0)
+    val sigaretteEvitate = giorniPuliti * (sfida?.sigaretteGiornaliereFumo ?: 0)
 
-    val giorniPuliti =
-        TimeUnit.MILLISECONDS.toDays(differenzaMillis).toInt()
-
-    val orePulite =
-        TimeUnit.MILLISECONDS.toHours(differenzaMillis).toInt() % 24
-
-    val minutiPuliti =
-        TimeUnit.MILLISECONDS.toMinutes(differenzaMillis).toInt() % 60
-
-    val secondiPuliti =
-        TimeUnit.MILLISECONDS.toSeconds(differenzaMillis).toInt() % 60
-
-    val soldiRisparmiati =
-        giorniPuliti * (sfida?.spesaGiornalieraFumo ?: 0.0)
-
-    val sigaretteEvitate =
-        giorniPuliti * (sfida?.sigaretteGiornaliereFumo ?: 0)
-
-    LaunchedEffect(giorniPuliti, soldiRisparmiati, sigaretteEvitate, primoAccesso) {
-        if (!primoAccesso && sfida != null) {
-            viewModel.aggiornaStatisticheCalcolateFumo(
-                giorniPuliti = giorniPuliti,
-                soldiRisparmiati = soldiRisparmiati,
-                sigaretteEvitate = sigaretteEvitate
-            )
-        }
-    }
-
-    LaunchedEffect(
-        sfida?.dataInizio,
-        sfida?.spesaGiornalieraFumo,
-        sfida?.sigaretteGiornaliereFumo
-    ) {
-        if (!primoAccesso && sfida?.dataInizio != null) {
-            viewModel.generaStoricoFumoDaDataInizio(
-                dataInizioMillis = sfida.dataInizio.toDate().time,
-                spesaGiornaliera = sfida.spesaGiornalieraFumo,
-                sigaretteGiornaliere = sfida.sigaretteGiornaliereFumo
-            )
-        }
-    }
+    // RIMOSSI I LaunchedEffect DI AGGIORNAMENTO:
+    // Ora il calcolo e il salvataggio avvengono automaticamente nel Repository 
+    // non appena l'utente apre l'app (Home o Statistiche).
 
     if (primoAccesso) {
         FumoSetupContent(

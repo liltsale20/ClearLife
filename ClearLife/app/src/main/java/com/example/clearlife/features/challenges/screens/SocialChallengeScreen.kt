@@ -127,21 +127,9 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
     val secondiPuliti =
         TimeUnit.MILLISECONDS.toSeconds(differenzaMillis).toInt() % 60
 
-    LaunchedEffect(giorniPuliti, primoAccesso, sfida?.bloccoAttivo) {
-        if (!primoAccesso && sfida != null && sfida.bloccoAttivo) {
-            viewModel.aggiornaStatisticheCalcolateSocial(
-                giorniPuliti = giorniPuliti
-            )
-        }
-    }
-
-    LaunchedEffect(sfida?.dataInizio) {
-        if (sfida != null && !sfida.primoAccesso && sfida.dataInizio != null) {
-            viewModel.generaStoricoSocialDaDataInizio(
-                dataInizioMillis = sfida.dataInizio.toDate().time
-            )
-        }
-    }
+    // RIMOSSI I LaunchedEffect DI AGGIORNAMENTO: 
+    // Ora il calcolo e il salvataggio avvengono automaticamente nel Repository 
+    // non appena l'utente apre l'app (Home o Statistiche).
 
     if (mostraDialogDisattiva) {
 

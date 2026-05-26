@@ -87,27 +87,9 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
     val soldiRisparmiati =
         giorniPuliti * (sfida?.spesaGiornalieraAzzardo ?: 0.0)
 
-    LaunchedEffect(giorniPuliti, soldiRisparmiati, primoAccesso) {
-        if (!primoAccesso && sfida != null) {
-            viewModel.aggiornaStatisticheCalcolateAzzardo(
-                giorniPuliti = giorniPuliti,
-                soldiRisparmiati = soldiRisparmiati
-            )
-        }
-    }
-
-    LaunchedEffect(
-        sfida?.dataInizio?.toDate()?.time,
-        sfida?.spesaGiornalieraAzzardo,
-        primoAccesso
-    ) {
-        if (!primoAccesso && sfida?.dataInizio != null) {
-            viewModel.generaStoricoAzzardoDaDataInizio(
-                dataInizioMillis = sfida.dataInizio.toDate().time,
-                spesaGiornaliera = sfida.spesaGiornalieraAzzardo
-            )
-        }
-    }
+    // RIMOSSI I LaunchedEffect DI AGGIORNAMENTO: 
+    // Ora il calcolo e il salvataggio avvengono automaticamente nel Repository 
+    // non appena l'utente apre l'app (Home o Statistiche).
 
     when {
         primoAccesso -> {

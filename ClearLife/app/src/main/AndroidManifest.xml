@@ -42,11 +42,11 @@
         <!-- PARTE PER IL BLOCCO APP -->
 
         <activity
-            android:name=".bloccoApp.BlockedAppActivity"
+            android:name=".features.appblock.BlockedAppActivity"
             android:exported="false" />
 
         <service
-            android:name=".bloccoApp.SocialAccessibilityService"
+            android:name=".features.appblock.SocialAccessibilityService"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
             android:exported="true">
 
@@ -61,34 +61,34 @@
 
 
         <activity
-            android:name=".NotificationsActivity"
+            android:name=".features.notifications.NotificationsActivity"
             android:exported="false" />
         <activity
-            android:name=".FriendsActivity"
+            android:name=".features.social.FriendsActivity"
             android:exported="false" />
         <activity
-            android:name=".TutorialActivity"
+            android:name=".features.tutorial.TutorialActivity"
             android:exported="false" />
         <activity
-            android:name=".StatisticsActivity"
+            android:name=".features.stats.StatisticsActivity"
             android:exported="false" />
         <activity
-            android:name=".SosSupportActivity"
+            android:name=".features.sos.SosSupportActivity"
             android:exported="false" />
         <activity
-            android:name=".ChallengeActivity"
+            android:name=".features.challenges.ChallengeActivity"
             android:exported="false" />
         <activity
-            android:name=".ChallengePreviewActivity"
+            android:name=".features.challenges.ChallengePreviewActivity"
             android:exported="false" />
         <activity
-            android:name=".AccountSettingsActivity"
+            android:name=".features.settings.AccountSettingsActivity"
             android:exported="false" />
         <activity
-            android:name=".ProfileActivity"
+            android:name=".features.profile.ProfileActivity"
             android:exported="false" />
         <activity
-            android:name=".HomeActivity"
+            android:name=".features.home.HomeActivity"
             android:exported="false" />
         <activity
             android:name=".MainActivity"

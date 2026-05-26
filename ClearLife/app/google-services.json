@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "53866903452-3v0b3tcqdspuv7nambfe11s5mtsil0bk.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.clearlife",
+            "certificate_hash": "bc2011964f7e418d65ccde9593e6401c57ddf8be"
+          }
+        },
+        {
           "client_id": "53866903452-e8tff0e0tg88qb6i29jdi07uuf4dq526.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

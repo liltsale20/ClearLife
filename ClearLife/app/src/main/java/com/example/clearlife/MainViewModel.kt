@@ -3,6 +3,7 @@ package com.example.clearlife
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import com.example.clearlife.data.repository.AuthRepository
 
 class MainViewModel : ViewModel() {
 

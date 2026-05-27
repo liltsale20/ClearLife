@@ -1,21 +1,28 @@
 package com.example.clearlife.features.notifications
 
 import android.os.Bundle
+import android.widget.ImageButton
 import android.widget.Toast
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.ui.platform.ComposeView
+import androidx.lifecycle.ViewModelProvider
+import com.example.clearlife.R
 import com.example.clearlife.features.social.FriendsViewModel
-import com.example.clearlife.features.notifications.NotificationsScreen
 
 class NotificationsActivity : AppCompatActivity() {
 
-    private val viewModel: FriendsViewModel by viewModels()
+    private lateinit var viewModel: FriendsViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+
+        setContentView(R.layout.activity_notifications)
+
+        viewModel = ViewModelProvider(this)[FriendsViewModel::class.java]
+
+        findViewById<ImageButton>(R.id.btnBack).setOnClickListener {
+            finish()
+        }
 
         viewModel.controllaObiettivi()
         viewModel.ascoltaNotifiche()
@@ -25,12 +32,9 @@ class NotificationsActivity : AppCompatActivity() {
             Toast.makeText(this, errore, Toast.LENGTH_LONG).show()
         }
 
-        setContent {
+        findViewById<ComposeView>(R.id.composeNotifications).setContent {
             NotificationsScreen(
-                viewModel = viewModel,
-                onBackClick = {
-                    finish()
-                }
+                viewModel = viewModel
             )
         }
     }

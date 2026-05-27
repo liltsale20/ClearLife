@@ -26,6 +26,7 @@ import com.example.clearlife.features.challenges.screens.MedaglieObiettivi
 import com.example.clearlife.features.home.HomeActivity
 import com.example.clearlife.features.social.FriendsActivity
 import com.example.clearlife.features.social.FriendsViewModel
+import com.example.clearlife.features.sos.NumeriVerdi
 import com.example.clearlife.features.stats.StatisticsActivity
 import com.example.clearlife.utils.BottomNavManager
 import com.example.clearlife.utils.TopBarManager
@@ -43,6 +44,8 @@ class ProfileActivity : AppCompatActivity() {
 
     private lateinit var btnTrasformaAccount: CardView
     private lateinit var btnLogout: CardView
+
+    private lateinit var btnNumeriVerdi: CardView
     private lateinit var btnEliminaAccount: CardView
     private lateinit var btnTemaApp: CardView
     private lateinit var btnCambiaFoto: View
@@ -85,6 +88,7 @@ class ProfileActivity : AppCompatActivity() {
         btnCambiaFoto = findViewById(R.id.btnCambiaFoto)
         imgProfilo = findViewById(R.id.imgProfilo)
         txtEmojiProfilo = findViewById(R.id.txtEmojiProfilo)
+        btnNumeriVerdi = findViewById(R.id.btnNumeriVerdi)
 
         txtNomeProfilo = findViewById(R.id.txtNomeProfilo)
         txtEmailProfilo = findViewById(R.id.txtEmailProfilo)
@@ -95,6 +99,10 @@ class ProfileActivity : AppCompatActivity() {
 
         btnCambiaFoto.setOnClickListener {
             selezionaFotoLauncher.launch("image/*")
+        }
+
+        btnNumeriVerdi.setOnClickListener {
+            startActivity(Intent(this, NumeriVerdi::class.java))
         }
 
         btnTrasformaAccount.setOnClickListener {

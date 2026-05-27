@@ -2,8 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <uses-permission android:name="android.permission.INTERNET" />
-    <!-- PARTE PER IL BLOCCO APP -->
+    <uses-permission android:name="android.permission.INTERNET" /> <!-- PARTE PER IL BLOCCO APP -->
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
@@ -18,7 +17,6 @@
         <package android:name="com.snapchat.android" />
         <package android:name="com.facebook.katana" />
         <package android:name="com.google.android.youtube" />
-
         <package android:name="it.snai.app" />
         <package android:name="it.sisal.sport" />
         <package android:name="com.bet365.sportsbook" />
@@ -38,18 +36,18 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.ClearLife">
-
+        <activity
+            android:name=".features.sos.NumeriVerdi"
+            android:exported="false" />
         <!-- PARTE PER IL BLOCCO APP -->
-
         <activity
             android:name=".features.appblock.BlockedAppActivity"
             android:exported="false" />
 
         <service
             android:name=".features.appblock.SocialAccessibilityService"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
-            android:exported="true">
-
+            android:exported="true"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />
             </intent-filter>
@@ -58,7 +56,6 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/social_accessibility_service" />
         </service>
-
 
         <activity
             android:name=".features.notifications.NotificationsActivity"
@@ -90,7 +87,6 @@
         <activity
             android:name=".MainActivity"
             android:exported="true">
-
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

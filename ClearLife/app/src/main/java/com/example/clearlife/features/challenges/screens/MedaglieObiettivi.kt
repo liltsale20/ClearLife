@@ -157,10 +157,10 @@ private fun SfidaButton(
                     MaterialTheme.colorScheme.outline,
 
             contentColor =
-                if (isSystemInDarkTheme())
-                    Color.White
+                if (selezionata)
+                    Color(0xFF111827) // Dark text on lime green
                 else
-                    Color(0xFF111827)
+                    MaterialTheme.colorScheme.onSurface
         ),
         contentPadding = PaddingValues(horizontal = 4.dp)
     ) {

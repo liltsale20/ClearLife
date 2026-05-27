@@ -71,7 +71,7 @@ fun FriendsScreen(viewModel: FriendsViewModel) {
                         if (sezioneSelezionata == "RICHIESTE")
                             Color.White
                         else
-                            if (isSystemInDarkTheme()) Color.White else MaterialTheme.colorScheme.primary
+                            MaterialTheme.colorScheme.primary
                 )
             ) {
                 Text("Richieste")
@@ -91,7 +91,7 @@ fun FriendsScreen(viewModel: FriendsViewModel) {
                         if (sezioneSelezionata == "CLASSIFICHE")
                             Color.White
                         else
-                            if (isSystemInDarkTheme()) Color.White else MaterialTheme.colorScheme.primary
+                            MaterialTheme.colorScheme.primary
                 )
             ) {
                 Text("Classifiche")
@@ -262,7 +262,7 @@ private fun RequestsSection(
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(CircleShape)
-                                .background(if (isSystemInDarkTheme()) Color(0xFF334155) else Color(0xFFF3F4F6)),
+                                .background(MaterialTheme.colorScheme.outline),
                             contentAlignment = Alignment.Center
                         ) {
                             if (richiesta.fromFotoProfilo.isNotBlank()) {
@@ -357,7 +357,7 @@ private fun RequestsSection(
                         modifier = Modifier
                             .size(48.dp)
                             .clip(CircleShape)
-                            .background(if (isSystemInDarkTheme()) Color(0xFF334155) else Color(0xFFF3F4F6)),
+                            .background(MaterialTheme.colorScheme.outline),
                         contentAlignment = Alignment.Center
                     ) {
                         if (amico.fotoProfilo.isNotBlank()) {
@@ -567,7 +567,7 @@ private fun PodiumPlace(
             modifier = Modifier
                 .size(58.dp)
                 .clip(CircleShape)
-                .background(if (isSystemInDarkTheme()) Color(0xFF334155) else Color(0xFFF3F4F6))
+                .background(MaterialTheme.colorScheme.outline)
                 .border(
                     width = 2.dp,
                     color = if (user?.isMe == true) Color(0xFF16A34A) else Color(0xFFD1D5DB),
@@ -668,7 +668,7 @@ private fun RankingRow(
                 modifier = Modifier
                     .size(42.dp)
                     .clip(CircleShape)
-                    .background(if (isSystemInDarkTheme()) Color(0xFF334155) else Color(0xFFF3F4F6)),
+                    .background(MaterialTheme.colorScheme.outline),
                 contentAlignment = Alignment.Center
             ) {
                 if (user.fotoProfilo.isNotBlank()) {

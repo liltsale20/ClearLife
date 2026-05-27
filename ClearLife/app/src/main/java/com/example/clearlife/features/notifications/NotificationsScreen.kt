@@ -265,7 +265,7 @@ private fun SezioneButton(
             containerColor =
                 if (selezionato) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
             contentColor =
-                if (selezionato) Color.White
+                if (selezionato) MaterialTheme.colorScheme.onPrimary
                 else if (isSystemInDarkTheme()) Color.White
                 else MaterialTheme.colorScheme.primary
         ),

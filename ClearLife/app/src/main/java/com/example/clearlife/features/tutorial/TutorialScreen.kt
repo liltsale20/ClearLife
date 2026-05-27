@@ -401,15 +401,15 @@ private fun TutorialChallengePage() {
             shape = RoundedCornerShape(12.dp),
             border = BorderStroke(
                 width = 1.dp,
-                color = if (isSystemInDarkTheme()) Color.White else Color.Red
+                color = MaterialTheme.colorScheme.tertiaryContainer
             ),
             colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = if (isSystemInDarkTheme()) Color.White else Color.Red
+                contentColor = MaterialTheme.colorScheme.tertiaryContainer
             )
         ) {
             Text(
                 "Ho ceduto",
-                color = if (isSystemInDarkTheme()) Color.White else Color.Red
+                color = MaterialTheme.colorScheme.tertiaryContainer
             )
         }
         Spacer(Modifier.height(8.dp))
@@ -739,7 +739,7 @@ private fun TutorialNotificationsPage() {
                 shape = RoundedCornerShape(22.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (selectedTab == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                    contentColor = if (selectedTab == 0) Color.White else if (isSystemInDarkTheme()) Color.White else MaterialTheme.colorScheme.primary
+                    contentColor = if (selectedTab == 0) Color.White else MaterialTheme.colorScheme.primary
                 )
             ) { Text("Richieste") }
 
@@ -749,7 +749,7 @@ private fun TutorialNotificationsPage() {
                 shape = RoundedCornerShape(22.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (selectedTab == 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                    contentColor = if (selectedTab == 1) Color.White else if (isSystemInDarkTheme()) Color.White else MaterialTheme.colorScheme.primary
+                    contentColor = if (selectedTab == 1) Color.White else MaterialTheme.colorScheme.primary
                 )
             ) { Text("Obiettivi") }
         }
@@ -1049,11 +1049,10 @@ private fun SmallWhiteCard(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 private fun MiniStat(value: String, label: String, modifier: Modifier = Modifier) {
-    val miniStatColor = if (isSystemInDarkTheme()) Color(0xFF334155) else Color(0xFFEDE7F0)
     Card(
         modifier = modifier.height(88.dp),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = miniStatColor),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.outline),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(
@@ -1142,12 +1141,9 @@ private fun SectionTitle(text: String) {
 
 @Composable
 private fun SettingsCard(icon: String, title: String, subtitle: String, danger: Boolean = false) {
-    val dangerSoft = if (isSystemInDarkTheme()) Color(0xFF7F1D1D) else Color(0xFFFFE4E6)
-    val softBlue = if (isSystemInDarkTheme()) Color(0xFF1E3A8A) else Color(0xFFEFF6FF)
-
     Card(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
         Row(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(modifier = Modifier.size(42.dp), color = if (danger) dangerSoft else softBlue, shape = RoundedCornerShape(8.dp)) {
+            Surface(modifier = Modifier.size(42.dp), color = if (danger) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(8.dp)) {
                 Box(contentAlignment = Alignment.Center) { Text(icon, color = if (danger) Color.Red else MaterialTheme.colorScheme.secondary, textAlign = TextAlign.Center) }
             }
             Spacer(Modifier.width(14.dp))
@@ -1218,7 +1214,7 @@ private fun TutorialBottomBar(selectedPage: Int) {
                             text = item.second,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = if (isSystemInDarkTheme()) Color.White else MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.primary,
                             textAlign = TextAlign.Center
                         )
                     }

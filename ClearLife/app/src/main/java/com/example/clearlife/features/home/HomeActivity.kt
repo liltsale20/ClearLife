@@ -130,6 +130,10 @@ class HomeActivity : AppCompatActivity() {
             txtSfideAttive.text = valore.toString()
         }
 
+        viewModel.statoPrimoAccesso.observe(this) { mappa ->
+            aggiornaTestoBottoni(mappa)
+        }
+
         viewModel.notificheNonLette.observe(this) { conteggio ->
             if (conteggio > 0) {
                 txtBadgeNotifiche.visibility = android.view.View.VISIBLE
@@ -155,5 +159,23 @@ class HomeActivity : AppCompatActivity() {
         val intent = Intent(this, ChallengeActivity::class.java)
         intent.putExtra("tipoSfida", tipoSfida)
         startActivity(intent)
+    }
+
+    private fun aggiornaTestoBottoni(mappa: Map<String, Boolean>) {
+        // Alcol
+        val primoAccessoAlcol = mappa["alcol"] ?: true
+        btnSfidaAlcol.text = if (primoAccessoAlcol) "Inizia Sfida" else "Continua Sfida"
+
+        // Fumo
+        val primoAccessoFumo = mappa["fumo"] ?: true
+        btnSfidaFumo.text = if (primoAccessoFumo) "Inizia Sfida" else "Continua Sfida"
+
+        // Social
+        val primoAccessoSocial = mappa["social"] ?: true
+        btnSfidaMedia.text = if (primoAccessoSocial) "Inizia Sfida" else "Continua Sfida"
+
+        // Azzardo
+        val primoAccessoAzzardo = mappa["azzardo"] ?: true
+        btnSfidaAzzardo.text = if (primoAccessoAzzardo) "Inizia Sfida" else "Continua Sfida"
     }
 }

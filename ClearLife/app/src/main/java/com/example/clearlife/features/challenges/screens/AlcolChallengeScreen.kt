@@ -331,13 +331,13 @@ private fun AlcolSetupContent(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = if (isSystemInDarkTheme()) Color(0xFF14532D) else Color(0xFFEAF7EF)
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer
                     )
                 ) {
                     Text(
                         text = "💡 Questi dati serviranno per calcolare soldi risparmiati e bicchieri evitati.",
                         modifier = Modifier.padding(14.dp),
-                        color = if (isSystemInDarkTheme()) Color(0xFFBBF7D0) else Color(0xFF166534)
+                        color = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                 }
             }

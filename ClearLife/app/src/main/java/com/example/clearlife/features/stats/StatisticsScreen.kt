@@ -122,7 +122,7 @@ private fun SfidaStatButton(
         onClick = onClick,
         colors = ButtonDefaults.buttonColors(
             containerColor = if (selezionata) Color(0xFFD9F99D) else MaterialTheme.colorScheme.outline,
-            contentColor = if (isSystemInDarkTheme() && !selezionata) Color.White else Color(0xFF111827)
+            contentColor = if (selezionata) Color(0xFF111827) else MaterialTheme.colorScheme.onSurface
         ),
         contentPadding = PaddingValues(horizontal = 4.dp)
     ) {

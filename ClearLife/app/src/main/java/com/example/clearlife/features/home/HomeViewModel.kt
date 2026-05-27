@@ -17,6 +17,9 @@ class HomeViewModel : ViewModel() {
     private val _sfideAttive = MutableLiveData<Int>()
     val sfideAttive: LiveData<Int> = _sfideAttive
 
+    private val _statoPrimoAccesso = MutableLiveData<Map<String, Boolean>>()
+    val statoPrimoAccesso: LiveData<Map<String, Boolean>> = _statoPrimoAccesso
+
     private val _notificheNonLette = MutableLiveData<Int>()
     val notificheNonLette: LiveData<Int> = _notificheNonLette
 
@@ -110,9 +113,10 @@ class HomeViewModel : ViewModel() {
 
     fun ascoltaRiepilogoHome() {
         challengeRepository.ascoltaRiepilogoHome(
-            onData = { numeroSfide, risparmio ->
+            onData = { numeroSfide, risparmio, statoAccesso ->
                 _sfideAttive.value = numeroSfide
                 _risparmioTotale.value = risparmio
+                _statoPrimoAccesso.value = statoAccesso
             },
             onError = { errore ->
                 _errorMessage.value = errore

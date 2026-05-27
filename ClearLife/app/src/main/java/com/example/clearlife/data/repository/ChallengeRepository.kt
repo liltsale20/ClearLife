@@ -1003,7 +1003,7 @@ class ChallengeRepository {
 
 
     fun ascoltaRiepilogoHome(
-        onData: (Int, Double) -> Unit,
+        onData: (Int, Double, Map<String, Boolean>) -> Unit,
         onError: (String) -> Unit
     ) {
         val user = auth.currentUser ?: return onError("Utente non autenticato")
@@ -1021,9 +1021,14 @@ class ChallengeRepository {
                 val numeroSfideAttive = documenti.size
                 var risparmioTotaleComplessivo = 0.0
                 val oraAttuale = System.currentTimeMillis()
+                
+                val statoAccesso = mutableMapOf<String, Boolean>()
 
                 documenti.forEach { document ->
                     checkAndSync(document.id, document)
+                    
+                    statoAccesso[document.id] = document.getBoolean("primoAccesso") ?: true
+                    
                     val risparmioStorico = document.getDouble("soldiRisparmiatiTotali") ?: 0.0
                     val dataInizio = document.getTimestamp("dataInizio")?.toDate()?.time
                     val spesaGiornaliera = when (document.id) {
@@ -1047,7 +1052,7 @@ class ChallengeRepository {
                     }
                 }
 
-                onData(numeroSfideAttive, risparmioTotaleComplessivo)
+                onData(numeroSfideAttive, risparmioTotaleComplessivo, statoAccesso)
             }
     }
 

@@ -5,9 +5,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 
 private val DarkColorScheme = darkColorScheme(
     primary = PurplePrimary,
+    onPrimary = Color.White,
     secondary = BlueSecondary,
     background = DarkAppBg,
     surface = DarkCardBg,
@@ -18,12 +20,14 @@ private val DarkColorScheme = darkColorScheme(
     outlineVariant = DarkToolbarBtn,
     primaryContainer = DarkMotivationBg,
     secondaryContainer = DarkBenefitBlue,
-    tertiaryContainer = DarkDangerBg,
+    tertiaryContainer = DarkGreenContainer,
+    onTertiaryContainer = DarkGreenOnContainer,
     tertiary = DarkGreenDark
 )
 
 private val LightColorScheme = lightColorScheme(
     primary = PurplePrimary,
+    onPrimary = Color.White,
     secondary = BlueSecondary,
     background = LightAppBg,
     surface = LightCardBg,
@@ -34,7 +38,8 @@ private val LightColorScheme = lightColorScheme(
     outlineVariant = LightToolbarBtn,
     primaryContainer = LightMotivationBg,
     secondaryContainer = LightBenefitBlue,
-    tertiaryContainer = LightDangerBg,
+    tertiaryContainer = LightGreenContainer,
+    onTertiaryContainer = LightGreenOnContainer,
     tertiary = LightGreenDark
 )
 

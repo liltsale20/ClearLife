@@ -244,12 +244,12 @@ fun SosSupportScreen(
             shape = RoundedCornerShape(14.dp),
             onClick = onBackClick,
             colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = if (isSystemInDarkTheme()) Color.White else MaterialTheme.colorScheme.primary
+                contentColor = MaterialTheme.colorScheme.primary
             )
         ) {
             Text(
                 text = "Torna alla sfida",
-                color = if (isSystemInDarkTheme()) Color.White else MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary
             )
         }
     }

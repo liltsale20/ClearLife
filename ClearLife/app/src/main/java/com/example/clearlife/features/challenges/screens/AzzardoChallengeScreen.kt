@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import com.example.clearlife.features.challenges.ChallengePreviewActivity
 import com.example.clearlife.features.challenges.ChallengeViewModel
 import com.example.clearlife.features.sos.SosSupportActivity
 import kotlinx.coroutines.delay
@@ -298,8 +299,11 @@ private fun AzzardoSetupContent(
                 }
             }
         }
+        Spacer(modifier = Modifier.height(14.dp))
 
-        Spacer(modifier = Modifier.height(26.dp))
+        InformativaButton("Azzardo")
+
+        Spacer(modifier = Modifier.height(14.dp))
 
         Button(
             modifier = Modifier
@@ -399,8 +403,11 @@ private fun AzzardoProgressContent(
                 )
             }
         }
+        Spacer(modifier = Modifier.height(14.dp))
 
-        Spacer(modifier = Modifier.height(30.dp))
+        InformativaButton("Azzardo")
+
+        Spacer(modifier = Modifier.height(14.dp))
 
         Button(
             modifier = Modifier
@@ -703,4 +710,23 @@ private fun salvaBloccoAzzardoLocale(
         .putStringSet("appBloccate", appBloccate.toSet())
         .putBoolean("bloccoAttivo", bloccoAttivo)
         .apply()
+}
+
+@Composable
+private fun InformativaButton(nomeSfida: String) {
+    val context = LocalContext.current
+
+    Button(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(52.dp),
+        shape = RoundedCornerShape(14.dp),
+        onClick = {
+            val intent = Intent(context, ChallengePreviewActivity::class.java)
+            intent.putExtra("nomeSfida", nomeSfida)
+            context.startActivity(intent)
+        }
+    ) {
+        Text("Informativa")
+    }
 }

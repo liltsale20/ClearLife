@@ -383,13 +383,6 @@
 
     </ScrollView>
 
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNavHome"
-        style="@style/BottomNavStyle"
-        app:itemIconTint="@null"
-        app:itemTextColor="@color/text_black_soft"
-        app:itemRippleColor="@android:color/transparent"
-        app:labelVisibilityMode="labeled"
-        app:menu="@menu/menu_bottom_nav" />
+    <include layout="@layout/layout_bottom_nav" />
 
 </LinearLayout>

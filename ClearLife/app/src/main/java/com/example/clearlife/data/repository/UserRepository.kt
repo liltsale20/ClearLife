@@ -152,12 +152,91 @@ class UserRepository {
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
+        val userRef = db.collection("users").document(uid)
+
         db.collection("users")
-            .document(uid)
-            .delete()
-            .addOnSuccessListener { onSuccess() }
+            .get()
+            .addOnSuccessListener { usersSnapshot ->
+
+                val batch = db.batch()
+
+                usersSnapshot.documents.forEach { userDoc ->
+                    val otherUid = userDoc.id
+
+                    batch.delete(
+                        db.collection("users")
+                            .document(otherUid)
+                            .collection("friends")
+                            .document(uid)
+                    )
+
+                    batch.delete(
+                        db.collection("users")
+                            .document(otherUid)
+                            .collection("friendRequests")
+                            .document(uid)
+                    )
+                }
+
+                userRef.collection("friends").get()
+                    .addOnSuccessListener { friendsSnapshot ->
+
+                        userRef.collection("friendRequests").get()
+                            .addOnSuccessListener { requestsSnapshot ->
+
+                                userRef.collection("notifications").get()
+                                    .addOnSuccessListener { notificationsSnapshot ->
+
+                                        userRef.collection("challenges").get()
+                                            .addOnSuccessListener { challengesSnapshot ->
+
+                                                friendsSnapshot.documents.forEach {
+                                                    batch.delete(it.reference)
+                                                }
+
+                                                requestsSnapshot.documents.forEach {
+                                                    batch.delete(it.reference)
+                                                }
+
+                                                notificationsSnapshot.documents.forEach {
+                                                    batch.delete(it.reference)
+                                                }
+
+                                                challengesSnapshot.documents.forEach {
+                                                    batch.delete(it.reference)
+                                                }
+
+                                                batch.delete(userRef)
+
+                                                batch.commit()
+                                                    .addOnSuccessListener {
+                                                        onSuccess()
+                                                    }
+                                                    .addOnFailureListener { errore ->
+                                                        onError(
+                                                            errore.message
+                                                                ?: "Errore eliminazione dati utente"
+                                                        )
+                                                    }
+                                            }
+                                            .addOnFailureListener { errore ->
+                                                onError(errore.message ?: "Errore lettura challenges")
+                                            }
+                                    }
+                                    .addOnFailureListener { errore ->
+                                        onError(errore.message ?: "Errore lettura notifiche")
+                                    }
+                            }
+                            .addOnFailureListener { errore ->
+                                onError(errore.message ?: "Errore lettura richieste")
+                            }
+                    }
+                    .addOnFailureListener { errore ->
+                        onError(errore.message ?: "Errore lettura amici")
+                    }
+            }
             .addOnFailureListener { errore ->
-                onError(errore.message ?: "Errore eliminazione dati utente")
+                onError(errore.message ?: "Errore lettura utenti")
             }
     }
 }

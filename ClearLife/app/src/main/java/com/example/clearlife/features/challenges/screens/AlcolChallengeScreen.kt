@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.example.clearlife.features.challenges.ChallengePreviewActivity
 import com.example.clearlife.features.challenges.ChallengeViewModel
 import com.example.clearlife.features.sos.SosSupportActivity
 import kotlinx.coroutines.delay
@@ -102,6 +103,7 @@ fun AlcolChallengeScreen(viewModel: ChallengeViewModel) {
 
                 val litri =
                     litriGiornalieri.replace(",", ".").toDoubleOrNull() ?: 0.0
+
 
                 viewModel.aggiornaDatiAlcol(spesa, litri)
             }
@@ -360,8 +362,11 @@ private fun AlcolSetupContent(
                 }
             }
         }
+        Spacer(modifier = Modifier.height(14.dp))
 
-        Spacer(modifier = Modifier.height(26.dp))
+        InformativaButton("Alcol")
+
+        Spacer(modifier = Modifier.height(14.dp))
 
         Button(
             modifier = Modifier
@@ -453,7 +458,11 @@ private fun AlcolProgressContent(
             }
         }
 
-        Spacer(modifier = Modifier.height(30.dp))
+        Spacer(modifier = Modifier.height(14.dp))
+
+        InformativaButton("Alcol")
+
+        Spacer(modifier = Modifier.height(14.dp))
 
         Button(
             modifier = Modifier
@@ -493,5 +502,24 @@ private fun AlcolProgressContent(
         }
 
         Spacer(modifier = Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun InformativaButton(nomeSfida: String) {
+    val context = LocalContext.current
+
+    Button(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(52.dp),
+        shape = RoundedCornerShape(14.dp),
+        onClick = {
+            val intent = Intent(context, ChallengePreviewActivity::class.java)
+            intent.putExtra("nomeSfida", nomeSfida)
+            context.startActivity(intent)
+        }
+    ) {
+        Text("Informativa")
     }
 }

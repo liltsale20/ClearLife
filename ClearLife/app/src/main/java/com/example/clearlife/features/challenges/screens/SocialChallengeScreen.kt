@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import com.example.clearlife.features.challenges.ChallengePreviewActivity
 import com.example.clearlife.features.challenges.ChallengeViewModel
 import com.example.clearlife.features.sos.SosSupportActivity
 import java.util.concurrent.TimeUnit
@@ -60,7 +61,6 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
 
     val context = LocalContext.current
     val sfida = viewModel.socialChallenge.observeAsState().value
-    val primoAccesso = sfida?.primoAccesso ?: true
 
     val appDisponibili = listOf(
         SocialAppItem("WhatsApp", "com.whatsapp"),
@@ -127,12 +127,7 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
     val secondiPuliti =
         TimeUnit.MILLISECONDS.toSeconds(differenzaMillis).toInt() % 60
 
-    // RIMOSSI I LaunchedEffect DI AGGIORNAMENTO: 
-    // Ora il calcolo e il salvataggio avvengono automaticamente nel Repository 
-    // non appena l'utente apre l'app (Home o Statistiche).
-
     if (mostraDialogDisattiva) {
-
         AlertDialog(
             onDismissRequest = {
                 mostraDialogDisattiva = false
@@ -274,6 +269,10 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
         }
 
         Spacer(modifier = Modifier.height(30.dp))
+
+        InformativaButton("Social Media")
+
+        Spacer(modifier = Modifier.height(18.dp))
 
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -441,14 +440,11 @@ private fun SocialAppRow(
     val context = LocalContext.current
 
     val icon = remember(app.packageName) {
-
         try {
-
             context.packageManager
                 .getApplicationIcon(app.packageName)
                 .toBitmap()
                 .asImageBitmap()
-
         } catch (e: Exception) {
             null
         }
@@ -473,15 +469,12 @@ private fun SocialAppRow(
         ) {
 
             if (icon != null) {
-
                 Image(
                     bitmap = icon,
                     contentDescription = app.nome,
                     modifier = Modifier.size(38.dp)
                 )
-
             } else {
-
                 Text(
                     text = "📱",
                     style = MaterialTheme.typography.headlineSmall
@@ -533,4 +526,23 @@ private fun salvaBloccoLocale(
             bloccoAttivo
         )
         .apply()
+}
+
+@Composable
+private fun InformativaButton(nomeSfida: String) {
+    val context = LocalContext.current
+
+    Button(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(52.dp),
+        shape = RoundedCornerShape(14.dp),
+        onClick = {
+            val intent = Intent(context, ChallengePreviewActivity::class.java)
+            intent.putExtra("nomeSfida", nomeSfida)
+            context.startActivity(intent)
+        }
+    ) {
+        Text("Informativa")
+    }
 }

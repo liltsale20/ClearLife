@@ -57,6 +57,8 @@ class ChallengeActivity : AppCompatActivity() {
         //viewModel.creaSfida(tipoSfida)
 
 
+
+
         // QUESTO IF FA PARTIRE L'ASCOLTO DELLA SFIDA ALCOL DEL VIEW MODEL
         //fa partire l’ascolto del documento Firebase
 

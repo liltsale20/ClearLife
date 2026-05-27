@@ -2,7 +2,10 @@ package com.example.clearlife.features.challenges
 
 import com.example.clearlife.R
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -11,6 +14,7 @@ class ChallengePreviewActivity : AppCompatActivity() {
 
     private lateinit var titoloSfida: TextView
     private lateinit var testoMotivazione: TextView
+    private lateinit var numeroVerde: TextView
 
     private lateinit var icona1: TextView
     private lateinit var icona2: TextView
@@ -32,6 +36,7 @@ class ChallengePreviewActivity : AppCompatActivity() {
 
         titoloSfida = findViewById(R.id.titoloSfida)
         testoMotivazione = findViewById(R.id.testoMotivazione)
+        numeroVerde = findViewById(R.id.numeroVerde)
 
         icona1 = findViewById(R.id.icona1)
         icona2 = findViewById(R.id.icona2)
@@ -47,8 +52,6 @@ class ChallengePreviewActivity : AppCompatActivity() {
 
         btnLoginPreview = findViewById(R.id.btnLoginPreview)
 
-        //RECUPERI IL VALORE PASSATO
-
         val nomeSfida = intent.getStringExtra("nomeSfida")
 
         if (nomeSfida == null) {
@@ -57,14 +60,29 @@ class ChallengePreviewActivity : AppCompatActivity() {
         }
 
         titoloSfida.text = nomeSfida
-
-        // E A SECONDA DELLA CATEGORIA PASSATA MOSTRI DIVERSI DETTAGLI
+        numeroVerde.visibility = View.GONE
 
         when (nomeSfida) {
-            "Fumo" -> mostraDatiFumo()
-            "Azzardo" -> mostraDatiAzzardo()
-            "Social Media" -> mostraDatiSocialMedia()
-            "Alcol" -> mostraDatiAlcol()
+            "Fumo" -> {
+                mostraDatiFumo()
+                impostaNumeroTelefono("800554088")
+            }
+
+            "Azzardo" -> {
+                mostraDatiAzzardo()
+                impostaNumeroTelefono("800558822")
+            }
+
+            "Social Media" -> {
+                mostraDatiSocialMedia()
+                numeroVerde.visibility = View.GONE
+            }
+
+            "Alcol" -> {
+                mostraDatiAlcol()
+                impostaNumeroTelefono("800632000")
+            }
+
             else -> {
                 finish()
             }
@@ -72,6 +90,16 @@ class ChallengePreviewActivity : AppCompatActivity() {
 
         btnLoginPreview.setOnClickListener {
             finish()
+        }
+    }
+
+    private fun impostaNumeroTelefono(numero: String) {
+        numeroVerde.text = "📞 Numero verde: $numero\nTocca per chiamare"
+        numeroVerde.visibility = View.VISIBLE
+
+        numeroVerde.setOnClickListener {
+            val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$numero"))
+            startActivity(intent)
         }
     }
 
@@ -93,7 +121,6 @@ class ChallengePreviewActivity : AppCompatActivity() {
         obiettivo3.text = "Più energia"
         descrizione3.text =
             "Il corpo riceve più ossigeno e affronta meglio le attività quotidiane."
-
     }
 
     private fun mostraDatiAzzardo() {

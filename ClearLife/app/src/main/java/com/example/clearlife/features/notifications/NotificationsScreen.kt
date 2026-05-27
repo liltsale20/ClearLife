@@ -67,6 +67,7 @@ fun NotificationsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(appBackgroundColor())
+            .systemBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(18.dp)
     ) {

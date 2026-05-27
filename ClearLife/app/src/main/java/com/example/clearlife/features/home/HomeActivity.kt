@@ -18,8 +18,11 @@ import com.example.clearlife.features.stats.StatisticsActivity
 import com.example.clearlife.features.social.FriendsActivity
 import com.example.clearlife.features.profile.ProfileActivity
 import com.example.clearlife.features.challenges.ChallengeActivity
+import com.example.clearlife.features.challenges.ChallengeViewModel
 
 class HomeActivity : AppCompatActivity() {
+
+    private lateinit var viewModelChallenge: ChallengeViewModel;
 
     private lateinit var viewModel: HomeViewModel
 
@@ -44,6 +47,7 @@ class HomeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         viewModel = ViewModelProvider(this)[HomeViewModel::class.java]
+        viewModelChallenge = ViewModelProvider(this)[ChallengeViewModel::class.java]
 
         setContentView(R.layout.activity_home)
 
@@ -58,6 +62,11 @@ class HomeActivity : AppCompatActivity() {
         viewModel.mostraDatiUtente()
         viewModel.creaProfiloSeNonEsiste()
         viewModel.ascoltaRiepilogoHome()
+
+        viewModelChallenge.ascoltaSfidaAlcol()
+        viewModelChallenge.ascoltaSfidaFumo()
+        viewModelChallenge.ascoltaSfidaSocial()
+        viewModelChallenge.ascoltaSfidaAzzardo()
     }
 
     private fun inizializzaView() {

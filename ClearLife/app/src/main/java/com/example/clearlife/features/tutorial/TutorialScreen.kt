@@ -1,10 +1,15 @@
 package com.example.clearlife.features.tutorial
 
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -13,15 +18,25 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.Icon
+import com.example.clearlife.R
+import androidx.compose.ui.res.painterResource
 
 private data class TutorialPage(
     val title: String,
@@ -89,8 +104,6 @@ private fun tutorialMiniStatColor(): Color =
 fun TutorialScreen(
     onFinish: () -> Unit
 ) {
-    var currentPage by remember { mutableIntStateOf(0) }
-
     val pages = listOf(
         TutorialPage("Home", "Scegli una sfida e premi Continua Sfida."),
         TutorialPage("Sfida -", "Controlla timer, SOS, risparmio e ricadute."),
@@ -104,96 +117,201 @@ fun TutorialScreen(
         TutorialPage("Notifiche", "Campanella: richieste e obiettivi raggiunti.")
     )
 
+    val pagerState = rememberPagerState(pageCount = { pages.size })
+    val coroutineScope = rememberCoroutineScope()
+
     CompositionLocalProvider(LocalContentColor provides tutorialTextPrimary()) {
         Scaffold(
             containerColor = tutorialBackgroundColor(),
             contentColor = tutorialTextPrimary(),
-            topBar = { TutorialTopBar(onBellClick = { currentPage = 9 }) },
-            bottomBar = { TutorialBottomBar(selectedPage = currentPage) }
+            topBar = { 
+                Surface(
+                    color = tutorialBackgroundColor(),
+                    shadowElevation = 4.dp,
+                    modifier = Modifier.statusBarsPadding()
+                ) {
+                    TutorialTopBar(onBellClick = { 
+                        coroutineScope.launch { pagerState.animateScrollToPage(9) } 
+                    })
+                }
+            },
+            bottomBar = { 
+                Surface(
+                    color = tutorialCardColor(),
+                    shadowElevation = 8.dp,
+                    modifier = Modifier.navigationBarsPadding()
+                ) {
+                    TutorialBottomBar(selectedPage = pagerState.currentPage)
+                }
+            }
         ) { padding ->
-            Column(
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
-                    .padding(horizontal = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                tutorialBackgroundColor(),
+                                if (isSystemInDarkTheme()) Color(0xFF1E1E2C) else Color(0xFFE8F1EF)
+                            )
+                        )
+                    )
             ) {
-                Spacer(Modifier.height(10.dp))
-
-                Text(
-                    text = "${currentPage + 1} / ${pages.size}",
-                    modifier = Modifier.fillMaxWidth(),
-                    color = tutorialPurpleColor(),
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-
-                Spacer(Modifier.height(8.dp))
-
-                Text(
-                    text = pages[currentPage].title,
-                    modifier = Modifier.fillMaxWidth(),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    color = tutorialTextPrimary()
-                )
-
-                Spacer(Modifier.height(4.dp))
-
-                Text(
-                    text = pages[currentPage].subtitle,
-                    modifier = Modifier.fillMaxWidth(),
-                    color = tutorialTextSecondary(),
-                    textAlign = TextAlign.Center
-                )
-
-                Spacer(Modifier.height(16.dp))
-
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
-                    contentAlignment = Alignment.TopCenter
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    when (currentPage) {
-                        0 -> TutorialHomePage()
-                        1 -> TutorialChallengePage()
-                        2 -> TutorialSocialMediaPage()
-                        3 -> TutorialGamblingPage()
-                        4 -> TutorialSosPage()
-                        5 -> TutorialStatsPage()
-                        6 -> TutorialFriendRequestsPage()
-                        7 -> TutorialFriendRankingPage()
-                        8 -> TutorialProfilePage()
-                        9 -> TutorialNotificationsPage()
+                    // Progress Indicator
+                    TutorialProgressBar(
+                        progress = (pagerState.currentPage + 1).toFloat() / pages.size,
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
+                    )
+
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.Top
+                    ) { pageIndex ->
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 16.dp)
+                                .verticalScroll(rememberScrollState()),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            AnimatedVisibility(
+                                visible = true,
+                                enter = fadeIn() + expandVertically()
+                            ) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(
+                                        text = pages[pageIndex].title,
+                                        style = TextStyle(
+                                            fontSize = 28.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = tutorialTextPrimary(),
+                                            shadow = Shadow(
+                                                color = tutorialPurpleColor().copy(alpha = 0.3f),
+                                                offset = Offset(2f, 2f),
+                                                blurRadius = 4f
+                                            )
+                                        ),
+                                        textAlign = TextAlign.Center
+                                    )
+
+                                    Spacer(Modifier.height(8.dp))
+
+                                    Text(
+                                        text = pages[pageIndex].subtitle,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = tutorialTextSecondary(),
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.padding(horizontal = 12.dp)
+                                    )
+
+                                    Spacer(Modifier.height(24.dp))
+                                }
+                            }
+
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = 24.dp),
+                                contentAlignment = Alignment.TopCenter
+                            ) {
+                                when (pageIndex) {
+                                    0 -> TutorialHomePage()
+                                    1 -> TutorialChallengePage()
+                                    2 -> TutorialSocialMediaPage()
+                                    3 -> TutorialGamblingPage()
+                                    4 -> TutorialSosPage()
+                                    5 -> TutorialStatsPage()
+                                    6 -> TutorialFriendRequestsPage()
+                                    7 -> TutorialFriendRankingPage()
+                                    8 -> TutorialProfilePage()
+                                    9 -> TutorialNotificationsPage()
+                                }
+                            }
+                        }
+                    }
+
+                    // Navigation at bottom
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(Color.Transparent, tutorialBackgroundColor().copy(alpha = 0.8f))
+                                )
+                            )
+                            .padding(horizontal = 24.dp, vertical = 16.dp)
+                    ) {
+                        PageDots(currentPage = pagerState.currentPage, totalPages = pages.size)
+
+                        Spacer(Modifier.height(12.dp))
+
+                        TutorialNavigationButtons(
+                            currentPage = pagerState.currentPage,
+                            lastPage = pages.lastIndex,
+                            onBack = {
+                                coroutineScope.launch {
+                                    pagerState.animateScrollToPage(pagerState.currentPage - 1)
+                                }
+                            },
+                            onNext = {
+                                if (pagerState.currentPage == pages.lastIndex) {
+                                    onFinish()
+                                } else {
+                                    coroutineScope.launch {
+                                        pagerState.animateScrollToPage(pagerState.currentPage + 1)
+                                    }
+                                }
+                            }
+                        )
                     }
                 }
-
-                PageDots(currentPage = currentPage, totalPages = pages.size)
-
-                TutorialNavigationButtons(
-                    currentPage = currentPage,
-                    lastPage = pages.lastIndex,
-                    onBack = { if (currentPage > 0) currentPage-- },
-                    onNext = {
-                        if (currentPage == pages.lastIndex) onFinish()
-                        else currentPage++
-                    }
-                )
             }
         }
     }
 }
 
 @Composable
+private fun TutorialProgressBar(progress: Float, modifier: Modifier = Modifier) {
+    val animatedProgress by animateFloatAsState(
+        targetValue = progress,
+        animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
+        label = "progress"
+    )
+    
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(6.dp)
+            .clip(CircleShape)
+            .background(tutorialDividerColor())
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(animatedProgress)
+                .fillMaxHeight()
+                .clip(CircleShape)
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(tutorialBlueColor(), tutorialPurpleColor())
+                    )
+                )
+        )
+    }
+}
+
+
+@Composable
 private fun TutorialTopBar(onBellClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(58.dp)
-            .background(tutorialBackgroundColor())
+            .height(64.dp)
             .padding(horizontal = 22.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
@@ -231,25 +349,62 @@ private fun HeaderButton(text: String, onClick: () -> Unit = {}) {
 @Composable
 private fun TutorialHint(step: String, title: String, text: String) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    Brush.linearGradient(listOf(tutorialSoftPurpleColor(), tutorialSoftBlueColor()))
+                    Brush.linearGradient(
+                        colors = listOf(
+                            tutorialSoftPurpleColor().copy(alpha = 0.9f),
+                            tutorialSoftBlueColor().copy(alpha = 0.9f)
+                        )
+                    )
                 )
-                .padding(horizontal = 18.dp, vertical = 16.dp),
+                .border(
+                    width = 1.dp,
+                    brush = Brush.linearGradient(
+                        listOf(Color.White.copy(alpha = 0.5f), Color.Transparent)
+                    ),
+                    shape = RoundedCornerShape(28.dp)
+                )
+                .padding(horizontal = 22.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(step, color = tutorialPurpleColor(), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(6.dp))
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = tutorialTextPrimary(), textAlign = TextAlign.Center)
-            Spacer(Modifier.height(6.dp))
-            Text(text, color = tutorialTextSecondary(), textAlign = TextAlign.Center)
+            Surface(
+                color = tutorialPurpleColor().copy(alpha = 0.2f),
+                shape = CircleShape,
+                modifier = Modifier.padding(bottom = 12.dp)
+            ) {
+                Text(
+                    text = step,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    color = tutorialPurpleColor(),
+                    fontWeight = FontWeight.ExtraBold,
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = tutorialTextPrimary(),
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyMedium,
+                color = tutorialTextSecondary(),
+                textAlign = TextAlign.Center,
+                lineHeight = 20.sp
+            )
         }
     }
 }
@@ -1097,15 +1252,54 @@ private fun TutorialBottomBar(selectedPage: Int) {
         else -> 0
     }
 
-    val items = listOf("🏠" to "Home", "📊" to "Statistiche", "👥" to "Amici", "👤" to "Profilo")
+    val items = listOf(
+        R.drawable.ic_home to "Home",
+        R.drawable.ic_statistiche to "Statistiche",
+        R.drawable.ic_amici to "Amici",
+        R.drawable.ic_profilo to "Profilo"
+    )
 
-    Row(modifier = Modifier.fillMaxWidth().height(74.dp).background(tutorialCardColor()), horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(80.dp),
+        horizontalArrangement = Arrangement.SpaceAround,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         items.forEachIndexed { index, item ->
             val active = index == selectedIndex
-            Surface(color = if (active) tutorialSoftPurpleColor() else Color.Transparent, shape = RoundedCornerShape(24.dp)) {
-                Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(item.first)
-                    Text(item.second, style = MaterialTheme.typography.labelSmall, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal, color = if (active && isSystemInDarkTheme()) Color.White else if (active) tutorialPurpleColor() else tutorialTextPrimary(), textAlign = TextAlign.Center)
+            val scale by animateFloatAsState(
+                targetValue = if (active) 1.2f else 1f,
+                label = "scale"
+            )
+
+            Surface(
+                color = if (active) tutorialSoftPurpleColor() else Color.Transparent,
+                shape = RoundedCornerShape(24.dp),
+                modifier = Modifier.animateContentSize()
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Icon(
+                        painter = painterResource(id = item.first),
+                        contentDescription = item.second,
+                        tint = Color.Unspecified,
+                        modifier = Modifier
+                            .size(28.dp)
+                            .graphicsLayer(scaleX = scale, scaleY = scale)
+                    )
+
+                    if (active) {
+                        Text(
+                            text = item.second,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isSystemInDarkTheme()) Color.White else tutorialPurpleColor(),
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
             }
         }
@@ -1123,19 +1317,43 @@ private fun PageDots(currentPage: Int, totalPages: Int) {
 
 @Composable
 private fun TutorialNavigationButtons(currentPage: Int, lastPage: Int, onBack: () -> Unit, onNext: () -> Unit) {
-    Row(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp, top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        OutlinedButton(enabled = currentPage > 0, onClick = onBack, shape = RoundedCornerShape(16.dp), modifier = Modifier.width(112.dp)) {
-            Text("Indietro", color = tutorialTextPrimary())
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        if (currentPage > 0) {
+            OutlinedButton(
+                onClick = onBack,
+                shape = RoundedCornerShape(18.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(56.dp),
+                border = BorderStroke(1.5.dp, tutorialPurpleColor().copy(alpha = 0.5f))
+            ) {
+                Text(
+                    "Indietro",
+                    color = tutorialPurpleColor(),
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
+        
         Button(
             onClick = onNext,
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.width(112.dp),
+            shape = RoundedCornerShape(18.dp),
+            modifier = Modifier
+                .weight(1f)
+                .height(56.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = tutorialPurpleColor()
-            )
+            ),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
         ) {
-            Text(if (currentPage == lastPage) "Fine" else "Avanti")
+            Text(
+                text = if (currentPage == lastPage) "Inizia Ora ✨" else "Continua",
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 16.sp
+            )
         }
     }
 }

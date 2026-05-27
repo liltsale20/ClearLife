@@ -3,8 +3,10 @@ package com.example.clearlife.features.profile
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -16,6 +18,8 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import coil.load
+import coil.transform.CircleCropTransformation
 import com.example.clearlife.MainActivity
 import com.example.clearlife.R
 import com.example.clearlife.features.challenges.screens.MedaglieObiettivi
@@ -41,9 +45,20 @@ class ProfileActivity : AppCompatActivity() {
     private lateinit var btnLogout: CardView
     private lateinit var btnEliminaAccount: CardView
     private lateinit var btnTemaApp: CardView
+    private lateinit var btnCambiaFoto: View
+    private lateinit var imgProfilo: ImageView
+    private lateinit var txtEmojiProfilo: TextView
 
     private lateinit var txtNomeProfilo: TextView
     private lateinit var txtEmailProfilo: TextView
+
+    private val selezionaFotoLauncher = registerForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri ->
+        uri?.let {
+            viewModel.caricaFotoProfilo(it)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,6 +82,9 @@ class ProfileActivity : AppCompatActivity() {
         btnLogout = findViewById(R.id.btnLogout)
         btnEliminaAccount = findViewById(R.id.btnEliminaAccount)
         btnTemaApp = findViewById(R.id.btnTemaApp)
+        btnCambiaFoto = findViewById(R.id.btnCambiaFoto)
+        imgProfilo = findViewById(R.id.imgProfilo)
+        txtEmojiProfilo = findViewById(R.id.txtEmojiProfilo)
 
         txtNomeProfilo = findViewById(R.id.txtNomeProfilo)
         txtEmailProfilo = findViewById(R.id.txtEmailProfilo)
@@ -74,6 +92,10 @@ class ProfileActivity : AppCompatActivity() {
         setupToolbar()
         setupBottomNavigation()
         osservaViewModel()
+
+        btnCambiaFoto.setOnClickListener {
+            selezionaFotoLauncher.launch("image/*")
+        }
 
         btnTrasformaAccount.setOnClickListener {
             trasformaOspiteInAccount()
@@ -116,7 +138,21 @@ class ProfileActivity : AppCompatActivity() {
                 txtNomeProfilo.text = "Utente"
                 txtEmailProfilo.text = "Email non disponibile"
                 btnTrasformaAccount.visibility = View.GONE
+                txtEmojiProfilo.visibility = View.VISIBLE
+                imgProfilo.visibility = View.GONE
                 return@observe
+            }
+
+            if (profile.fotoProfilo.isNotBlank()) {
+                txtEmojiProfilo.visibility = View.GONE
+                imgProfilo.visibility = View.VISIBLE
+                imgProfilo.load(profile.fotoProfilo) {
+                    crossfade(true)
+                    transformations(CircleCropTransformation())
+                }
+            } else {
+                txtEmojiProfilo.visibility = View.VISIBLE
+                imgProfilo.visibility = View.GONE
             }
 
             if (profile.guest) {
@@ -149,6 +185,7 @@ class ProfileActivity : AppCompatActivity() {
             btnEliminaAccount.isEnabled = !loading
             btnTrasformaAccount.isEnabled = !loading
             btnTemaApp.isEnabled = !loading
+            btnCambiaFoto.isEnabled = !loading
         }
     }
 

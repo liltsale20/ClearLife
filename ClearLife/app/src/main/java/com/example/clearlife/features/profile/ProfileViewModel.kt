@@ -1,6 +1,7 @@
 package com.example.clearlife.features.profile
 
 import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -55,6 +56,24 @@ class ProfileViewModel : ViewModel() {
     fun fermaListenerProfilo() {
         listenerProfilo?.remove()
         listenerProfilo = null
+    }
+
+    fun caricaFotoProfilo(uri: Uri) {
+        val user = authRepository.getCurrentUser() ?: return
+
+        _isLoading.value = true
+        userRepository.caricaFotoProfilo(
+            uid = user.uid,
+            imageUri = uri,
+            onSuccess = {
+                _isLoading.value = false
+                _toastMessage.value = "Foto aggiornata"
+            },
+            onError = { errore ->
+                _isLoading.value = false
+                _toastMessage.value = errore
+            }
+        )
     }
 
     fun collegaEmailAllOspite(email: String, password: String) {

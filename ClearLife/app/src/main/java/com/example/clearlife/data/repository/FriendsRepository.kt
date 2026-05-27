@@ -75,12 +75,14 @@ class FriendsRepository {
 
                 val fromName = senderDoc.getString("nomeCompleto") ?: "Utente"
                 val fromEmail = senderDoc.getString("email") ?: user.email.orEmpty()
+                val fromFoto = senderDoc.getString("fotoProfilo") ?: ""
 
                 val requestData = mapOf(
                     "id" to user.uid, // Usiamo l'ID del mittente come ID documento
                     "fromUid" to user.uid,
                     "fromName" to fromName,
                     "fromEmail" to fromEmail,
+                    "fromFotoProfilo" to fromFoto,
                     "toUid" to toUid,
                     "toName" to toName,
                     "toEmail" to toEmail,
@@ -135,6 +137,7 @@ class FriendsRepository {
                         fromUid = doc.getString("fromUid") ?: "",
                         fromName = doc.getString("fromName") ?: "",
                         fromEmail = doc.getString("fromEmail") ?: "",
+                        fromFotoProfilo = doc.getString("fromFotoProfilo") ?: "",
                         toUid = doc.getString("toUid") ?: "",
                         toName = doc.getString("toName") ?: "",
                         toEmail = doc.getString("toEmail") ?: "",
@@ -154,63 +157,72 @@ class FriendsRepository {
     ) {
         val user = auth.currentUser ?: return onError("Utente non autenticato")
 
-        val myFriendRef = db.collection("users")
-            .document(user.uid)
-            .collection("friends")
-            .document(request.fromUid)
+        val myUserRef = db.collection("users").document(user.uid)
+        val otherUserRef = db.collection("users").document(request.fromUid)
 
-        val otherFriendRef = db.collection("users")
-            .document(request.fromUid)
-            .collection("friends")
-            .document(user.uid)
+        myUserRef.get().addOnSuccessListener { myDoc ->
+            otherUserRef.get().addOnSuccessListener { otherDoc ->
+                
+                val myFriendRef = db.collection("users")
+                    .document(user.uid)
+                    .collection("friends")
+                    .document(request.fromUid)
 
-        val requestRef = db.collection("users")
-            .document(user.uid)
-            .collection("friendRequests")
-            .document(request.fromUid)
+                val otherFriendRef = db.collection("users")
+                    .document(request.fromUid)
+                    .collection("friends")
+                    .document(user.uid)
 
-        val batch = db.batch()
+                val requestRef = db.collection("users")
+                    .document(user.uid)
+                    .collection("friendRequests")
+                    .document(request.fromUid)
 
-        batch.set(
-            myFriendRef,
-            mapOf(
-                "uid" to request.fromUid,
-                "name" to request.fromName,
-                "email" to request.fromEmail,
-                "createdAt" to Timestamp.now()
-            ),
-            SetOptions.merge()
-        )
+                val batch = db.batch()
 
-        batch.set(
-            otherFriendRef,
-            mapOf(
-                "uid" to user.uid,
-                "name" to request.toName,
-                "email" to request.toEmail,
-                "createdAt" to Timestamp.now()
-            ),
-            SetOptions.merge()
-        )
-
-        batch.set(
-            requestRef,
-            mapOf("status" to "accepted"),
-            SetOptions.merge()
-        )
-
-        batch.commit()
-            .addOnSuccessListener {
-                eliminaNotificaRichiesta(
-                    userId = user.uid,
-                    requestId = request.id
+                batch.set(
+                    myFriendRef,
+                    mapOf(
+                        "uid" to request.fromUid,
+                        "name" to request.fromName,
+                        "email" to request.fromEmail,
+                        "fotoProfilo" to (otherDoc.getString("fotoProfilo") ?: ""),
+                        "createdAt" to Timestamp.now()
+                    ),
+                    SetOptions.merge()
                 )
 
-                onSuccess()
+                batch.set(
+                    otherFriendRef,
+                    mapOf(
+                        "uid" to user.uid,
+                        "name" to request.toName,
+                        "email" to request.toEmail,
+                        "fotoProfilo" to (myDoc.getString("fotoProfilo") ?: ""),
+                        "createdAt" to Timestamp.now()
+                    ),
+                    SetOptions.merge()
+                )
+
+                batch.set(
+                    requestRef,
+                    mapOf("status" to "accepted"),
+                    SetOptions.merge()
+                )
+
+                batch.commit()
+                    .addOnSuccessListener {
+                        eliminaNotificaRichiesta(
+                            userId = user.uid,
+                            requestId = request.id
+                        )
+                        onSuccess()
+                    }
+                    .addOnFailureListener { errore ->
+                        onError("Errore accettazione richiesta: ${errore.message}")
+                    }
             }
-            .addOnFailureListener { errore ->
-                onError("Errore accettazione richiesta: ${errore.message}")
-            }
+        }
     }
 
     fun rifiutaRichiestaAmicizia(
@@ -341,6 +353,7 @@ class FriendsRepository {
                         uid = doc.getString("uid") ?: doc.id,
                         name = doc.getString("name") ?: "Utente",
                         email = doc.getString("email") ?: "",
+                        fotoProfilo = doc.getString("fotoProfilo") ?: "",
                         createdAt = doc.getTimestamp("createdAt")
                     )
                 } ?: emptyList()
@@ -416,6 +429,7 @@ class FriendsRepository {
                         .addOnSuccessListener { userDoc ->
 
                             val nome = userDoc.getString("nomeCompleto") ?: "Utente"
+                            val foto = userDoc.getString("fotoProfilo") ?: ""
 
                             db.collection("users")
                                 .document(uid)
@@ -444,6 +458,7 @@ class FriendsRepository {
                                                     LeaderboardUser(
                                                         uid = uid,
                                                         name = nome,
+                                                        fotoProfilo = foto,
                                                         days = giorni,
                                                         isMe = uid == user.uid
                                                     )

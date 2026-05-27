@@ -51,17 +51,28 @@
                     app:cardBackgroundColor="@color/card_bg">
 
                     <FrameLayout
+                        android:id="@+id/btnCambiaFoto"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:padding="4dp">
+                        android:padding="4dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground">
+
+                        <ImageView
+                            android:id="@+id/imgProfilo"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="centerCrop"
+                            android:background="@color/toolbar_button_bg" />
 
                         <TextView
+                            android:id="@+id/txtEmojiProfilo"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:text="👤"
                             android:textSize="42sp"
-                            android:gravity="center"
-                            android:background="@color/toolbar_button_bg" />
+                            android:gravity="center" />
 
                         <TextView
                             android:layout_width="28dp"

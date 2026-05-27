@@ -4,10 +4,13 @@ import com.example.clearlife.data.model.UserProfile
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.storage.FirebaseStorage
+import android.net.Uri
 
 class UserRepository {
 
     private val db = FirebaseFirestore.getInstance()
+    private val storage = FirebaseStorage.getInstance()
 
     fun creaProfiloSeNonEsiste(
         user: FirebaseUser,
@@ -82,6 +85,31 @@ class UserRepository {
             .addOnSuccessListener { onSuccess() }
             .addOnFailureListener { errore ->
                 onError(errore.message ?: "Errore aggiornamento profilo")
+            }
+    }
+
+    fun caricaFotoProfilo(
+        uid: String,
+        imageUri: Uri,
+        onSuccess: (String) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val storageRef = storage.reference.child("profile_photos/$uid.jpg")
+
+        storageRef.putFile(imageUri)
+            .addOnSuccessListener {
+                storageRef.downloadUrl.addOnSuccessListener { uri ->
+                    val url = uri.toString()
+                    aggiornaProfilo(
+                        uid = uid,
+                        dati = mapOf("fotoProfilo" to url),
+                        onSuccess = { onSuccess(url) },
+                        onError = onError
+                    )
+                }
+            }
+            .addOnFailureListener { errore ->
+                onError(errore.message ?: "Errore caricamento foto")
             }
     }
 

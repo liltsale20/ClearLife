@@ -15,8 +15,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.example.clearlife.data.model.Friend
 import com.example.clearlife.data.model.FriendRequest
 import com.example.clearlife.data.model.LeaderboardUser
@@ -287,17 +289,46 @@ private fun RequestsSection(
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = richiesta.fromName,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = appTextPrimary()
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(appAvatarBgColor()),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (richiesta.fromFotoProfilo.isNotBlank()) {
+                                AsyncImage(
+                                    model = richiesta.fromFotoProfilo,
+                                    contentDescription = null,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Crop
+                                )
+                            } else {
+                                Text(
+                                    text = richiesta.fromName.firstOrNull()?.uppercase() ?: "-",
+                                    fontWeight = FontWeight.Bold,
+                                    color = appTextPrimary()
+                                )
+                            }
+                        }
 
-                    Text(
-                        text = richiesta.fromEmail,
-                        color = appTextSecondary()
-                    )
+                        Spacer(modifier = Modifier.width(12.dp))
+
+                        Column {
+                            Text(
+                                text = richiesta.fromName,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = appTextPrimary()
+                            )
+
+                            Text(
+                                text = richiesta.fromEmail,
+                                color = appTextSecondary()
+                            )
+                        }
+                    }
 
                     Spacer(modifier = Modifier.height(12.dp))
 
@@ -351,10 +382,35 @@ private fun RequestsSection(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.Start,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .background(appAvatarBgColor()),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (amico.fotoProfilo.isNotBlank()) {
+                            AsyncImage(
+                                model = amico.fotoProfilo,
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop
+                            )
+                        } else {
+                            Text(
+                                text = amico.name.firstOrNull()?.uppercase() ?: "-",
+                                fontWeight = FontWeight.Bold,
+                                color = appTextPrimary()
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(16.dp))
+
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = amico.name,
                             style = MaterialTheme.typography.titleMedium,
@@ -551,11 +607,20 @@ private fun PodiumPlace(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = user?.name?.firstOrNull()?.uppercase() ?: "-",
-                fontWeight = FontWeight.Bold,
-                color = appTextPrimary()
-            )
+            if (user?.fotoProfilo?.isNotBlank() == true) {
+                AsyncImage(
+                    model = user.fotoProfilo,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Text(
+                    text = user?.name?.firstOrNull()?.uppercase() ?: "-",
+                    fontWeight = FontWeight.Bold,
+                    color = appTextPrimary()
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -638,11 +703,20 @@ private fun RankingRow(
                     .background(appAvatarBgColor()),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = user.name.firstOrNull()?.uppercase() ?: "-",
-                    fontWeight = FontWeight.Bold,
-                    color = appTextPrimary()
-                )
+                if (user.fotoProfilo.isNotBlank()) {
+                    AsyncImage(
+                        model = user.fotoProfilo,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Text(
+                        text = user.name.firstOrNull()?.uppercase() ?: "-",
+                        fontWeight = FontWeight.Bold,
+                        color = appTextPrimary()
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.width(12.dp))

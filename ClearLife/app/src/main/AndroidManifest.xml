@@ -82,9 +82,6 @@
             android:name=".features.challenges.ChallengePreviewActivity"
             android:exported="false" />
         <activity
-            android:name=".features.settings.AccountSettingsActivity"
-            android:exported="false" />
-        <activity
             android:name=".features.profile.ProfileActivity"
             android:exported="false" />
         <activity

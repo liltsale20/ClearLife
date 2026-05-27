@@ -14,6 +14,7 @@ import com.example.clearlife.features.notifications.NotificationsActivity
 import com.example.clearlife.features.profile.ProfileActivity
 import com.example.clearlife.features.social.FriendsActivity
 import com.example.clearlife.features.tutorial.TutorialActivity
+import com.example.clearlife.utils.BottomNavManager
 import com.example.clearlife.utils.TopBarManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
@@ -21,7 +22,6 @@ class StatisticsActivity : AppCompatActivity() {
     private val viewModel: StatisticsViewModel by viewModels()
     private lateinit var btnInformativa: Button
     private lateinit var btnNotifiche: Button
-    private lateinit var bottomNavHome: BottomNavigationView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,8 +30,6 @@ class StatisticsActivity : AppCompatActivity() {
 
         btnInformativa = findViewById(R.id.btnInformativa)
         btnNotifiche = findViewById(R.id.btnNotifiche)
-        bottomNavHome = findViewById(R.id.bottomNavHome)
-        bottomNavHome.itemIconTintList = null
 
         setupToolbar()
         setupBottomNavigation()
@@ -57,33 +55,6 @@ class StatisticsActivity : AppCompatActivity() {
     }
 
     private fun setupBottomNavigation() {
-        bottomNavHome.selectedItemId = R.id.nav_statistiche
-
-        bottomNavHome.setOnItemSelectedListener { item ->
-            when (item.itemId) {
-                R.id.nav_home -> {
-                    startActivity(Intent(this, HomeActivity::class.java))
-                    finish()
-                    true
-                }
-
-                R.id.nav_statistiche -> {
-                    true
-                }
-
-                R.id.nav_amici -> { startActivity(Intent(this, FriendsActivity::class.java))
-                    finish()
-                    true
-                }
-
-                R.id.nav_profilo -> {
-                    startActivity(Intent(this, ProfileActivity::class.java))
-                    finish()
-                    true
-                }
-
-                else -> false
-            }
-        }
+        BottomNavManager.setupBottomNavigation(this, R.id.nav_statistiche)
     }
 }

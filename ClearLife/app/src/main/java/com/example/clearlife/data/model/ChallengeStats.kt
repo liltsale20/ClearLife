@@ -14,5 +14,7 @@ data class ChallengeStats(
     val appBloccate: List<String> = emptyList(),
     val bloccoAttivo: Boolean = false,
     val tentativiBloccati: Int = 0,
-    val soldiPersiRicaduteTotali: Double = 0.0
+    val soldiPersiRicaduteTotali: Double = 0.0,
+    val bicchieriPersiRicaduteTotali: Int = 0,
+    val sigarettePerseRicaduteTotali: Int = 0
 )

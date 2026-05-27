@@ -5,22 +5,30 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.clearlife.features.stats.StatisticsViewModel
 import com.example.clearlife.data.model.AlcolDailyStat
 import com.example.clearlife.data.model.AzzardoDailyStat
 import com.example.clearlife.data.model.ChallengeStats
 import com.example.clearlife.data.model.FumoDailyStat
+import java.time.LocalDate
+import java.time.YearMonth
+import java.util.Locale
 
 @Composable
 private fun appBackgroundColor() =
@@ -42,28 +50,18 @@ private fun appTextSecondary() =
 private fun appButtonUnselected() =
     if (isSystemInDarkTheme()) Color(0xFF334155) else Color.White
 
+private val ColorSano = Color(0xFF22C55E)
+private val ColorRicaduta = Color(0xFFEF4444)
+
 @Composable
 fun StatisticsScreen(viewModel: StatisticsViewModel) {
 
-    val statistiche = viewModel.statisticheSfide
-        .observeAsState(emptyList())
-        .value
+    val statistiche = viewModel.statisticheSfide.observeAsState(emptyList()).value
+    val storicoAlcol = viewModel.storicoAlcol.observeAsState(emptyList()).value
+    val storicoFumo = viewModel.storicoFumo.observeAsState(emptyList()).value
+    val storicoAzzardo = viewModel.storicoAzzardo.observeAsState(emptyList()).value
 
-    val storicoAlcol = viewModel.storicoAlcol
-        .observeAsState(emptyList())
-        .value
-
-    val storicoFumo = viewModel.storicoFumo
-        .observeAsState(emptyList())
-        .value
-
-    val storicoAzzardo = viewModel.storicoAzzardo
-        .observeAsState(emptyList())
-        .value
-
-    var sfidaSelezionata by remember {
-        mutableStateOf("ALCOL")
-    }
+    var sfidaSelezionata by remember { mutableStateOf("ALCOL") }
 
     val statisticheSfidaSelezionata =
         statistiche.filter { it.tipoSfida == sfidaSelezionata }
@@ -78,7 +76,8 @@ fun StatisticsScreen(viewModel: StatisticsViewModel) {
         Text(
             text = "Statistiche",
             style = MaterialTheme.typography.headlineMedium,
-            color = appTextPrimary()
+            color = appTextPrimary(),
+            fontWeight = FontWeight.Bold
         )
 
         Spacer(modifier = Modifier.height(18.dp))
@@ -149,7 +148,8 @@ private fun SfidaStatButton(
     ) {
         Text(
             text = testo,
-            style = MaterialTheme.typography.bodySmall
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = if (selezionata) FontWeight.Bold else FontWeight.Normal
         )
     }
 }
@@ -161,6 +161,20 @@ private fun StatisticaSfidaCard(
     storicoFumo: List<FumoDailyStat>,
     storicoAzzardo: List<AzzardoDailyStat>
 ) {
+    val mappaDateStato = remember(sfida.tipoSfida, storicoAlcol, storicoFumo, storicoAzzardo) {
+        when (sfida.tipoSfida) {
+            "ALCOL" -> storicoAlcol.associate { it.data to it.ricaduta }
+            "FUMO" -> storicoFumo.associate { it.data to it.ricaduta }
+            "AZZARDO" -> storicoAzzardo.associate { it.data to it.ricaduta }
+            else -> emptyMap()
+        }
+    }
+
+    if (sfida.tipoSfida != "SOCIAL") {
+        CalendarView(mappaDateStato = mappaDateStato)
+        Spacer(modifier = Modifier.height(12.dp))
+    }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -170,40 +184,58 @@ private fun StatisticaSfidaCard(
         Column(modifier = Modifier.padding(18.dp)) {
             Text(
                 text = "${iconaSfida(sfida.tipoSfida)} ${nomeSfida(sfida.tipoSfida)}",
-                style = MaterialTheme.typography.titleLarge,
-                color = appTextPrimary()
+                style = MaterialTheme.typography.titleMedium,
+                color = appTextPrimary(),
+                fontWeight = FontWeight.Bold
             )
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            StatRow("Giorni", sfida.giorni.toString())
-
             when (sfida.tipoSfida) {
                 "ALCOL" -> {
+                    StatRow("Giorni", sfida.giorni.toString())
                     StatRow("Soldi risparmiati ora", "€ %.2f".format(sfida.soldiRisparmiati))
                     StatRow("Bicchieri evitati ora", sfida.bicchieriEvitati.toString())
-                    StatRow("Soldi storici", "€ %.2f".format(sfida.soldiRisparmiatiTotali))
-                    StatRow("Bicchieri storici", sfida.bicchieriEvitatiTotali.toString())
+                    Spacer(Modifier.height(8.dp))
+                    StatRow("Soldi storici (Lordi)", "€ %.2f".format(sfida.soldiRisparmiatiTotali))
+                    StatRow("Bicchieri storici (Lordi)", sfida.bicchieriEvitatiTotali.toString())
+                    StatRow("Soldi persi in ricadute", "€ %.2f".format(sfida.soldiPersiRicaduteTotali), color = ColorRicaduta)
+                    StatRow("Bicchieri in ricadute", sfida.bicchieriPersiRicaduteTotali.toString(), color = ColorRicaduta)
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = appTextSecondary().copy(alpha = 0.2f))
+                    StatRow("Saldo Netto Soldi", "€ %.2f".format(sfida.soldiRisparmiatiTotali - sfida.soldiPersiRicaduteTotali), fontWeight = FontWeight.Bold)
                     StatRow("Ricadute", sfida.ricaduteTotali.toString())
                 }
 
                 "FUMO" -> {
+                    StatRow("Giorni", sfida.giorni.toString())
                     StatRow("Soldi risparmiati ora", "€ %.2f".format(sfida.soldiRisparmiati))
                     StatRow("Sigarette evitate ora", sfida.sigaretteEvitate.toString())
-                    StatRow("Soldi storici", "€ %.2f".format(sfida.soldiRisparmiatiTotali))
-                    StatRow("Sigarette storiche", sfida.sigaretteEvitateTotali.toString())
+                    Spacer(Modifier.height(8.dp))
+                    StatRow("Soldi storici (Lordi)", "€ %.2f".format(sfida.soldiRisparmiatiTotali))
+                    StatRow("Sigarette storiche (Lorde)", sfida.sigaretteEvitateTotali.toString())
+                    StatRow("Soldi persi in ricadute", "€ %.2f".format(sfida.soldiPersiRicaduteTotali), color = ColorRicaduta)
+                    StatRow("Sigarette in ricadute", sfida.sigarettePerseRicaduteTotali.toString(), color = ColorRicaduta)
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = appTextSecondary().copy(alpha = 0.2f))
+                    StatRow("Saldo Netto Soldi", "€ %.2f".format(sfida.soldiRisparmiatiTotali - sfida.soldiPersiRicaduteTotali), fontWeight = FontWeight.Bold)
                     StatRow("Ricadute", sfida.ricaduteTotali.toString())
                 }
 
                 "SOCIAL" -> {
+                    StatRow("Giorni", sfida.giorni.toString())
                     StatRow("App bloccate", sfida.appBloccate.size.toString())
                     StatRow("Blocco attivo", if (sfida.bloccoAttivo) "Sì" else "No")
                     StatRow("Tentativi bloccati", sfida.tentativiBloccati.toString())
+                    StatRow("Ricadute", sfida.ricaduteTotali.toString())
                 }
 
                 "AZZARDO" -> {
+                    StatRow("Giorni", sfida.giorni.toString())
                     StatRow("Soldi risparmiati ora", "€ %.2f".format(sfida.soldiRisparmiati))
-                    StatRow("Soldi storici", "€ %.2f".format(sfida.soldiRisparmiatiTotali))
+                    Spacer(Modifier.height(8.dp))
+                    StatRow("Soldi storici (Lordi)", "€ %.2f".format(sfida.soldiRisparmiatiTotali))
+                    StatRow("Soldi persi in ricadute", "€ %.2f".format(sfida.soldiPersiRicaduteTotali), color = ColorRicaduta)
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = appTextSecondary().copy(alpha = 0.2f))
+                    StatRow("Saldo Netto Soldi", "€ %.2f".format(sfida.soldiRisparmiatiTotali - sfida.soldiPersiRicaduteTotali), fontWeight = FontWeight.Bold)
                     StatRow("Ricadute", sfida.ricaduteTotali.toString())
                     StatRow("App bloccate", sfida.appBloccate.size.toString())
                     StatRow("Blocco attivo", if (sfida.bloccoAttivo) "Sì" else "No")
@@ -213,129 +245,297 @@ private fun StatisticaSfidaCard(
         }
     }
 
-    if (sfida.tipoSfida == "ALCOL" && storicoAlcol.isNotEmpty()) {
-        Spacer(modifier = Modifier.height(14.dp))
+    when (sfida.tipoSfida) {
+        "ALCOL" -> {
+            if (storicoAlcol.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(14.dp))
 
-        Text(
-            text = "Andamento Alcol",
-            style = MaterialTheme.typography.titleLarge,
-            color = appTextPrimary()
-        )
+                Text(
+                    text = "Andamento Alcol",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = appTextPrimary(),
+                    fontWeight = FontWeight.Bold
+                )
 
-        Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
-        LineChart(
-            title = "Saldo soldi nel tempo",
-            values = storicoAlcol.map {
-                it.data.takeLast(5) to it.saldoSoldiNetto.toFloat()
-            },
-            minLabel = "0",
-            maxLabel = "€"
-        )
+                LineChart(
+                    title = "Saldo soldi nel tempo",
+                    values = storicoAlcol.map {
+                        it.data.takeLast(5) to it.saldoSoldiNetto.toFloat()
+                    },
+                    minLabel = "0",
+                    maxLabel = "€"
+                )
 
-        Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
-        LineChart(
-            title = "Saldo bicchieri nel tempo",
-            values = storicoAlcol.map {
-                it.data.takeLast(5) to it.saldoBicchieriNetto.toFloat()
-            },
-            minLabel = "0",
-            maxLabel = "bicchieri"
-        )
+                LineChart(
+                    title = "Saldo bicchieri nel tempo",
+                    values = storicoAlcol.map {
+                        it.data.takeLast(5) to it.saldoBicchieriNetto.toFloat()
+                    },
+                    minLabel = "0",
+                    maxLabel = "bicchieri"
+                )
 
-        Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
-        LineChart(
-            title = "Ricadute nel tempo",
-            values = storicoAlcol.map {
-                it.data.takeLast(5) to if (it.ricaduta) 1f else 0f
-            },
-            minLabel = "0 = no",
-            maxLabel = "1 = sì"
-        )
+                LineChart(
+                    title = "Ricadute nel tempo",
+                    values = storicoAlcol.map {
+                        it.data.takeLast(5) to if (it.ricaduta) 1f else 0f
+                    },
+                    minLabel = "0",
+                    maxLabel = "ricadute"
+                )
+            }
+        }
+
+        "FUMO" -> {
+            if (storicoFumo.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(14.dp))
+
+                Text(
+                    text = "Andamento Fumo",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = appTextPrimary(),
+                    fontWeight = FontWeight.Bold
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                LineChart(
+                    title = "Saldo soldi nel tempo",
+                    values = storicoFumo.map {
+                        it.data.takeLast(5) to it.saldoSoldiNetto.toFloat()
+                    },
+                    minLabel = "0",
+                    maxLabel = "€"
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                LineChart(
+                    title = "Saldo sigarette nel tempo",
+                    values = storicoFumo.map {
+                        it.data.takeLast(5) to it.saldoSigaretteNetto.toFloat()
+                    },
+                    minLabel = "0",
+                    maxLabel = "sigarette"
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                LineChart(
+                    title = "Ricadute nel tempo",
+                    values = storicoFumo.map {
+                        it.data.takeLast(5) to if (it.ricaduta) 1f else 0f
+                    },
+                    minLabel = "0",
+                    maxLabel = "ricadute"
+                )
+            }
+        }
+
+        "AZZARDO" -> {
+            if (storicoAzzardo.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(14.dp))
+
+                Text(
+                    text = "Andamento Azzardo",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = appTextPrimary(),
+                    fontWeight = FontWeight.Bold
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                LineChart(
+                    title = "Saldo soldi nel tempo",
+                    values = storicoAzzardo.map {
+                        it.data.takeLast(5) to it.saldoSoldiNetto.toFloat()
+                    },
+                    minLabel = "0",
+                    maxLabel = "€"
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                LineChart(
+                    title = "Ricadute nel tempo",
+                    values = storicoAzzardo.map {
+                        it.data.takeLast(5) to if (it.ricaduta) 1f else 0f
+                    },
+                    minLabel = "0",
+                    maxLabel = "ricadute"
+                )
+            }
+        }
     }
+}
 
-    if (sfida.tipoSfida == "FUMO" && storicoFumo.isNotEmpty()) {
-        Spacer(modifier = Modifier.height(14.dp))
+@Composable
+private fun CalendarView(mappaDateStato: Map<String, Boolean>) {
+    var currentMonth by remember { mutableStateOf(YearMonth.now()) }
 
-        Text(
-            text = "Andamento Fumo",
-            style = MaterialTheme.typography.titleLarge,
-            color = appTextPrimary()
-        )
+    val daysInMonth = currentMonth.lengthOfMonth()
+    val firstDayOfWeek = currentMonth.atDay(1).dayOfWeek.value
+    val blanks = firstDayOfWeek - 1
 
-        Spacer(modifier = Modifier.height(12.dp))
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = appCardColor()),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = { currentMonth = currentMonth.minusMonths(1) }) {
+                    Text("<", color = appTextPrimary(), fontWeight = FontWeight.Bold)
+                }
 
-        LineChart(
-            title = "Saldo soldi nel tempo",
-            values = storicoFumo.map {
-                it.data.takeLast(5) to it.saldoSoldiNetto.toFloat()
-            },
-            minLabel = "0",
-            maxLabel = "€"
-        )
+                Text(
+                    text = currentMonth.month
+                        .getDisplayName(java.time.format.TextStyle.FULL, Locale.getDefault())
+                        .replaceFirstChar { it.uppercase() } + " ${currentMonth.year}",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = appTextPrimary(),
+                    fontWeight = FontWeight.Bold
+                )
 
-        Spacer(modifier = Modifier.height(14.dp))
+                IconButton(onClick = { currentMonth = currentMonth.plusMonths(1) }) {
+                    Text(">", color = appTextPrimary(), fontWeight = FontWeight.Bold)
+                }
+            }
 
-        LineChart(
-            title = "Saldo sigarette nel tempo",
-            values = storicoFumo.map {
-                it.data.takeLast(5) to it.saldoSigaretteNetto.toFloat()
-            },
-            minLabel = "0",
-            maxLabel = "sigarette"
-        )
+            Spacer(modifier = Modifier.height(12.dp))
 
-        Spacer(modifier = Modifier.height(14.dp))
+            val giorniSettimana = listOf("L", "M", "M", "G", "V", "S", "D")
 
-        LineChart(
-            title = "Ricadute nel tempo",
-            values = storicoFumo.map {
-                it.data.takeLast(5) to if (it.ricaduta) 1f else 0f
-            },
-            minLabel = "0 = no",
-            maxLabel = "1 = sì"
-        )
-    }
+            Row(modifier = Modifier.fillMaxWidth()) {
+                giorniSettimana.forEach { giorno ->
+                    Text(
+                        text = giorno,
+                        modifier = Modifier.weight(1f),
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = appTextSecondary(),
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
 
-    if (sfida.tipoSfida == "AZZARDO" && storicoAzzardo.isNotEmpty()) {
-        Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-        Text(
-            text = "Andamento Azzardo",
-            style = MaterialTheme.typography.titleLarge,
-            color = appTextPrimary()
-        )
+            val totalSlots = blanks + daysInMonth
+            val rows = (totalSlots + 6) / 7
 
-        Spacer(modifier = Modifier.height(12.dp))
+            for (row in 0 until rows) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    for (col in 0..6) {
+                        val slotIndex = row * 7 + col
+                        val dayNumber = slotIndex - blanks + 1
 
-        LineChart(
-            title = "Saldo soldi nel tempo",
-            values = storicoAzzardo.map {
-                it.data.takeLast(5) to it.saldoSoldiNetto.toFloat()
-            },
-            minLabel = "0",
-            maxLabel = "€"
-        )
+                        if (slotIndex in blanks until totalSlots) {
+                            val dataTargetObj = LocalDate.of(
+                                currentMonth.year,
+                                currentMonth.monthValue,
+                                dayNumber
+                            )
 
-        Spacer(modifier = Modifier.height(14.dp))
+                            val dataTargetStr = dataTargetObj.toString()
+                            val haDati = mappaDateStato.containsKey(dataTargetStr)
+                            val haRicaduta = mappaDateStato[dataTargetStr] ?: false
 
-        LineChart(
-            title = "Ricadute nel tempo",
-            values = storicoAzzardo.map {
-                it.data.takeLast(5) to if (it.ricaduta) 1f else 0f
-            },
-            minLabel = "0 = no",
-            maxLabel = "1 = sì"
-        )
+                            val backgroundColor = when {
+                                !haDati -> Color.Transparent
+                                haRicaduta -> ColorRicaduta.copy(alpha = 0.85f)
+                                else -> ColorSano.copy(alpha = 0.85f)
+                            }
+
+                            val textColor = if (haDati) Color.White else appTextPrimary()
+
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .aspectRatio(1f)
+                                    .padding(4.dp)
+                                    .background(backgroundColor, shape = CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = dayNumber.toString(),
+                                    color = textColor,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = if (haDati) FontWeight.Bold else FontWeight.Normal
+                                )
+                            }
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .aspectRatio(1f)
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(12.dp)
+                        .background(ColorSano, CircleShape)
+                )
+
+                Spacer(modifier = Modifier.width(6.dp))
+
+                Text(
+                    text = "Giorno Sano",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = appTextSecondary()
+                )
+
+                Spacer(modifier = Modifier.width(20.dp))
+
+                Box(
+                    modifier = Modifier
+                        .size(12.dp)
+                        .background(ColorRicaduta, CircleShape)
+                )
+
+                Spacer(modifier = Modifier.width(6.dp))
+
+                Text(
+                    text = "Ricaduta",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = appTextSecondary()
+                )
+            }
+        }
     }
 }
 
 @Composable
 private fun StatRow(
     label: String,
-    value: String
+    value: String,
+    color: Color = appTextPrimary(),
+    fontWeight: FontWeight = FontWeight.Normal
 ) {
     Row(
         modifier = Modifier
@@ -350,7 +550,8 @@ private fun StatRow(
 
         Text(
             text = value,
-            color = appTextPrimary()
+            color = color,
+            fontWeight = fontWeight
         )
     }
 }
@@ -368,72 +569,143 @@ private fun LineChart(
         index % labelStep == 0 || index == values.lastIndex
     }
 
+    val lineColor = Color(0xFF3B82F6)
+    val cardColor = appCardColor()
+    val textPrimary = appTextPrimary()
+    val textSecondary = appTextSecondary()
+    val gridColor =
+        if (isSystemInDarkTheme()) Color(0xFF334155).copy(alpha = 0.3f)
+        else Color(0xFFE2E8F0).copy(alpha = 0.7f)
+
+    val gradientColors = listOf(
+        lineColor.copy(alpha = 0.25f),
+        lineColor.copy(alpha = 0.0f)
+    )
+
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = appCardColor()),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = cardColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
+        Column(modifier = Modifier.padding(20.dp)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                color = appTextPrimary()
+                fontWeight = FontWeight.SemiBold,
+                color = textPrimary
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(18.dp))
 
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(180.dp)
+                    .height(150.dp)
             ) {
                 if (values.isEmpty()) return@Canvas
 
                 val maxValue = values.maxOfOrNull { it.second } ?: 1f
-                val safeMax = if (maxValue == 0f) 1f else maxValue
+                val minValue = values.minOfOrNull { it.second } ?: 0f
+                val delta = if (maxValue == minValue) 1f else maxValue - minValue
 
                 val stepX =
                     if (values.size == 1) size.width else size.width / (values.size - 1)
 
+                val lineeGriglia = 3
+                for (i in 0 until lineeGriglia) {
+                    val yGriglia = size.height * i / (lineeGriglia - 1)
+                    drawLine(
+                        color = gridColor,
+                        start = Offset(0f, yGriglia),
+                        end = Offset(size.width, yGriglia),
+                        strokeWidth = 2f
+                    )
+                }
+
                 val points = values.mapIndexed { index, item ->
                     val x = if (values.size == 1) size.width / 2 else index * stepX
-                    val normalized = item.second / safeMax
-                    val y = size.height - (normalized * size.height)
-
+                    val normalized = (item.second - minValue) / delta
+                    val y = size.height - (normalized * (size.height - 24f) + 12f)
                     Offset(x, y)
                 }
 
-                for (i in 0 until points.size - 1) {
-                    drawLine(
-                        color = Color(0xFF2563EB),
-                        start = points[i],
-                        end = points[i + 1],
-                        strokeWidth = 5f,
-                        cap = StrokeCap.Round
+                if (points.size > 1) {
+                    val pathGradiente = Path().apply {
+                        moveTo(points.first().x, size.height)
+                        for (i in 0 until points.size) {
+                            lineTo(points[i].x, points[i].y)
+                        }
+                        lineTo(points.last().x, size.height)
+                        close()
+                    }
+
+                    drawPath(
+                        path = pathGradiente,
+                        brush = Brush.verticalGradient(gradientColors)
+                    )
+                }
+
+                if (points.size > 1) {
+                    val pathLinea = Path().apply {
+                        moveTo(points.first().x, points.first().y)
+                        for (i in 1 until points.size) {
+                            lineTo(points[i].x, points[i].y)
+                        }
+                    }
+
+                    drawPath(
+                        path = pathLinea,
+                        color = lineColor,
+                        style = Stroke(
+                            width = 4f,
+                            cap = StrokeCap.Round
+                        )
+                    )
+                } else if (points.size == 1) {
+                    drawCircle(
+                        color = lineColor,
+                        radius = 7f,
+                        center = points.first()
                     )
                 }
 
                 points.forEach { point ->
                     drawCircle(
-                        color = Color(0xFF22C55E),
-                        radius = 6f,
+                        color = cardColor,
+                        radius = 8f,
+                        center = point
+                    )
+
+                    drawCircle(
+                        color = Color(0xFF10B981),
+                        radius = 4.5f,
                         center = point
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(minLabel, color = appTextSecondary())
-                Text(maxLabel, color = appTextSecondary())
+                Text(
+                    text = "$minLabel (Min)",
+                    color = textSecondary,
+                    style = MaterialTheme.typography.bodySmall
+                )
+
+                Text(
+                    text = "${values.maxOfOrNull { it.second }?.let { "%.1f".format(it) } ?: ""} $maxLabel",
+                    color = textPrimary,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Bold
+                )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -442,8 +714,8 @@ private fun LineChart(
                 visibleLabels.forEach { item ->
                     Text(
                         text = item.first,
-                        color = appTextSecondary(),
-                        style = MaterialTheme.typography.bodySmall
+                        color = textSecondary,
+                        style = MaterialTheme.typography.labelSmall
                     )
                 }
             }

@@ -57,10 +57,11 @@ class FriendsRepository {
     ) {
         val user = auth.currentUser ?: return onError("Utente non autenticato")
 
-        val requestId = "${user.uid}_$toUid"
-
-        val requestRef = db.collection("friendRequests")
-            .document(requestId)
+        // La richiesta viene salvata all'interno del destinatario per facilitare la lettura
+        val requestRef = db.collection("users")
+            .document(toUid)
+            .collection("friendRequests")
+            .document(user.uid)
 
         val notificationRef = db.collection("users")
             .document(toUid)
@@ -76,7 +77,7 @@ class FriendsRepository {
                 val fromEmail = senderDoc.getString("email") ?: user.email.orEmpty()
 
                 val requestData = mapOf(
-                    "id" to requestId,
+                    "id" to user.uid, // Usiamo l'ID del mittente come ID documento
                     "fromUid" to user.uid,
                     "fromName" to fromName,
                     "fromEmail" to fromEmail,
@@ -90,7 +91,7 @@ class FriendsRepository {
                 val notificationData = mapOf(
                     "id" to notificationRef.id,
                     "type" to "friend_request",
-                    "requestId" to requestId,
+                    "requestId" to user.uid,
                     "title" to "Richiesta di amicizia",
                     "message" to "$fromName vuole aggiungerti agli amici",
                     "read" to false,
@@ -118,8 +119,9 @@ class FriendsRepository {
     ) {
         val user = auth.currentUser ?: return onError("Utente non autenticato")
 
-        db.collection("friendRequests")
-            .whereEqualTo("toUid", user.uid)
+        db.collection("users")
+            .document(user.uid)
+            .collection("friendRequests")
             .whereEqualTo("status", "pending")
             .addSnapshotListener { snapshot, errore ->
                 if (errore != null) {
@@ -162,8 +164,10 @@ class FriendsRepository {
             .collection("friends")
             .document(user.uid)
 
-        val requestRef = db.collection("friendRequests")
-            .document(request.id)
+        val requestRef = db.collection("users")
+            .document(user.uid)
+            .collection("friendRequests")
+            .document(request.fromUid)
 
         val batch = db.batch()
 
@@ -216,7 +220,9 @@ class FriendsRepository {
     ) {
         val user = auth.currentUser ?: return onError("Utente non autenticato")
 
-        db.collection("friendRequests")
+        db.collection("users")
+            .document(user.uid)
+            .collection("friendRequests")
             .document(requestId)
             .set(
                 mapOf("status" to "rejected"),

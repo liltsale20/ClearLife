@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.ComposeView
 import com.example.clearlife.R
 import com.example.clearlife.features.home.HomeActivity
 import com.example.clearlife.features.tutorial.TutorialActivity
+import com.example.clearlife.utils.BottomNavManager
 import com.example.clearlife.utils.TopBarManager
 import com.example.clearlife.features.notifications.NotificationsActivity
 import com.example.clearlife.features.profile.ProfileActivity
@@ -24,7 +25,6 @@ class FriendsActivity : AppCompatActivity() {
 
     private lateinit var btnInformativa: Button
     private lateinit var btnNotifiche: Button
-    private lateinit var bottomNavHome: BottomNavigationView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,8 +33,6 @@ class FriendsActivity : AppCompatActivity() {
 
         btnInformativa = findViewById(R.id.btnInformativa)
         btnNotifiche = findViewById(R.id.btnNotifiche)
-        bottomNavHome = findViewById(R.id.bottomNavHome)
-        bottomNavHome.itemIconTintList = null
 
         setupToolbar()
         setupBottomNavigation()
@@ -60,34 +58,6 @@ class FriendsActivity : AppCompatActivity() {
     }
 
     private fun setupBottomNavigation() {
-        bottomNavHome.selectedItemId = R.id.nav_amici
-
-        bottomNavHome.setOnItemSelectedListener { item ->
-            when (item.itemId) {
-                R.id.nav_home -> {
-                    startActivity(Intent(this, HomeActivity::class.java))
-                    finish()
-                    true
-                }
-
-                R.id.nav_statistiche -> {
-                    startActivity(Intent(this, StatisticsActivity::class.java))
-                    finish()
-                    true
-                }
-
-                R.id.nav_amici -> {
-                    true
-                }
-
-                R.id.nav_profilo -> {
-                    startActivity(Intent(this, ProfileActivity::class.java))
-                    finish()
-                    true
-                }
-
-                else -> false
-            }
-        }
+        BottomNavManager.setupBottomNavigation(this, R.id.nav_amici)
     }
 }

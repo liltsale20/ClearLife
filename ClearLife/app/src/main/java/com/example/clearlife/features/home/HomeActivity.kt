@@ -12,6 +12,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.example.clearlife.R
 import com.example.clearlife.MainActivity
 import com.example.clearlife.features.tutorial.TutorialActivity
+import com.example.clearlife.utils.BottomNavManager
 import com.example.clearlife.utils.TopBarManager
 import com.example.clearlife.features.notifications.NotificationsActivity
 import com.example.clearlife.features.stats.StatisticsActivity
@@ -37,8 +38,6 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var btnInformativa: Button
     private lateinit var btnNotifiche: Button
     private lateinit var txtBadgeNotifiche: TextView
-
-    private lateinit var bottomNavHome: BottomNavigationView
 
     private lateinit var txtRisparmioTotale: TextView
     private lateinit var txtSfideAttive: TextView
@@ -82,9 +81,6 @@ class HomeActivity : AppCompatActivity() {
         btnNotifiche = findViewById(R.id.btnNotifiche)
         txtBadgeNotifiche = findViewById(R.id.txtBadgeNotifiche)
 
-        bottomNavHome = findViewById(R.id.bottomNavHome)
-        bottomNavHome.itemIconTintList = null //SERVE PER FORZARE I COLORI DELLA NAVBAR
-
         txtRisparmioTotale = findViewById(R.id.txtRisparmioTotale)
         txtSfideAttive = findViewById(R.id.txtSfideAttive)
     }
@@ -94,32 +90,7 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun setupBottomNavigation() {
-        bottomNavHome.selectedItemId = R.id.nav_home
-
-        bottomNavHome.setOnItemSelectedListener { item ->
-            when (item.itemId) {
-                R.id.nav_home -> {
-                    true
-                }
-
-                R.id.nav_statistiche -> { startActivity(Intent(this, StatisticsActivity::class.java))
-                    finish()
-                    true
-                }
-
-                R.id.nav_amici -> { startActivity(Intent(this, FriendsActivity::class.java))
-                    finish()
-                    true
-                }
-
-                R.id.nav_profilo -> { startActivity(Intent(this, ProfileActivity::class.java))
-                    finish()
-                    true
-                }
-
-                else -> false
-            }
-        }
+        BottomNavManager.setupBottomNavigation(this, R.id.nav_home)
     }
 
     private fun setupSfide() {

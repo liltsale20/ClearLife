@@ -297,6 +297,11 @@ class ChallengeRepository {
             val soldiTotali = snapshot.getDouble("soldiRisparmiatiTotali") ?: 0.0
             val bicchieriTotali = snapshot.getLong("bicchieriEvitatiTotali") ?: 0L
             val ricaduteTotali = snapshot.getLong("ricaduteTotali") ?: 0L
+            val soldiPersiTotali = snapshot.getDouble("soldiPersiRicaduteTotali") ?: 0.0
+            val bicchieriPersiTotali = snapshot.getLong("bicchieriPersiRicaduteTotali") ?: 0L
+
+            val nuovoSaldoSoldi = (soldiTotali + soldiAttuali) - (soldiPersiTotali + soldiSpesiRicaduta)
+            val nuovoSaldoBicchieri = (bicchieriTotali + bicchieriAttuali) - (bicchieriPersiTotali + bicchieriBevutiRicaduta)
 
             transaction.set(
                 refStoricoOggi,
@@ -308,7 +313,9 @@ class ChallengeRepository {
                     "ricaduta" to true,
                     "soldiSpesiRicaduta" to soldiSpesiRicaduta,
                     "litriBevutiRicaduta" to litriBevutiRicaduta,
-                    "bicchieriBevutiRicaduta" to bicchieriBevutiRicaduta
+                    "bicchieriBevutiRicaduta" to bicchieriBevutiRicaduta,
+                    "saldoSoldiNetto" to nuovoSaldoSoldi,
+                    "saldoBicchieriNetto" to nuovoSaldoBicchieri
                 ),
                 SetOptions.merge()
             )
@@ -318,6 +325,8 @@ class ChallengeRepository {
                 mapOf(
                     "soldiRisparmiatiTotali" to soldiTotali + soldiAttuali,
                     "bicchieriEvitatiTotali" to bicchieriTotali + bicchieriAttuali,
+                    "soldiPersiRicaduteTotali" to soldiPersiTotali + soldiSpesiRicaduta,
+                    "bicchieriPersiRicaduteTotali" to bicchieriPersiTotali + bicchieriBevutiRicaduta,
                     "ricaduteTotali" to ricaduteTotali + 1,
                     "dataInizio" to Timestamp.now(),
                     "ultimoAggiornamento" to Timestamp.now(),
@@ -418,6 +427,11 @@ class ChallengeRepository {
             val soldiTotali = snapshot.getDouble("soldiRisparmiatiTotali") ?: 0.0
             val sigaretteTotali = snapshot.getLong("sigaretteEvitateTotali") ?: 0L
             val ricaduteTotali = snapshot.getLong("ricaduteTotali") ?: 0L
+            val soldiPersiTotali = snapshot.getDouble("soldiPersiRicaduteTotali") ?: 0.0
+            val sigarettePerseTotali = snapshot.getLong("sigarettePerseRicaduteTotali") ?: 0L
+
+            val nuovoSaldoSoldi = (soldiTotali + soldiAttuali) - (soldiPersiTotali + soldiSpesiRicaduta)
+            val nuovoSaldoSigarette = (sigaretteTotali + sigaretteAttuali) - (sigarettePerseTotali + sigaretteFumateRicaduta)
 
             transaction.set(
                 refStoricoOggi,
@@ -428,7 +442,9 @@ class ChallengeRepository {
                     "sigaretteEvitate" to sigaretteAttuali,
                     "ricaduta" to true,
                     "soldiSpesiRicaduta" to soldiSpesiRicaduta,
-                    "sigaretteFumateRicaduta" to sigaretteFumateRicaduta
+                    "sigaretteFumateRicaduta" to sigaretteFumateRicaduta,
+                    "saldoSoldiNetto" to nuovoSaldoSoldi,
+                    "saldoSigaretteNetto" to nuovoSaldoSigarette
                 ),
                 SetOptions.merge()
             )
@@ -438,6 +454,8 @@ class ChallengeRepository {
                 mapOf(
                     "soldiRisparmiatiTotali" to soldiTotali + soldiAttuali,
                     "sigaretteEvitateTotali" to sigaretteTotali + sigaretteAttuali,
+                    "soldiPersiRicaduteTotali" to soldiPersiTotali + soldiSpesiRicaduta,
+                    "sigarettePerseRicaduteTotali" to sigarettePerseTotali + sigaretteFumateRicaduta,
                     "ricaduteTotali" to ricaduteTotali + 1,
                     "dataInizio" to Timestamp.now(),
                     "ultimoAggiornamento" to Timestamp.now(),
@@ -534,6 +552,8 @@ class ChallengeRepository {
             val ricaduteTotali = snapshot.getLong("ricaduteTotali") ?: 0L
             val soldiPersiTotali = snapshot.getDouble("soldiPersiRicaduteTotali") ?: 0.0
 
+            val nuovoSaldoSoldi = (soldiTotali + soldiAttuali) - (soldiPersiTotali + soldiSpesiRicaduta)
+
             transaction.set(
                 refStoricoOggi,
                 mapOf(
@@ -541,7 +561,8 @@ class ChallengeRepository {
                     "giorniPuliti" to giorniAttuali,
                     "soldiRisparmiati" to soldiAttuali,
                     "ricaduta" to true,
-                    "soldiSpesiRicaduta" to soldiSpesiRicaduta
+                    "soldiSpesiRicaduta" to soldiSpesiRicaduta,
+                    "saldoSoldiNetto" to nuovoSaldoSoldi
                 ),
                 SetOptions.merge()
             )
@@ -874,6 +895,12 @@ class ChallengeRepository {
 
                         soldiPersiRicaduteTotali =
                             document.getDouble("soldiPersiRicaduteTotali") ?: 0.0,
+
+                        bicchieriPersiRicaduteTotali =
+                            document.getLong("bicchieriPersiRicaduteTotali")?.toInt() ?: 0,
+
+                        sigarettePerseRicaduteTotali =
+                            document.getLong("sigarettePerseRicaduteTotali")?.toInt() ?: 0,
                     )
                 } ?: emptyList()
 
@@ -1048,6 +1075,21 @@ class ChallengeRepository {
             val litri = snapshot.getDouble("litriGiornalieriAlcol") ?: 0.0
             val sigarettePerGiorno = snapshot.getLong("sigaretteGiornaliereFumo")?.toInt() ?: 0
 
+            val risparmioStorico = snapshot.getDouble("soldiRisparmiatiTotali") ?: 0.0
+            val perditeStoriche = snapshot.getDouble("soldiPersiRicaduteTotali") ?: 0.0
+            
+            val quantitaStorica = when(sfidaId) {
+                "alcol" -> snapshot.getLong("bicchieriEvitatiTotali")?.toInt() ?: 0
+                "fumo" -> snapshot.getLong("sigaretteEvitateTotali")?.toInt() ?: 0
+                else -> 0
+            }
+            
+            val quantitaPersaStorica = when(sfidaId) {
+                "alcol" -> snapshot.getLong("bicchieriPersiRicaduteTotali")?.toInt() ?: 0
+                "fumo" -> snapshot.getLong("sigarettePerseRicaduteTotali")?.toInt() ?: 0
+                else -> 0
+            }
+
             sincronizzaProgressiSulDB(
                 sfidaId = sfidaId,
                 giorniSalvati = giorniSalvati,
@@ -1055,7 +1097,11 @@ class ChallengeRepository {
                 dataInizio = dataInizio,
                 spesa = spesaGiornaliera,
                 litri = litri,
-                sigarettePerGiorno = sigarettePerGiorno
+                sigarettePerGiorno = sigarettePerGiorno,
+                risparmioStorico = risparmioStorico,
+                perditeStoriche = perditeStoriche,
+                quantitaStorica = quantitaStorica,
+                quantitaPersaStorica = quantitaPersaStorica
             )
             if (giorniCalcolati > 0) {
                 verificaEAssegnaMedaglie(sfidaId, giorniCalcolati)
@@ -1073,7 +1119,11 @@ class ChallengeRepository {
         dataInizio: Long,
         spesa: Double,
         litri: Double,
-        sigarettePerGiorno: Int
+        sigarettePerGiorno: Int,
+        risparmioStorico: Double,
+        perditeStoriche: Double,
+        quantitaStorica: Int,
+        quantitaPersaStorica: Int
     ) {
         val user = auth.currentUser ?: return
         val batch = db.batch()
@@ -1087,23 +1137,24 @@ class ChallengeRepository {
         // 1. Riempi lo storico (dailyStats)
         for (i in startRange..giorniCalcolati) {
             val dataStr = getDataPerGiorno(dataInizio, i)
-            val risparmioGiorno = i * spesa
+            val risparmioAttuale = i * spesa
+            val saldoSoldiNetto = risparmioStorico + risparmioAttuale - perditeStoriche
             
             val dailyMap = mutableMapOf<String, Any>(
                 "data" to dataStr,
                 campoGiorni to i,
-                "soldiRisparmiati" to risparmioGiorno,
-                "saldoSoldiNetto" to risparmioGiorno
+                "soldiRisparmiati" to risparmioAttuale,
+                "saldoSoldiNetto" to saldoSoldiNetto
             )
             
             if (sfidaId == "alcol") {
-                val bicchieri = (i * (litri / 0.125)).toInt()
-                dailyMap["bicchieriEvitati"] = bicchieri
-                dailyMap["saldoBicchieriNetto"] = bicchieri
+                val bicchieriAttuali = (i * (litri / 0.125)).toInt()
+                dailyMap["bicchieriEvitati"] = bicchieriAttuali
+                dailyMap["saldoBicchieriNetto"] = quantitaStorica + bicchieriAttuali - quantitaPersaStorica
             } else if (sfidaId == "fumo") {
-                val sigarette = i * sigarettePerGiorno
-                dailyMap["sigaretteEvitate"] = sigarette
-                dailyMap["saldoSigaretteNetto"] = sigarette
+                val sigaretteAttuali = i * sigarettePerGiorno
+                dailyMap["sigaretteEvitate"] = sigaretteAttuali
+                dailyMap["saldoSigaretteNetto"] = quantitaStorica + sigaretteAttuali - quantitaPersaStorica
             }
             
             // Usiamo merge per non sovrascrivere campi extra (es. ricaduta: true) se il doc esiste già

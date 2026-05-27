@@ -16,6 +16,7 @@ import com.example.clearlife.features.social.FriendsActivity
 import com.example.clearlife.features.tutorial.TutorialActivity
 import com.example.clearlife.utils.BottomNavManager
 import com.example.clearlife.utils.TopBarManager
+import com.example.clearlife.ui.theme.ClearLifeTheme
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
 class StatisticsActivity : AppCompatActivity() {
@@ -46,7 +47,9 @@ class StatisticsActivity : AppCompatActivity() {
         val composeContainer = findViewById<ComposeView>(R.id.composeContainer)
 
         composeContainer.setContent {
-            StatisticsScreen(viewModel = viewModel)
+            ClearLifeTheme {
+                StatisticsScreen(viewModel = viewModel)
+            }
         }
     }
 

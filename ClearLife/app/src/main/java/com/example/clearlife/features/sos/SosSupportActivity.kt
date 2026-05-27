@@ -1,10 +1,11 @@
 package com.example.clearlife.features.sos
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.appcompat.app.AppCompatActivity
+import com.example.clearlife.ui.theme.ClearLifeTheme
 
-class SosSupportActivity : ComponentActivity() {
+class SosSupportActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -17,10 +18,12 @@ class SosSupportActivity : ComponentActivity() {
         }
 
         setContent {
-            SosSupportScreen(
-                tipoSfida = tipoSfida,
-                onBackClick = { finish() }
-            )
+            ClearLifeTheme {
+                SosSupportScreen(
+                    tipoSfida = tipoSfida,
+                    onBackClick = { finish() }
+                )
+            }
         }
     }
 }

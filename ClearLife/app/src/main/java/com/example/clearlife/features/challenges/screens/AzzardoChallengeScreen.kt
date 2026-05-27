@@ -32,22 +32,6 @@ data class AzzardoAppItem(
 )
 
 @Composable
-private fun appBackgroundColor() =
-    if (isSystemInDarkTheme()) Color(0xFF0F172A) else Color(0xFFF4F8F6)
-
-@Composable
-private fun appCardColor() =
-    if (isSystemInDarkTheme()) Color(0xFF1E293B) else Color.White
-
-@Composable
-private fun appTextPrimary() =
-    if (isSystemInDarkTheme()) Color(0xFFF8FAFC) else Color(0xFF111827)
-
-@Composable
-private fun appTextSecondary() =
-    if (isSystemInDarkTheme()) Color(0xFFCBD5E1) else Color(0xFF6B7280)
-
-@Composable
 fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
     val context = LocalContext.current
     val sfida = viewModel.azzardoChallenge.observeAsState().value
@@ -87,10 +71,6 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
 
     val soldiRisparmiati =
         giorniPuliti * (sfida?.spesaGiornalieraAzzardo ?: 0.0)
-
-    // RIMOSSI I LaunchedEffect DI AGGIORNAMENTO: 
-    // Ora il calcolo e il salvataggio avvengono automaticamente nel Repository 
-    // non appena l'utente apre l'app (Home o Statistiche).
 
     when {
         primoAccesso -> {
@@ -240,7 +220,7 @@ private fun AzzardoSetupContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(appBackgroundColor())
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(22.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -257,12 +237,12 @@ private fun AzzardoSetupContent(
         Text(
             text = "Sfida Gioco d'Azzardo",
             style = MaterialTheme.typography.headlineMedium,
-            color = appTextPrimary()
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Text(
             text = "Imposta quanto spendevi mediamente al giorno.",
-            color = appTextSecondary()
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Spacer(modifier = Modifier.height(28.dp))
@@ -270,7 +250,7 @@ private fun AzzardoSetupContent(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = appCardColor()),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
@@ -288,13 +268,13 @@ private fun AzzardoSetupContent(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = Color(0xFFEAF7EF)
+                        containerColor = if (isSystemInDarkTheme()) Color(0xFF14532D) else Color(0xFFEAF7EF)
                     )
                 ) {
                     Text(
                         text = "💡 Questo dato servirà per calcolare i soldi risparmiati.",
                         modifier = Modifier.padding(14.dp),
-                        color = Color(0xFF166534)
+                        color = if (isSystemInDarkTheme()) Color(0xFFBBF7D0) else Color(0xFF166534)
                     )
                 }
             }
@@ -333,7 +313,7 @@ private fun AzzardoProgressContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(appBackgroundColor())
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -343,7 +323,7 @@ private fun AzzardoProgressContent(
         Text(
             text = "Gioco d'Azzardo",
             style = MaterialTheme.typography.headlineMedium,
-            color = appTextPrimary()
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(34.dp))
@@ -351,7 +331,7 @@ private fun AzzardoProgressContent(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = appCardColor()),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
             Column(
@@ -363,14 +343,14 @@ private fun AzzardoProgressContent(
                 Text(
                     text = "Stay Strong",
                     style = MaterialTheme.typography.headlineSmall,
-                    color = appTextPrimary()
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
                     text = "\"Ogni giorno libero è una vittoria.\"",
-                    color = appTextSecondary()
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(modifier = Modifier.height(30.dp))
@@ -383,14 +363,14 @@ private fun AzzardoProgressContent(
                         secondiPuliti
                     ),
                     style = MaterialTheme.typography.displaySmall,
-                    color = Color(0xFF2563EB)
+                    color = MaterialTheme.colorScheme.secondary
                 )
 
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
                     text = "DAYS   HRS   MINS   SECS",
-                    color = appTextSecondary(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
 
@@ -503,7 +483,7 @@ private fun AzzardoBloccoAppContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(appBackgroundColor())
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(22.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -520,14 +500,14 @@ private fun AzzardoBloccoAppContent(
         Text(
             text = "🎰 Blocca app di gioco",
             style = MaterialTheme.typography.headlineMedium,
-            color = appTextPrimary()
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(Modifier.height(8.dp))
 
         Text(
             text = "Scegli le app di scommesse e gioco d'azzardo che vuoi bloccare.",
-            color = appTextSecondary()
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Spacer(Modifier.height(24.dp))
@@ -535,7 +515,7 @@ private fun AzzardoBloccoAppContent(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = appCardColor())
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
             Row(
                 modifier = Modifier
@@ -547,12 +527,12 @@ private fun AzzardoBloccoAppContent(
                     Text(
                         text = "Blocco attivo",
                         style = MaterialTheme.typography.titleMedium,
-                        color = appTextPrimary()
+                        color = MaterialTheme.colorScheme.onSurface
                     )
 
                     Text(
                         text = "Se attivo, le app selezionate verranno bloccate.",
-                        color = appTextSecondary()
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -627,7 +607,7 @@ private fun AzzardoBloccoAppContent(
 
         Text(
             text = "App selezionate: ${appSelezionate.size}",
-            color = Color(0xFF6D55B3)
+            color = MaterialTheme.colorScheme.primary
         )
     }
 }
@@ -654,7 +634,7 @@ private fun AzzardoAppRow(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = appCardColor()),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Row(
@@ -682,12 +662,12 @@ private fun AzzardoAppRow(
                 Text(
                     text = app.nome,
                     style = MaterialTheme.typography.titleMedium,
-                    color = appTextPrimary()
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Text(
                     text = app.packageName,
-                    color = if (isSystemInDarkTheme()) Color(0xFF94A3B8) else Color(0xFF9CA3AF),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
             }

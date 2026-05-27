@@ -24,38 +24,6 @@ import com.example.clearlife.data.model.FriendRequest
 import com.example.clearlife.data.model.LeaderboardUser
 
 @Composable
-private fun appBackgroundColor() =
-    if (isSystemInDarkTheme()) Color(0xFF0F172A) else Color(0xFFF4F8F6)
-
-@Composable
-private fun appCardColor() =
-    if (isSystemInDarkTheme()) Color(0xFF1E293B) else Color.White
-
-@Composable
-private fun appTextPrimary() =
-    if (isSystemInDarkTheme()) Color(0xFFF8FAFC) else Color(0xFF111827)
-
-@Composable
-private fun appTextSecondary() =
-    if (isSystemInDarkTheme()) Color(0xFFCBD5E1) else Color(0xFF6B7280)
-
-@Composable
-private fun appChipUnselectedColor() =
-    if (isSystemInDarkTheme()) Color(0xFF1E293B) else Color.White
-
-@Composable
-private fun appAvatarBgColor() =
-    if (isSystemInDarkTheme()) Color(0xFF334155) else Color(0xFFF3F4F6)
-
-@Composable
-private fun appFieldTextColor() =
-    if (isSystemInDarkTheme()) Color.White else Color(0xFF111827)
-
-@Composable
-private fun appPurpleTextColor() =
-    if (isSystemInDarkTheme()) Color.White else Color(0xFF6F50B5)
-
-@Composable
 fun FriendsScreen(viewModel: FriendsViewModel) {
 
     val richieste = viewModel.richiesteRicevute.observeAsState(emptyList()).value
@@ -72,7 +40,7 @@ fun FriendsScreen(viewModel: FriendsViewModel) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(appBackgroundColor())
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(18.dp)
     ) {
@@ -80,7 +48,7 @@ fun FriendsScreen(viewModel: FriendsViewModel) {
             text = "Amici",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
-            color = appTextPrimary()
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(18.dp))
@@ -95,15 +63,15 @@ fun FriendsScreen(viewModel: FriendsViewModel) {
                 colors = ButtonDefaults.buttonColors(
                     containerColor =
                         if (sezioneSelezionata == "RICHIESTE")
-                            Color(0xFF6F50B5)
+                            MaterialTheme.colorScheme.primary
                         else
-                            appChipUnselectedColor(),
+                            MaterialTheme.colorScheme.surface,
 
                     contentColor =
                         if (sezioneSelezionata == "RICHIESTE")
                             Color.White
                         else
-                            appPurpleTextColor()
+                            if (isSystemInDarkTheme()) Color.White else MaterialTheme.colorScheme.primary
                 )
             ) {
                 Text("Richieste")
@@ -115,15 +83,15 @@ fun FriendsScreen(viewModel: FriendsViewModel) {
                 colors = ButtonDefaults.buttonColors(
                     containerColor =
                         if (sezioneSelezionata == "CLASSIFICHE")
-                            Color(0xFF6F50B5)
+                            MaterialTheme.colorScheme.primary
                         else
-                            appChipUnselectedColor(),
+                            MaterialTheme.colorScheme.surface,
 
                     contentColor =
                         if (sezioneSelezionata == "CLASSIFICHE")
                             Color.White
                         else
-                            appPurpleTextColor()
+                            if (isSystemInDarkTheme()) Color.White else MaterialTheme.colorScheme.primary
                 )
             ) {
                 Text("Classifiche")
@@ -183,7 +151,7 @@ private fun RequestsSection(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = appCardColor()),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
@@ -191,7 +159,7 @@ private fun RequestsSection(
                 text = "Aggiungi amico",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = appTextPrimary()
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -202,22 +170,22 @@ private fun RequestsSection(
                 label = {
                     Text(
                         text = "Email utente",
-                        color = appFieldTextColor()
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 textStyle = LocalTextStyle.current.copy(
-                    color = appFieldTextColor()
+                    color = MaterialTheme.colorScheme.onSurface
                 ),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = appFieldTextColor(),
-                    unfocusedTextColor = appFieldTextColor(),
-                    focusedLabelColor = appFieldTextColor(),
-                    unfocusedLabelColor = appFieldTextColor(),
-                    cursorColor = appFieldTextColor(),
-                    focusedBorderColor = appFieldTextColor(),
-                    unfocusedBorderColor = appTextSecondary()
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    focusedLabelColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedLabelColor = MaterialTheme.colorScheme.onSurface,
+                    cursorColor = MaterialTheme.colorScheme.onSurface,
+                    focusedBorderColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             )
 
@@ -235,18 +203,18 @@ private fun RequestsSection(
 
                 Text(
                     text = "Utente trovato:",
-                    color = appTextPrimary()
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Text(
                     text = utenteTrovato.second,
                     fontWeight = FontWeight.Bold,
-                    color = appTextPrimary()
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Text(
                     text = utenteTrovato.third,
-                    color = appTextSecondary()
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(modifier = Modifier.height(10.dp))
@@ -273,7 +241,7 @@ private fun RequestsSection(
         text = "Richieste ricevute",
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
-        color = appTextPrimary()
+        color = MaterialTheme.colorScheme.onSurface
     )
 
     Spacer(modifier = Modifier.height(12.dp))
@@ -285,7 +253,7 @@ private fun RequestsSection(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = appCardColor()),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
@@ -294,7 +262,7 @@ private fun RequestsSection(
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(CircleShape)
-                                .background(appAvatarBgColor()),
+                                .background(if (isSystemInDarkTheme()) Color(0xFF334155) else Color(0xFFF3F4F6)),
                             contentAlignment = Alignment.Center
                         ) {
                             if (richiesta.fromFotoProfilo.isNotBlank()) {
@@ -308,7 +276,7 @@ private fun RequestsSection(
                                 Text(
                                     text = richiesta.fromName.firstOrNull()?.uppercase() ?: "-",
                                     fontWeight = FontWeight.Bold,
-                                    color = appTextPrimary()
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -320,12 +288,12 @@ private fun RequestsSection(
                                 text = richiesta.fromName,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = appTextPrimary()
+                                color = MaterialTheme.colorScheme.onSurface
                             )
 
                             Text(
                                 text = richiesta.fromEmail,
-                                color = appTextSecondary()
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -363,7 +331,7 @@ private fun RequestsSection(
         text = "I tuoi amici",
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
-        color = appTextPrimary()
+        color = MaterialTheme.colorScheme.onSurface
     )
 
     Spacer(modifier = Modifier.height(12.dp))
@@ -375,7 +343,7 @@ private fun RequestsSection(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = appCardColor()),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Row(
@@ -389,7 +357,7 @@ private fun RequestsSection(
                         modifier = Modifier
                             .size(48.dp)
                             .clip(CircleShape)
-                            .background(appAvatarBgColor()),
+                            .background(if (isSystemInDarkTheme()) Color(0xFF334155) else Color(0xFFF3F4F6)),
                         contentAlignment = Alignment.Center
                     ) {
                         if (amico.fotoProfilo.isNotBlank()) {
@@ -403,7 +371,7 @@ private fun RequestsSection(
                             Text(
                                 text = amico.name.firstOrNull()?.uppercase() ?: "-",
                                 fontWeight = FontWeight.Bold,
-                                color = appTextPrimary()
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
@@ -415,12 +383,12 @@ private fun RequestsSection(
                             text = amico.name,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = appTextPrimary()
+                            color = MaterialTheme.colorScheme.onSurface
                         )
 
                         Text(
                             text = amico.email,
-                            color = appTextSecondary(),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -467,13 +435,13 @@ private fun LeaderboardSection(
                         if (selected)
                             Color(0xFF7DD3FC)
                         else
-                            appChipUnselectedColor(),
+                            MaterialTheme.colorScheme.surface,
 
                     contentColor =
                         if (selected)
                             Color(0xFF111827)
                         else
-                            appTextPrimary()
+                            MaterialTheme.colorScheme.onSurface
                 ),
                 contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
             ) {
@@ -490,7 +458,7 @@ private fun LeaderboardSection(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = appCardColor()),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
@@ -498,13 +466,13 @@ private fun LeaderboardSection(
                 text = sfidaSelezionata.uppercase(),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
-                color = appTextPrimary()
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             Text(
                 text = "Classifica basata sui giorni di astinenza",
                 style = MaterialTheme.typography.bodyMedium,
-                color = appTextSecondary()
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -599,7 +567,7 @@ private fun PodiumPlace(
             modifier = Modifier
                 .size(58.dp)
                 .clip(CircleShape)
-                .background(appAvatarBgColor())
+                .background(if (isSystemInDarkTheme()) Color(0xFF334155) else Color(0xFFF3F4F6))
                 .border(
                     width = 2.dp,
                     color = if (user?.isMe == true) Color(0xFF16A34A) else Color(0xFFD1D5DB),
@@ -618,7 +586,7 @@ private fun PodiumPlace(
                 Text(
                     text = user?.name?.firstOrNull()?.uppercase() ?: "-",
                     fontWeight = FontWeight.Bold,
-                    color = appTextPrimary()
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
@@ -629,7 +597,7 @@ private fun PodiumPlace(
             text = if (user?.isMe == true) "Tu" else user?.name ?: "-",
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Bold,
-            color = appTextPrimary(),
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1
         )
 
@@ -674,7 +642,7 @@ private fun RankingRow(
         if (user.isMe) {
             if (isSystemInDarkTheme()) Color(0xFF14532D) else Color(0xFFE8F5E9)
         } else {
-            appCardColor()
+            MaterialTheme.colorScheme.surface
         }
 
     Card(
@@ -693,14 +661,14 @@ private fun RankingRow(
                 text = position.toString(),
                 modifier = Modifier.width(32.dp),
                 fontWeight = FontWeight.Bold,
-                color = appTextPrimary()
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             Box(
                 modifier = Modifier
                     .size(42.dp)
                     .clip(CircleShape)
-                    .background(appAvatarBgColor()),
+                    .background(if (isSystemInDarkTheme()) Color(0xFF334155) else Color(0xFFF3F4F6)),
                 contentAlignment = Alignment.Center
             ) {
                 if (user.fotoProfilo.isNotBlank()) {
@@ -714,7 +682,7 @@ private fun RankingRow(
                     Text(
                         text = user.name.firstOrNull()?.uppercase() ?: "-",
                         fontWeight = FontWeight.Bold,
-                        color = appTextPrimary()
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
@@ -725,7 +693,7 @@ private fun RankingRow(
                 text = if (user.isMe) "Tu" else user.name,
                 modifier = Modifier.weight(1f),
                 fontWeight = FontWeight.Bold,
-                color = appTextPrimary()
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             Text(
@@ -744,13 +712,13 @@ private fun EmptyCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = appCardColor()),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Text(
             text = message,
             modifier = Modifier.padding(16.dp),
-            color = appTextSecondary()
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

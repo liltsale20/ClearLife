@@ -22,22 +22,6 @@ import kotlinx.coroutines.delay
 import java.util.concurrent.TimeUnit
 
 @Composable
-private fun appBackgroundColor() =
-    if (isSystemInDarkTheme()) Color(0xFF0F172A) else Color(0xFFF4F8F6)
-
-@Composable
-private fun appCardColor() =
-    if (isSystemInDarkTheme()) Color(0xFF1E293B) else Color.White
-
-@Composable
-private fun appTextPrimary() =
-    if (isSystemInDarkTheme()) Color(0xFFF8FAFC) else Color(0xFF111827)
-
-@Composable
-private fun appTextSecondary() =
-    if (isSystemInDarkTheme()) Color(0xFFCBD5E1) else Color(0xFF6B7280)
-
-@Composable
 fun AlcolChallengeScreen(viewModel: ChallengeViewModel) {
 
     val sfida = viewModel.alcolChallenge.observeAsState().value
@@ -86,10 +70,6 @@ fun AlcolChallengeScreen(viewModel: ChallengeViewModel) {
 
     val bicchieriEvitati =
         (giorniSobri * bicchieriAlGiorno).toInt()
-
-    // RIMOSSI I LaunchedEffect DI AGGIORNAMENTO: 
-    // Ora il calcolo e il salvataggio avvengono automaticamente nel Repository 
-    // non appena l'utente apre l'app (Home o Statistiche).
 
     if (primoAccesso) {
         AlcolSetupContent(
@@ -288,7 +268,7 @@ private fun AlcolSetupContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(appBackgroundColor())
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(22.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -305,13 +285,13 @@ private fun AlcolSetupContent(
         Text(
             text = "Sfida Alcol",
             style = MaterialTheme.typography.headlineMedium,
-            color = appTextPrimary()
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Text(
             text = "Imposta le tue abitudini per iniziare il tuo percorso.",
             style = MaterialTheme.typography.bodyMedium,
-            color = appTextSecondary()
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Spacer(modifier = Modifier.height(28.dp))
@@ -319,7 +299,7 @@ private fun AlcolSetupContent(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = appCardColor()),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
@@ -351,13 +331,13 @@ private fun AlcolSetupContent(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = Color(0xFFEAF7EF)
+                        containerColor = if (isSystemInDarkTheme()) Color(0xFF14532D) else Color(0xFFEAF7EF)
                     )
                 ) {
                     Text(
                         text = "💡 Questi dati serviranno per calcolare soldi risparmiati e bicchieri evitati.",
                         modifier = Modifier.padding(14.dp),
-                        color = Color(0xFF166534)
+                        color = if (isSystemInDarkTheme()) Color(0xFFBBF7D0) else Color(0xFF166534)
                     )
                 }
             }
@@ -394,7 +374,7 @@ private fun AlcolProgressContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(appBackgroundColor())
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -404,7 +384,7 @@ private fun AlcolProgressContent(
         Text(
             text = "Alcol",
             style = MaterialTheme.typography.headlineMedium,
-            color = appTextPrimary()
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(34.dp))
@@ -412,7 +392,7 @@ private fun AlcolProgressContent(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = appCardColor()),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
             Column(
@@ -424,14 +404,14 @@ private fun AlcolProgressContent(
                 Text(
                     text = "Stay Strong",
                     style = MaterialTheme.typography.headlineSmall,
-                    color = appTextPrimary()
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
                     text = "\"Every day is a victory.\"",
-                    color = appTextSecondary(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium
                 )
 
@@ -445,14 +425,14 @@ private fun AlcolProgressContent(
                         secondiSobri
                     ),
                     style = MaterialTheme.typography.displaySmall,
-                    color = Color(0xFF2563EB)
+                    color = MaterialTheme.colorScheme.secondary
                 )
 
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
                     text = "DAYS   HRS   MINS   SECS",
-                    color = appTextSecondary(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
             }

@@ -29,7 +29,9 @@ import com.example.clearlife.features.social.FriendsViewModel
 import com.example.clearlife.features.sos.NumeriVerdi
 import com.example.clearlife.features.stats.StatisticsActivity
 import com.example.clearlife.utils.BottomNavManager
+import com.example.clearlife.utils.ThemeManager
 import com.example.clearlife.utils.TopBarManager
+import com.example.clearlife.ui.theme.ClearLifeTheme
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -77,7 +79,9 @@ class ProfileActivity : AppCompatActivity() {
         viewModelPerMedaglie.ascoltaNotifiche()
         viewModelPerMedaglie.notifiche.observe(this) { notifiche ->
             composeMedaglie.setContent {
-                MedaglieObiettivi(notifiche = notifiche)
+                ClearLifeTheme {
+                    MedaglieObiettivi(notifiche = notifiche)
+                }
             }
         }
 
@@ -341,23 +345,13 @@ class ProfileActivity : AppCompatActivity() {
 
     private fun mostraDialogTema() {
         val opzioni = arrayOf("Sistema", "Chiaro", "Scuro")
+        val savedTheme = ThemeManager.getSavedTheme(this)
 
         AlertDialog.Builder(this)
             .setTitle("Scegli tema")
-            .setItems(opzioni) { _, which ->
-                when (which) {
-                    0 -> AppCompatDelegate.setDefaultNightMode(
-                        AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-                    )
-
-                    1 -> AppCompatDelegate.setDefaultNightMode(
-                        AppCompatDelegate.MODE_NIGHT_NO
-                    )
-
-                    2 -> AppCompatDelegate.setDefaultNightMode(
-                        AppCompatDelegate.MODE_NIGHT_YES
-                    )
-                }
+            .setSingleChoiceItems(opzioni, savedTheme) { dialog, which ->
+                ThemeManager.saveTheme(this, which)
+                dialog.dismiss()
             }
             .show()
     }

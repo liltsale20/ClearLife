@@ -30,26 +30,6 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.util.Locale
 
-@Composable
-private fun appBackgroundColor() =
-    if (isSystemInDarkTheme()) Color(0xFF0F172A) else Color(0xFFF4F8F6)
-
-@Composable
-private fun appCardColor() =
-    if (isSystemInDarkTheme()) Color(0xFF1E293B) else Color.White
-
-@Composable
-private fun appTextPrimary() =
-    if (isSystemInDarkTheme()) Color(0xFFF8FAFC) else Color(0xFF111827)
-
-@Composable
-private fun appTextSecondary() =
-    if (isSystemInDarkTheme()) Color(0xFFCBD5E1) else Color(0xFF6B7280)
-
-@Composable
-private fun appButtonUnselected() =
-    if (isSystemInDarkTheme()) Color(0xFF334155) else Color.White
-
 private val ColorSano = Color(0xFF22C55E)
 private val ColorRicaduta = Color(0xFFEF4444)
 
@@ -69,14 +49,14 @@ fun StatisticsScreen(viewModel: StatisticsViewModel) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(appBackgroundColor())
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(18.dp)
     ) {
         Text(
             text = "Statistiche",
             style = MaterialTheme.typography.headlineMedium,
-            color = appTextPrimary(),
+            color = MaterialTheme.colorScheme.onSurface,
             fontWeight = FontWeight.Bold
         )
 
@@ -108,7 +88,7 @@ fun StatisticsScreen(viewModel: StatisticsViewModel) {
         if (statistiche.isEmpty()) {
             Text(
                 text = "Non ci sono ancora statistiche disponibili.",
-                color = appTextSecondary()
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         } else if (statisticheSfidaSelezionata.isEmpty()) {
             EmptyStatsCard("Non ci sono ancora statistiche per questa sfida.")
@@ -141,7 +121,7 @@ private fun SfidaStatButton(
         modifier = modifier.height(38.dp),
         onClick = onClick,
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (selezionata) Color(0xFFD9F99D) else appButtonUnselected(),
+            containerColor = if (selezionata) Color(0xFFD9F99D) else MaterialTheme.colorScheme.outline,
             contentColor = if (isSystemInDarkTheme() && !selezionata) Color.White else Color(0xFF111827)
         ),
         contentPadding = PaddingValues(horizontal = 4.dp)
@@ -178,14 +158,14 @@ private fun StatisticaSfidaCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = appCardColor()),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Text(
                 text = "${iconaSfida(sfida.tipoSfida)} ${nomeSfida(sfida.tipoSfida)}",
                 style = MaterialTheme.typography.titleMedium,
-                color = appTextPrimary(),
+                color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Bold
             )
 
@@ -201,7 +181,7 @@ private fun StatisticaSfidaCard(
                     StatRow("Bicchieri storici (Lordi)", sfida.bicchieriEvitatiTotali.toString())
                     StatRow("Soldi persi in ricadute", "€ %.2f".format(sfida.soldiPersiRicaduteTotali), color = ColorRicaduta)
                     StatRow("Bicchieri in ricadute", sfida.bicchieriPersiRicaduteTotali.toString(), color = ColorRicaduta)
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = appTextSecondary().copy(alpha = 0.2f))
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f))
                     StatRow("Saldo Netto Soldi", "€ %.2f".format(sfida.soldiRisparmiatiTotali - sfida.soldiPersiRicaduteTotali), fontWeight = FontWeight.Bold)
                     StatRow("Ricadute", sfida.ricaduteTotali.toString())
                 }
@@ -215,7 +195,7 @@ private fun StatisticaSfidaCard(
                     StatRow("Sigarette storiche (Lorde)", sfida.sigaretteEvitateTotali.toString())
                     StatRow("Soldi persi in ricadute", "€ %.2f".format(sfida.soldiPersiRicaduteTotali), color = ColorRicaduta)
                     StatRow("Sigarette in ricadute", sfida.sigarettePerseRicaduteTotali.toString(), color = ColorRicaduta)
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = appTextSecondary().copy(alpha = 0.2f))
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f))
                     StatRow("Saldo Netto Soldi", "€ %.2f".format(sfida.soldiRisparmiatiTotali - sfida.soldiPersiRicaduteTotali), fontWeight = FontWeight.Bold)
                     StatRow("Ricadute", sfida.ricaduteTotali.toString())
                 }
@@ -234,7 +214,7 @@ private fun StatisticaSfidaCard(
                     Spacer(Modifier.height(8.dp))
                     StatRow("Soldi storici (Lordi)", "€ %.2f".format(sfida.soldiRisparmiatiTotali))
                     StatRow("Soldi persi in ricadute", "€ %.2f".format(sfida.soldiPersiRicaduteTotali), color = ColorRicaduta)
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = appTextSecondary().copy(alpha = 0.2f))
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f))
                     StatRow("Saldo Netto Soldi", "€ %.2f".format(sfida.soldiRisparmiatiTotali - sfida.soldiPersiRicaduteTotali), fontWeight = FontWeight.Bold)
                     StatRow("Ricadute", sfida.ricaduteTotali.toString())
                     StatRow("App bloccate", sfida.appBloccate.size.toString())
@@ -253,7 +233,7 @@ private fun StatisticaSfidaCard(
                 Text(
                     text = "Andamento Alcol",
                     style = MaterialTheme.typography.titleMedium,
-                    color = appTextPrimary(),
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold
                 )
 
@@ -299,7 +279,7 @@ private fun StatisticaSfidaCard(
                 Text(
                     text = "Andamento Fumo",
                     style = MaterialTheme.typography.titleMedium,
-                    color = appTextPrimary(),
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold
                 )
 
@@ -345,7 +325,7 @@ private fun StatisticaSfidaCard(
                 Text(
                     text = "Andamento Azzardo",
                     style = MaterialTheme.typography.titleMedium,
-                    color = appTextPrimary(),
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold
                 )
 
@@ -386,7 +366,7 @@ private fun CalendarView(mappaDateStato: Map<String, Boolean>) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = appCardColor()),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -396,7 +376,7 @@ private fun CalendarView(mappaDateStato: Map<String, Boolean>) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = { currentMonth = currentMonth.minusMonths(1) }) {
-                    Text("<", color = appTextPrimary(), fontWeight = FontWeight.Bold)
+                    Text("<", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                 }
 
                 Text(
@@ -404,12 +384,12 @@ private fun CalendarView(mappaDateStato: Map<String, Boolean>) {
                         .getDisplayName(java.time.format.TextStyle.FULL, Locale.getDefault())
                         .replaceFirstChar { it.uppercase() } + " ${currentMonth.year}",
                     style = MaterialTheme.typography.titleMedium,
-                    color = appTextPrimary(),
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold
                 )
 
                 IconButton(onClick = { currentMonth = currentMonth.plusMonths(1) }) {
-                    Text(">", color = appTextPrimary(), fontWeight = FontWeight.Bold)
+                    Text(">", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -424,7 +404,7 @@ private fun CalendarView(mappaDateStato: Map<String, Boolean>) {
                         modifier = Modifier.weight(1f),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodySmall,
-                        color = appTextSecondary(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -461,7 +441,7 @@ private fun CalendarView(mappaDateStato: Map<String, Boolean>) {
                                 else -> ColorSano.copy(alpha = 0.85f)
                             }
 
-                            val textColor = if (haDati) Color.White else appTextPrimary()
+                            val textColor = if (haDati) Color.White else MaterialTheme.colorScheme.onSurface
 
                             Box(
                                 modifier = Modifier
@@ -507,7 +487,7 @@ private fun CalendarView(mappaDateStato: Map<String, Boolean>) {
                 Text(
                     text = "Giorno Sano",
                     style = MaterialTheme.typography.bodySmall,
-                    color = appTextSecondary()
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(modifier = Modifier.width(20.dp))
@@ -523,7 +503,7 @@ private fun CalendarView(mappaDateStato: Map<String, Boolean>) {
                 Text(
                     text = "Ricaduta",
                     style = MaterialTheme.typography.bodySmall,
-                    color = appTextSecondary()
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -534,7 +514,7 @@ private fun CalendarView(mappaDateStato: Map<String, Boolean>) {
 private fun StatRow(
     label: String,
     value: String,
-    color: Color = appTextPrimary(),
+    color: Color = MaterialTheme.colorScheme.onSurface,
     fontWeight: FontWeight = FontWeight.Normal
 ) {
     Row(
@@ -545,7 +525,7 @@ private fun StatRow(
     ) {
         Text(
             text = label,
-            color = appTextSecondary()
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Text(
@@ -570,9 +550,9 @@ private fun LineChart(
     }
 
     val lineColor = Color(0xFF3B82F6)
-    val cardColor = appCardColor()
-    val textPrimary = appTextPrimary()
-    val textSecondary = appTextSecondary()
+    val cardColor = MaterialTheme.colorScheme.surface
+    val textPrimary = MaterialTheme.colorScheme.onSurface
+    val textSecondary = MaterialTheme.colorScheme.onSurfaceVariant
     val gridColor =
         if (isSystemInDarkTheme()) Color(0xFF334155).copy(alpha = 0.3f)
         else Color(0xFFE2E8F0).copy(alpha = 0.7f)
@@ -730,13 +710,13 @@ private fun EmptyStatsCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = appCardColor()),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Text(
             text = message,
             modifier = Modifier.padding(16.dp),
-            color = appTextSecondary()
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

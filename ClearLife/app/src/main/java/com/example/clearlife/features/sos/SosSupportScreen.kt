@@ -13,41 +13,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
 @Composable
-private fun appBackgroundColor() =
-    if (isSystemInDarkTheme()) Color(0xFF0F172A)
-    else Color(0xFFF4F8F6)
-
-@Composable
-private fun appCardColor() =
-    if (isSystemInDarkTheme()) Color(0xFF1E293B)
-    else Color.White
-
-@Composable
-private fun appTextPrimary() =
-    if (isSystemInDarkTheme()) Color(0xFFF8FAFC)
-    else Color(0xFF111827)
-
-@Composable
-private fun appTextSecondary() =
-    if (isSystemInDarkTheme()) Color(0xFFCBD5E1)
-    else Color(0xFF6B7280)
-
-@Composable
-private fun appGreenText() =
-    if (isSystemInDarkTheme()) Color(0xFF86EFAC)
-    else Color(0xFF166534)
-
-@Composable
-private fun appMotivationText() =
-    if (isSystemInDarkTheme()) Color(0xFFE2E8F0)
-    else Color(0xFF374151)
-
-@Composable
-private fun appBlueText() =
-    if (isSystemInDarkTheme()) Color(0xFF60A5FA)
-    else Color(0xFF2563EB)
-
-@Composable
 fun SosSupportScreen(
     tipoSfida: String,
     onBackClick: () -> Unit
@@ -157,7 +122,7 @@ fun SosSupportScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(appBackgroundColor())
+            .background(MaterialTheme.colorScheme.background)
             .navigationBarsPadding()
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -167,7 +132,7 @@ fun SosSupportScreen(
         Text(
             text = "SOS Support",
             style = MaterialTheme.typography.headlineMedium,
-            color = appTextPrimary()
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -175,7 +140,7 @@ fun SosSupportScreen(
         Text(
             text = nomeSfida,
             style = MaterialTheme.typography.titleMedium,
-            color = appBlueText()
+            color = MaterialTheme.colorScheme.secondary
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -183,7 +148,7 @@ fun SosSupportScreen(
         Text(
             text = messaggioPrincipale,
             style = MaterialTheme.typography.bodyMedium,
-            color = appTextSecondary()
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Spacer(modifier = Modifier.height(50.dp))
@@ -192,7 +157,7 @@ fun SosSupportScreen(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(
-                containerColor = appCardColor()
+                containerColor = MaterialTheme.colorScheme.surface
             ),
             elevation = CardDefaults.cardElevation(
                 defaultElevation = 4.dp
@@ -207,19 +172,19 @@ fun SosSupportScreen(
                 Text(
                     text = if (secondi > 0) secondi.toString() else "0",
                     style = MaterialTheme.typography.displayLarge,
-                    color = appBlueText()
+                    color = MaterialTheme.colorScheme.secondary
                 )
 
                 Text(
                     text = "secondi",
-                    color = appTextSecondary()
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(modifier = Modifier.height(18.dp))
 
                 Text(
                     text = testoTimer,
-                    color = appGreenText(),
+                    color = MaterialTheme.colorScheme.tertiary,
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
@@ -232,7 +197,7 @@ fun SosSupportScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = appCardColor()
+                    containerColor = MaterialTheme.colorScheme.surface
                 ),
                 elevation = CardDefaults.cardElevation(
                     defaultElevation = 3.dp
@@ -244,7 +209,7 @@ fun SosSupportScreen(
                     Text(
                         text = titoloMotivazionale,
                         style = MaterialTheme.typography.titleLarge,
-                        color = appTextPrimary()
+                        color = MaterialTheme.colorScheme.onSurface
                     )
 
                     Spacer(modifier = Modifier.height(10.dp))
@@ -252,7 +217,7 @@ fun SosSupportScreen(
                     Text(
                         text = testoMotivazionale,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = appMotivationText()
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -261,7 +226,7 @@ fun SosSupportScreen(
                         Text(
                             text = "✓ $beneficio",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = appGreenText()
+                            color = MaterialTheme.colorScheme.tertiary
                         )
 
                         Spacer(modifier = Modifier.height(6.dp))
@@ -279,12 +244,12 @@ fun SosSupportScreen(
             shape = RoundedCornerShape(14.dp),
             onClick = onBackClick,
             colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = Color.White
+                contentColor = if (isSystemInDarkTheme()) Color.White else MaterialTheme.colorScheme.primary
             )
         ) {
             Text(
                 text = "Torna alla sfida",
-                color = Color.White
+                color = if (isSystemInDarkTheme()) Color.White else MaterialTheme.colorScheme.primary
             )
         }
     }

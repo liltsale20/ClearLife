@@ -34,71 +34,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import androidx.compose.ui.res.painterResource
-import androidx.compose.material3.Icon
 import com.example.clearlife.R
-import androidx.compose.ui.res.painterResource
 
 private data class TutorialPage(
     val title: String,
     val subtitle: String
 )
-
-@Composable
-private fun tutorialBackgroundColor(): Color =
-    if (isSystemInDarkTheme()) Color(0xFF0F172A) else Color(0xFFF4F8F6)
-
-@Composable
-private fun tutorialCardColor(): Color =
-    if (isSystemInDarkTheme()) Color(0xFF1E293B) else Color.White
-
-@Composable
-private fun tutorialTextPrimary(): Color =
-    if (isSystemInDarkTheme()) Color(0xFFF8FAFC) else Color(0xFF111827)
-
-@Composable
-private fun tutorialTextSecondary(): Color =
-    if (isSystemInDarkTheme()) Color(0xFFCBD5E1) else Color(0xFF6B7280)
-
-@Composable
-private fun tutorialTextMuted(): Color =
-    if (isSystemInDarkTheme()) Color(0xFF94A3B8) else Color(0xFF94A3B8)
-
-@Composable
-private fun tutorialToolbarButtonColor(): Color =
-    if (isSystemInDarkTheme()) Color(0xFF334155) else Color(0xFFEFF3FF)
-
-@Composable
-private fun tutorialSoftPurpleColor(): Color =
-    if (isSystemInDarkTheme()) Color(0xFF312E81) else Color(0xFFEDE9FE)
-
-@Composable
-private fun tutorialSoftBlueColor(): Color =
-    if (isSystemInDarkTheme()) Color(0xFF1E3A8A) else Color(0xFFEFF6FF)
-
-@Composable
-private fun tutorialDangerSoftColor(): Color =
-    if (isSystemInDarkTheme()) Color(0xFF7F1D1D) else Color(0xFFFFE4E6)
-
-@Composable
-private fun tutorialDividerColor(): Color =
-    if (isSystemInDarkTheme()) Color(0xFF475569) else Color(0xFFE5E7EB)
-
-@Composable
-private fun tutorialAxisColor(): Color =
-    if (isSystemInDarkTheme()) Color(0xFF64748B) else Color(0xFFCBD5E1)
-
-@Composable
-private fun tutorialBlueColor(): Color =
-    if (isSystemInDarkTheme()) Color(0xFF60A5FA) else Color(0xFF2563EB)
-
-@Composable
-private fun tutorialPurpleColor(): Color =
-    if (isSystemInDarkTheme()) Color(0xFFC4B5FD) else Color(0xFF6D55B3)
-
-@Composable
-private fun tutorialMiniStatColor(): Color =
-    if (isSystemInDarkTheme()) Color(0xFF334155) else Color(0xFFEDE7F0)
-
 
 @Composable
 fun TutorialScreen(
@@ -120,13 +61,13 @@ fun TutorialScreen(
     val pagerState = rememberPagerState(pageCount = { pages.size })
     val coroutineScope = rememberCoroutineScope()
 
-    CompositionLocalProvider(LocalContentColor provides tutorialTextPrimary()) {
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
         Scaffold(
-            containerColor = tutorialBackgroundColor(),
-            contentColor = tutorialTextPrimary(),
+            containerColor = MaterialTheme.colorScheme.background,
+            contentColor = MaterialTheme.colorScheme.onSurface,
             topBar = { 
                 Surface(
-                    color = tutorialBackgroundColor(),
+                    color = MaterialTheme.colorScheme.background,
                     shadowElevation = 4.dp,
                     modifier = Modifier.statusBarsPadding()
                 ) {
@@ -137,7 +78,7 @@ fun TutorialScreen(
             },
             bottomBar = { 
                 Surface(
-                    color = tutorialCardColor(),
+                    color = MaterialTheme.colorScheme.surface,
                     shadowElevation = 8.dp,
                     modifier = Modifier.navigationBarsPadding()
                 ) {
@@ -152,7 +93,7 @@ fun TutorialScreen(
                     .background(
                         Brush.verticalGradient(
                             listOf(
-                                tutorialBackgroundColor(),
+                                MaterialTheme.colorScheme.background,
                                 if (isSystemInDarkTheme()) Color(0xFF1E1E2C) else Color(0xFFE8F1EF)
                             )
                         )
@@ -190,9 +131,9 @@ fun TutorialScreen(
                                         style = TextStyle(
                                             fontSize = 28.sp,
                                             fontWeight = FontWeight.ExtraBold,
-                                            color = tutorialTextPrimary(),
+                                            color = MaterialTheme.colorScheme.onSurface,
                                             shadow = Shadow(
-                                                color = tutorialPurpleColor().copy(alpha = 0.3f),
+                                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
                                                 offset = Offset(2f, 2f),
                                                 blurRadius = 4f
                                             )
@@ -205,7 +146,7 @@ fun TutorialScreen(
                                     Text(
                                         text = pages[pageIndex].subtitle,
                                         style = MaterialTheme.typography.bodyLarge,
-                                        color = tutorialTextSecondary(),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         textAlign = TextAlign.Center,
                                         modifier = Modifier.padding(horizontal = 12.dp)
                                     )
@@ -242,7 +183,7 @@ fun TutorialScreen(
                             .fillMaxWidth()
                             .background(
                                 Brush.verticalGradient(
-                                    listOf(Color.Transparent, tutorialBackgroundColor().copy(alpha = 0.8f))
+                                    listOf(Color.Transparent, MaterialTheme.colorScheme.background.copy(alpha = 0.8f))
                                 )
                             )
                             .padding(horizontal = 24.dp, vertical = 16.dp)
@@ -277,36 +218,6 @@ fun TutorialScreen(
 }
 
 @Composable
-private fun TutorialProgressBar(progress: Float, modifier: Modifier = Modifier) {
-    val animatedProgress by animateFloatAsState(
-        targetValue = progress,
-        animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
-        label = "progress"
-    )
-    
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(6.dp)
-            .clip(CircleShape)
-            .background(tutorialDividerColor())
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(animatedProgress)
-                .fillMaxHeight()
-                .clip(CircleShape)
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(tutorialBlueColor(), tutorialPurpleColor())
-                    )
-                )
-        )
-    }
-}
-
-
-@Composable
 private fun TutorialTopBar(onBellClick: () -> Unit) {
     Row(
         modifier = Modifier
@@ -322,7 +233,7 @@ private fun TutorialTopBar(onBellClick: () -> Unit) {
             text = "Tutorial ClearLife",
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = tutorialTextPrimary(),
+            color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
 
@@ -334,14 +245,14 @@ private fun TutorialTopBar(onBellClick: () -> Unit) {
 private fun HeaderButton(text: String, onClick: () -> Unit = {}) {
     Surface(
         modifier = Modifier.size(width = 42.dp, height = 34.dp),
-        color = tutorialToolbarButtonColor(),
-        contentColor = tutorialTextPrimary(),
+        color = MaterialTheme.colorScheme.outline,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         shape = RoundedCornerShape(9.dp),
         shadowElevation = 2.dp,
         onClick = onClick
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Text(text = text, color = tutorialTextPrimary(), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text(text = text, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         }
     }
 }
@@ -362,8 +273,8 @@ private fun TutorialHint(step: String, title: String, text: String) {
                 .background(
                     Brush.linearGradient(
                         colors = listOf(
-                            tutorialSoftPurpleColor().copy(alpha = 0.9f),
-                            tutorialSoftBlueColor().copy(alpha = 0.9f)
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.9f),
+                            MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.9f)
                         )
                     )
                 )
@@ -378,14 +289,14 @@ private fun TutorialHint(step: String, title: String, text: String) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Surface(
-                color = tutorialPurpleColor().copy(alpha = 0.2f),
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
                 shape = CircleShape,
                 modifier = Modifier.padding(bottom = 12.dp)
             ) {
                 Text(
                     text = step,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                    color = tutorialPurpleColor(),
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.ExtraBold,
                     style = MaterialTheme.typography.labelMedium
                 )
@@ -394,14 +305,14 @@ private fun TutorialHint(step: String, title: String, text: String) {
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = tutorialTextPrimary(),
+                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(8.dp))
             Text(
                 text = text,
                 style = MaterialTheme.typography.bodyMedium,
-                color = tutorialTextSecondary(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 lineHeight = 20.sp
             )
@@ -420,11 +331,11 @@ private fun TutorialHomePage() {
         Spacer(Modifier.height(14.dp))
 
         AppCard {
-            Text("Bentornato!", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = tutorialTextPrimary(), textAlign = TextAlign.Center)
+            Text("Bentornato!", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
-            Text("Continua il tuo percorso e scegli una sfida.", color = tutorialTextSecondary(), textAlign = TextAlign.Center)
+            Text("Continua il tuo percorso e scegli una sfida.", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
-            Text("NEVER GIVE UP", color = tutorialBlueColor(), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text("NEVER GIVE UP", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         }
 
         Spacer(Modifier.height(12.dp))
@@ -434,7 +345,7 @@ private fun TutorialHomePage() {
         }
 
         Spacer(Modifier.height(14.dp))
-        Text("⬇ Tocca una sfida per continuare", color = tutorialPurpleColor(), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text("⬇ Tocca una sfida per continuare", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Spacer(Modifier.height(10.dp))
         ChallengeCard()
         Spacer(Modifier.height(12.dp))
@@ -456,29 +367,29 @@ private fun TutorialChallengePage() {
         )
 
         Spacer(Modifier.height(16.dp))
-        Text("Sfida -", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = tutorialTextPrimary(), textAlign = TextAlign.Center)
+        Text("Sfida -", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
         Spacer(Modifier.height(14.dp))
 
         AppCard {
-            Text("Stay Strong", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = tutorialTextPrimary(), textAlign = TextAlign.Center)
+            Text("Stay Strong", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
-            Text("\"Ogni giorno è una vittoria.\"", color = tutorialTextSecondary(), textAlign = TextAlign.Center)
+            Text("\"Ogni giorno è una vittoria.\"", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             Spacer(Modifier.height(22.dp))
             CleanTimerText("- : - : - : -")
-            Text("GIORNI   ORE   MIN   SEC", color = tutorialTextSecondary(), textAlign = TextAlign.Center)
+            Text("GIORNI   ORE   MIN   SEC", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
             Text("€ - risparmiati", color = Color(0xFF00A63E), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         }
 
         Spacer(Modifier.height(14.dp))
-        Text("⬇ Premi SOS quando senti un impulso", color = tutorialPurpleColor(), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text("⬇ Premi SOS quando senti un impulso", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
 
         Button(
             modifier = Modifier.fillMaxWidth().height(48.dp),
             onClick = {},
             shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = tutorialPurpleColor())
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
         ) { Text("SOS SUPPORT", fontWeight = FontWeight.Bold) }
 
         Spacer(Modifier.height(8.dp))
@@ -502,7 +413,7 @@ private fun TutorialChallengePage() {
             )
         }
         Spacer(Modifier.height(8.dp))
-        Text("Usa questo pulsante solo per registrare una ricaduta.", color = tutorialTextSecondary(), textAlign = TextAlign.Center)
+        Text("Usa questo pulsante solo per registrare una ricaduta.", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     }
 }
 
@@ -519,12 +430,12 @@ private fun TutorialSocialMediaPage() {
         Spacer(Modifier.height(14.dp))
 
         AppCard {
-            Text("Stay Focused", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = tutorialTextPrimary(), textAlign = TextAlign.Center)
+            Text("Stay Focused", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
-            Text("\"Riprendi il controllo della tua attenzione.\"", color = tutorialTextSecondary(), textAlign = TextAlign.Center)
+            Text("\"Riprendi il controllo della tua attenzione.\"", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             Spacer(Modifier.height(22.dp))
             CleanTimerText("- : - : - : -")
-            Text("GIORNI   ORE   MIN   SEC", color = tutorialTextSecondary(), textAlign = TextAlign.Center)
+            Text("GIORNI   ORE   MIN   SEC", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
             Text("Blocco attivo", color = Color(0xFF008C3A), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         }
@@ -532,7 +443,7 @@ private fun TutorialSocialMediaPage() {
         Spacer(Modifier.height(14.dp))
         AppBlockStatusCard()
         Spacer(Modifier.height(14.dp))
-        Button(modifier = Modifier.fillMaxWidth().height(48.dp), onClick = {}, shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = tutorialPurpleColor())) {
+        Button(modifier = Modifier.fillMaxWidth().height(48.dp), onClick = {}, shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
             Text("Blocca app", fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(14.dp))
@@ -555,12 +466,12 @@ private fun TutorialGamblingPage() {
         Spacer(Modifier.height(14.dp))
 
         AppCard {
-            Text("Stay Strong", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = tutorialTextPrimary(), textAlign = TextAlign.Center)
+            Text("Stay Strong", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
-            Text("\"Ogni giorno libero è una vittoria.\"", color = tutorialTextSecondary(), textAlign = TextAlign.Center)
+            Text("\"Ogni giorno libero è una vittoria.\"", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             Spacer(Modifier.height(22.dp))
             CleanTimerText("- : - : - : -")
-            Text("GIORNI   ORE   MIN   SEC", color = tutorialTextSecondary(), textAlign = TextAlign.Center)
+            Text("GIORNI   ORE   MIN   SEC", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
             Text("€ - risparmiati", color = Color(0xFF00A63E), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         }
@@ -568,7 +479,7 @@ private fun TutorialGamblingPage() {
         Spacer(Modifier.height(14.dp))
         AppBlockStatusCard()
         Spacer(Modifier.height(14.dp))
-        Button(modifier = Modifier.fillMaxWidth().height(48.dp), onClick = {}, shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = tutorialPurpleColor())) {
+        Button(modifier = Modifier.fillMaxWidth().height(48.dp), onClick = {}, shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
             Text("Blocca app", fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(14.dp))
@@ -589,21 +500,21 @@ private fun TutorialSosPage() {
         Spacer(Modifier.height(20.dp))
         Text("SOS Support", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Spacer(Modifier.height(6.dp))
-        Text("Non devi cedere adesso.", color = tutorialTextSecondary(), textAlign = TextAlign.Center)
+        Text("Non devi cedere adesso.", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         Spacer(Modifier.height(22.dp))
 
         AppCard {
-            Text("-", style = MaterialTheme.typography.displayLarge, color = tutorialBlueColor(), textAlign = TextAlign.Center)
-            Text("secondi", color = tutorialTextSecondary(), textAlign = TextAlign.Center)
+            Text("-", style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.secondary, textAlign = TextAlign.Center)
+            Text("secondi", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             Spacer(Modifier.height(14.dp))
             Text("Respira. Aspetta. L’impulso passerà.", color = Color(0xFF166534), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
         }
 
         Spacer(Modifier.height(14.dp))
-        Text("Quando il timer finisce, torna alla sfida e continua il percorso.", color = tutorialTextSecondary(), textAlign = TextAlign.Center)
+        Text("Quando il timer finisce, torna alla sfida e continua il percorso.", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         Spacer(Modifier.height(16.dp))
         OutlinedButton(modifier = Modifier.fillMaxWidth().height(48.dp), onClick = {}, shape = RoundedCornerShape(12.dp)) {
-            Text("Torna alla sfida", color = tutorialPurpleColor())
+            Text("Torna alla sfida", color = MaterialTheme.colorScheme.primary)
         }
     }
 }
@@ -619,7 +530,7 @@ private fun TutorialStatsPage() {
         Spacer(Modifier.height(14.dp))
 
         AppCard {
-            Text("Sfida -", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = tutorialTextPrimary(), textAlign = TextAlign.Center)
+            Text("Sfida -", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
             InfoRow("Giorni", "-")
             InfoRow("Soldi risparmiati", "€ -")
@@ -629,7 +540,7 @@ private fun TutorialStatsPage() {
 
         Spacer(Modifier.height(14.dp))
         AppCard {
-            Text("Andamento soldi nel tempo", modifier = Modifier.fillMaxWidth(), fontWeight = FontWeight.Bold, color = tutorialTextPrimary(), textAlign = TextAlign.Start)
+            Text("Andamento soldi nel tempo", modifier = Modifier.fillMaxWidth(), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Start)
             Spacer(Modifier.height(8.dp))
             TutorialLineChart(
                 modifier = Modifier
@@ -640,7 +551,7 @@ private fun TutorialStatsPage() {
             Spacer(Modifier.height(6.dp))
             Text(
                 text = "Il grafico mostra l’andamento dei progressi nel tempo.",
-                color = tutorialTextSecondary(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodySmall
             )
@@ -665,7 +576,7 @@ private fun TutorialFriendRequestsPage() {
         AppCard {
             OutlinedTextField(value = "", onValueChange = {}, placeholder = { Text("Email utente") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
             Spacer(Modifier.height(12.dp))
-            Button(modifier = Modifier.fillMaxWidth().height(46.dp), onClick = {}, shape = RoundedCornerShape(24.dp), colors = ButtonDefaults.buttonColors(containerColor = tutorialPurpleColor())) {
+            Button(modifier = Modifier.fillMaxWidth().height(46.dp), onClick = {}, shape = RoundedCornerShape(24.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
                 Text("Cerca", fontWeight = FontWeight.Bold)
             }
         }
@@ -702,10 +613,10 @@ private fun TutorialFriendRankingPage() {
         }
 
         Spacer(Modifier.height(18.dp))
-        Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = tutorialCardColor(), contentColor = tutorialTextPrimary()), elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)) {
+        Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface), elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)) {
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("SFIDA -", modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = tutorialTextPrimary(), textAlign = TextAlign.Start)
-                Text("Classifica basata sui giorni di astinenza", modifier = Modifier.fillMaxWidth(), color = tutorialTextSecondary(), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Start)
+                Text("SFIDA -", modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Start)
+                Text("Classifica basata sui giorni di astinenza", modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Start)
                 Spacer(Modifier.height(24.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.Bottom) {
                     RankingColumn(name = "Utente 1", days = "- giorni", position = "2", height = 88.dp)
@@ -734,7 +645,7 @@ private fun TutorialProfilePage() {
         Surface(
             modifier = Modifier.size(84.dp),
             shape = CircleShape,
-            color = tutorialCardColor(),
+            color = MaterialTheme.colorScheme.surface,
             shadowElevation = 3.dp
         ) {
             Box(contentAlignment = Alignment.Center) {
@@ -751,15 +662,16 @@ private fun TutorialProfilePage() {
             textAlign = TextAlign.Center
         )
 
+        val mutedColor = Color(0xFF94A3B8)
         Text(
             text = "utente@example.com",
-            color = tutorialTextMuted(),
+            color = mutedColor,
             textAlign = TextAlign.Center
         )
 
         Text(
             text = "Città",
-            color = tutorialTextMuted(),
+            color = mutedColor,
             textAlign = TextAlign.Center
         )
 
@@ -769,7 +681,7 @@ private fun TutorialProfilePage() {
             text = "Medaglie",
             modifier = Modifier.fillMaxWidth(),
             fontWeight = FontWeight.Bold,
-            color = tutorialTextPrimary(),
+            color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Start
         )
 
@@ -793,7 +705,7 @@ private fun TutorialProfilePage() {
             text = "Impostazioni",
             modifier = Modifier.fillMaxWidth(),
             fontWeight = FontWeight.Bold,
-            color = tutorialTextPrimary(),
+            color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Start
         )
 
@@ -817,7 +729,7 @@ private fun TutorialNotificationsPage() {
         )
         Spacer(Modifier.height(14.dp))
 
-        Text("Notifiche", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = tutorialTextPrimary())
+        Text("Notifiche", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
         Spacer(Modifier.height(14.dp))
 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -826,8 +738,8 @@ private fun TutorialNotificationsPage() {
                 onClick = { selectedTab = 0 },
                 shape = RoundedCornerShape(22.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (selectedTab == 0) tutorialPurpleColor() else tutorialCardColor(),
-                    contentColor = if (selectedTab == 0) Color.White else if (isSystemInDarkTheme()) Color.White else tutorialPurpleColor()
+                    containerColor = if (selectedTab == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                    contentColor = if (selectedTab == 0) Color.White else if (isSystemInDarkTheme()) Color.White else MaterialTheme.colorScheme.primary
                 )
             ) { Text("Richieste") }
 
@@ -836,13 +748,13 @@ private fun TutorialNotificationsPage() {
                 onClick = { selectedTab = 1 },
                 shape = RoundedCornerShape(22.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (selectedTab == 1) tutorialPurpleColor() else tutorialCardColor(),
-                    contentColor = if (selectedTab == 1) Color.White else if (isSystemInDarkTheme()) Color.White else tutorialPurpleColor()
+                    containerColor = if (selectedTab == 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                    contentColor = if (selectedTab == 1) Color.White else if (isSystemInDarkTheme()) Color.White else MaterialTheme.colorScheme.primary
                 )
             ) { Text("Obiettivi") }
         }
 
-        Spacer(Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(18.dp))
 
         if (selectedTab == 0) {
             SectionTitle("Richieste di amicizia")
@@ -865,9 +777,9 @@ private fun TutorialLineChart(
     modifier: Modifier = Modifier,
     values: List<Float>
 ) {
-    val lineColor = tutorialPurpleColor()
-    val gridColor = tutorialDividerColor()
-    val axisColor = tutorialAxisColor()
+    val lineColor = MaterialTheme.colorScheme.primary
+    val gridColor = MaterialTheme.colorScheme.outlineVariant
+    val axisColor = MaterialTheme.colorScheme.outline
 
     Canvas(modifier = modifier) {
         if (values.size < 2) return@Canvas
@@ -948,7 +860,7 @@ private fun ProgressGridChart() {
                         modifier = Modifier
                             .size(32.dp)
                             .background(
-                                color = if (active) tutorialPurpleColor() else tutorialSoftPurpleColor(),
+                                color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer,
                                 shape = RoundedCornerShape(8.dp)
                             )
                     )
@@ -959,7 +871,7 @@ private fun ProgressGridChart() {
 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             listOf("Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom").forEach {
-                Text(it, color = tutorialTextSecondary(), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+                Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
             }
         }
     }
@@ -969,21 +881,22 @@ private fun ProgressGridChart() {
 private fun UserRequestCard(name: String, email: String) {
     SmallWhiteCard {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Surface(modifier = Modifier.size(44.dp), shape = CircleShape, color = tutorialSoftPurpleColor()) {
+            Surface(modifier = Modifier.size(44.dp), shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
                 Box(contentAlignment = Alignment.Center) { Text("👤") }
             }
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(name, fontWeight = FontWeight.Bold, color = tutorialTextPrimary())
-                Text(email, color = tutorialTextMuted(), style = MaterialTheme.typography.bodySmall)
-                Text("Vuole essere tuo amico", color = tutorialTextSecondary(), style = MaterialTheme.typography.bodySmall)
+                Text(name, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                val mutedColor = Color(0xFF94A3B8)
+                Text(email, color = mutedColor, style = MaterialTheme.typography.bodySmall)
+                Text("Vuole essere tuo amico", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
-            Button(onClick = {}, shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = tutorialPurpleColor()), contentPadding = PaddingValues(horizontal = 12.dp)) {
+            Button(onClick = {}, shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary), contentPadding = PaddingValues(horizontal = 12.dp)) {
                 Text("✓")
             }
             Spacer(Modifier.width(6.dp))
             OutlinedButton(onClick = {}, shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 12.dp)) {
-                Text("×", color = tutorialTextPrimary())
+                Text("×", color = MaterialTheme.colorScheme.onSurface)
             }
         }
     }
@@ -998,8 +911,9 @@ private fun FriendCard(name: String, email: String) {
             }
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(name, fontWeight = FontWeight.Bold, color = tutorialTextPrimary())
-                Text(email, color = tutorialTextMuted(), style = MaterialTheme.typography.bodySmall)
+                Text(name, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                val mutedColor = Color(0xFF94A3B8)
+                Text(email, color = mutedColor, style = MaterialTheme.typography.bodySmall)
             }
             Text("Amico", color = Color(0xFF008C3A), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
         }
@@ -1015,56 +929,58 @@ private fun ObjectiveNotificationCard(title: String, subtitle: String, date: Str
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(title, fontWeight = FontWeight.Bold, color = tutorialTextPrimary())
+            Text(title, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             Spacer(Modifier.height(4.dp))
-            Text(subtitle, color = tutorialTextSecondary(), style = MaterialTheme.typography.bodySmall)
+            Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(2.dp))
-            Text(date, color = tutorialTextSecondary(), style = MaterialTheme.typography.bodySmall)
+            Text(date, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
     }
 }
 
 @Composable
 private fun MedalPreview(icon: String, label: String, modifier: Modifier = Modifier) {
+    val softBlue = if (isSystemInDarkTheme()) Color(0xFF1E3A8A) else Color(0xFFEFF6FF)
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Surface(modifier = Modifier.size(62.dp), shape = RoundedCornerShape(18.dp), color = tutorialSoftBlueColor(), shadowElevation = 2.dp) {
+        Surface(modifier = Modifier.size(62.dp), shape = RoundedCornerShape(18.dp), color = softBlue, shadowElevation = 2.dp) {
             Box(contentAlignment = Alignment.Center) { Text(icon, style = MaterialTheme.typography.headlineMedium) }
         }
         Spacer(Modifier.height(6.dp))
-        Text(label, color = tutorialTextSecondary(), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
     }
 }
 
 @Composable
 private fun CleanTimerText(value: String) {
-    Text(text = value, style = MaterialTheme.typography.headlineMedium, color = tutorialBlueColor(), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+    Text(text = value, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.secondary, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
 }
 
 @Composable
 private fun AppBlockStatusCard() {
-    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = tutorialCardColor(), contentColor = tutorialTextPrimary()), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
+    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
         Row(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Blocco attivo", fontWeight = FontWeight.Bold, color = tutorialTextPrimary())
+                Text(text = "Blocco attivo", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(Modifier.height(2.dp))
-                Text("Quando lo attivi parte il conteggio. Quando lo disattivi registri una ricaduta.", color = tutorialTextSecondary(), style = MaterialTheme.typography.bodySmall)
+                Text(text = "Quando lo attivi parte il conteggio. Quando lo disattivi registri una ricaduta.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
-            Switch(checked = true, onCheckedChange = {}, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = tutorialPurpleColor()))
+            Switch(checked = true, onCheckedChange = {}, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = MaterialTheme.colorScheme.primary))
         }
     }
 }
 
 @Composable
 private fun BlockableAppCard(icon: String, name: String, packageName: String) {
-    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = tutorialCardColor(), contentColor = tutorialTextPrimary()), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
+    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
         Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(icon, style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(name, fontWeight = FontWeight.Bold, color = tutorialTextPrimary())
-                Text(packageName, color = tutorialTextMuted(), style = MaterialTheme.typography.bodySmall)
+                Text(name, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                val mutedColor = Color(0xFF94A3B8)
+                Text(packageName, color = mutedColor, style = MaterialTheme.typography.bodySmall)
             }
-            Switch(checked = false, onCheckedChange = {}, colors = SwitchDefaults.colors(uncheckedThumbColor = tutorialTextSecondary(), uncheckedTrackColor = tutorialDividerColor()))
+            Switch(checked = false, onCheckedChange = {}, colors = SwitchDefaults.colors(uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant, uncheckedTrackColor = MaterialTheme.colorScheme.outlineVariant))
         }
     }
 }
@@ -1076,22 +992,22 @@ private fun FriendTabs(selectedRequests: Boolean) {
             modifier = Modifier.weight(1f).height(44.dp),
             onClick = {},
             shape = RoundedCornerShape(22.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = if (selectedRequests) tutorialPurpleColor() else tutorialCardColor(), contentColor = if (selectedRequests) Color.White else if (isSystemInDarkTheme()) Color.White else tutorialPurpleColor())
+            colors = ButtonDefaults.buttonColors(containerColor = if (selectedRequests) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, contentColor = if (selectedRequests) Color.White else if (isSystemInDarkTheme()) Color.White else MaterialTheme.colorScheme.primary)
         ) { Text("Richieste") }
         Button(
             modifier = Modifier.weight(1f).height(44.dp),
             onClick = {},
             shape = RoundedCornerShape(22.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = if (!selectedRequests) tutorialPurpleColor() else tutorialCardColor(), contentColor = if (!selectedRequests) Color.White else if (isSystemInDarkTheme()) Color.White else tutorialPurpleColor())
+            colors = ButtonDefaults.buttonColors(containerColor = if (!selectedRequests) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, contentColor = if (!selectedRequests) Color.White else if (isSystemInDarkTheme()) Color.White else MaterialTheme.colorScheme.primary)
         ) { Text("Classifiche") }
     }
 }
 
 @Composable
 private fun ChallengeChip(text: String, selected: Boolean, modifier: Modifier = Modifier) {
-    Surface(modifier = modifier.height(42.dp), color = if (selected) Color(0xFF7DD3FC) else tutorialCardColor(), shape = RoundedCornerShape(22.dp), shadowElevation = 1.dp) {
+    Surface(modifier = modifier.height(42.dp), color = if (selected) Color(0xFF7DD3FC) else MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(22.dp), shadowElevation = 1.dp) {
         Box(contentAlignment = Alignment.Center) {
-            Text(text = text, color = tutorialTextPrimary(), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+            Text(text = text, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
         }
     }
 }
@@ -1099,44 +1015,45 @@ private fun ChallengeChip(text: String, selected: Boolean, modifier: Modifier = 
 @Composable
 private fun RankingColumn(name: String, days: String, position: String, height: Dp) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall, color = tutorialTextPrimary(), textAlign = TextAlign.Center)
+        Text(name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
         Text(days, color = Color.Red, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
         Box(
             modifier = Modifier.width(78.dp).height(height).background(
                 color = when (position) {
                     "1" -> Color(0xFFFFC928)
-                    "2" -> tutorialDividerColor()
+                    "2" -> MaterialTheme.colorScheme.outlineVariant
                     else -> Color(0xFFFF8A34)
                 },
                 shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
             ),
             contentAlignment = Alignment.Center
         ) {
-            Text(position, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = tutorialTextPrimary())
+            Text(position, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
         }
     }
 }
 
 @Composable
 private fun AppCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Card(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = tutorialCardColor(), contentColor = tutorialTextPrimary()), elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)) {
+    Card(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface), elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)) {
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally, content = content)
     }
 }
 
 @Composable
 private fun SmallWhiteCard(content: @Composable ColumnScope.() -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = tutorialCardColor(), contentColor = tutorialTextPrimary()), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
+    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
         Column(modifier = Modifier.fillMaxWidth().padding(14.dp), content = content)
     }
 }
 
 @Composable
 private fun MiniStat(value: String, label: String, modifier: Modifier = Modifier) {
+    val miniStatColor = if (isSystemInDarkTheme()) Color(0xFF334155) else Color(0xFFEDE7F0)
     Card(
         modifier = modifier.height(88.dp),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = tutorialMiniStatColor()),
+        colors = CardDefaults.cardColors(containerColor = miniStatColor),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(
@@ -1148,7 +1065,7 @@ private fun MiniStat(value: String, label: String, modifier: Modifier = Modifier
         ) {
             Text(
                 value,
-                color = tutorialBlueColor(),
+                color = MaterialTheme.colorScheme.secondary,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
@@ -1158,7 +1075,7 @@ private fun MiniStat(value: String, label: String, modifier: Modifier = Modifier
 
             Text(
                 label,
-                color = tutorialTextSecondary(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodySmall
             )
@@ -1189,7 +1106,7 @@ private fun GamblingCard() {
 
 @Composable
 private fun ChallengeCardBase(emoji: String, bgColor: Color, iconColor: Color, title: String, subtitle: String) {
-    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = tutorialCardColor(), contentColor = tutorialTextPrimary()), elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)) {
+    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface), elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)) {
         Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(modifier = Modifier.fillMaxWidth().height(96.dp).background(bgColor, RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)), contentAlignment = Alignment.Center) {
                 Surface(modifier = Modifier.size(78.dp), color = iconColor, shape = RoundedCornerShape(18.dp)) {
@@ -1199,9 +1116,10 @@ private fun ChallengeCardBase(emoji: String, bgColor: Color, iconColor: Color, t
             Spacer(Modifier.height(12.dp))
             Text(title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             Spacer(Modifier.height(4.dp))
-            Text(subtitle, color = tutorialTextMuted(), textAlign = TextAlign.Center)
+            val mutedColor = Color(0xFF94A3B8)
+            Text(subtitle, color = mutedColor, textAlign = TextAlign.Center)
             Spacer(Modifier.height(14.dp))
-            Button(modifier = Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 18.dp), onClick = {}, shape = RoundedCornerShape(24.dp), colors = ButtonDefaults.buttonColors(containerColor = tutorialBlueColor())) {
+            Button(modifier = Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 18.dp), onClick = {}, shape = RoundedCornerShape(24.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)) {
                 Text("Continua Sfida", fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             }
             Spacer(Modifier.height(16.dp))
@@ -1212,32 +1130,36 @@ private fun ChallengeCardBase(emoji: String, bgColor: Color, iconColor: Color, t
 @Composable
 private fun InfoRow(label: String, value: String) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Text(label, color = tutorialTextSecondary())
-        Text(value, color = tutorialTextPrimary(), fontWeight = FontWeight.Medium)
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
     }
 }
 
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text = text, modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = tutorialTextPrimary(), textAlign = TextAlign.Start)
+    Text(text = text, modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Start)
 }
 
 @Composable
 private fun SettingsCard(icon: String, title: String, subtitle: String, danger: Boolean = false) {
-    Card(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = tutorialCardColor(), contentColor = tutorialTextPrimary()), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+    val dangerSoft = if (isSystemInDarkTheme()) Color(0xFF7F1D1D) else Color(0xFFFFE4E6)
+    val softBlue = if (isSystemInDarkTheme()) Color(0xFF1E3A8A) else Color(0xFFEFF6FF)
+
+    Card(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
         Row(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(modifier = Modifier.size(42.dp), color = if (danger) tutorialDangerSoftColor() else tutorialSoftBlueColor(), shape = RoundedCornerShape(8.dp)) {
-                Box(contentAlignment = Alignment.Center) { Text(icon, color = if (danger) Color.Red else tutorialBlueColor(), textAlign = TextAlign.Center) }
+            Surface(modifier = Modifier.size(42.dp), color = if (danger) dangerSoft else softBlue, shape = RoundedCornerShape(8.dp)) {
+                Box(contentAlignment = Alignment.Center) { Text(icon, color = if (danger) Color.Red else MaterialTheme.colorScheme.secondary, textAlign = TextAlign.Center) }
             }
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, color = if (danger) Color.Red else tutorialTextPrimary(), fontWeight = FontWeight.Bold)
+                Text(title, color = if (danger) Color.Red else MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                 if (subtitle.isNotBlank()) {
                     Spacer(Modifier.height(2.dp))
-                    Text(subtitle, color = tutorialTextMuted(), style = MaterialTheme.typography.bodySmall)
+                    val mutedColor = Color(0xFF94A3B8)
+                    Text(subtitle, color = mutedColor, style = MaterialTheme.typography.bodySmall)
                 }
             }
-            Text("›", color = tutorialAxisColor())
+            Text("›", color = MaterialTheme.colorScheme.outline)
         }
     }
 }
@@ -1274,7 +1196,7 @@ private fun TutorialBottomBar(selectedPage: Int) {
             )
 
             Surface(
-                color = if (active) tutorialSoftPurpleColor() else Color.Transparent,
+                color = if (active) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier.animateContentSize()
             ) {
@@ -1296,7 +1218,7 @@ private fun TutorialBottomBar(selectedPage: Int) {
                             text = item.second,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = if (isSystemInDarkTheme()) Color.White else tutorialPurpleColor(),
+                            color = if (isSystemInDarkTheme()) Color.White else MaterialTheme.colorScheme.primary,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -1310,7 +1232,7 @@ private fun TutorialBottomBar(selectedPage: Int) {
 private fun PageDots(currentPage: Int, totalPages: Int) {
     Row(modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         repeat(totalPages) { index ->
-            Box(modifier = Modifier.padding(horizontal = 4.dp).size(if (index == currentPage) 10.dp else 8.dp).background(color = if (index == currentPage) tutorialPurpleColor() else tutorialDividerColor(), shape = CircleShape))
+            Box(modifier = Modifier.padding(horizontal = 4.dp).size(if (index == currentPage) 10.dp else 8.dp).background(color = if (index == currentPage) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, shape = CircleShape))
         }
     }
 }
@@ -1328,11 +1250,11 @@ private fun TutorialNavigationButtons(currentPage: Int, lastPage: Int, onBack: (
                 modifier = Modifier
                     .weight(1f)
                     .height(56.dp),
-                border = BorderStroke(1.5.dp, tutorialPurpleColor().copy(alpha = 0.5f))
+                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
             ) {
                 Text(
                     "Indietro",
-                    color = tutorialPurpleColor(),
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -1345,7 +1267,7 @@ private fun TutorialNavigationButtons(currentPage: Int, lastPage: Int, onBack: (
                 .weight(1f)
                 .height(56.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = tutorialPurpleColor()
+                containerColor = MaterialTheme.colorScheme.primary
             ),
             elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
         ) {
@@ -1358,3 +1280,31 @@ private fun TutorialNavigationButtons(currentPage: Int, lastPage: Int, onBack: (
     }
 }
 
+@Composable
+private fun TutorialProgressBar(progress: Float, modifier: Modifier = Modifier) {
+    val animatedProgress by animateFloatAsState(
+        targetValue = progress,
+        animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
+        label = "progress"
+    )
+    
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(6.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(animatedProgress)
+                .fillMaxHeight()
+                .clip(CircleShape)
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.primary)
+                    )
+                )
+        )
+    }
+}

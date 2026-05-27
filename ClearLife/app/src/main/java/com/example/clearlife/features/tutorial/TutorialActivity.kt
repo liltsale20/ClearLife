@@ -5,6 +5,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import com.example.clearlife.features.tutorial.TutorialScreen
+import com.example.clearlife.ui.theme.ClearLifeTheme //è una funzione dentro theme.kt
 
 class TutorialActivity : AppCompatActivity() {
 
@@ -13,11 +14,13 @@ class TutorialActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            TutorialScreen(
-                onFinish = {
-                    finish()
-                }
-            )
+            ClearLifeTheme {
+                TutorialScreen(
+                    onFinish = {
+                        finish()
+                    }
+                )
+            }
         }
     }
 }

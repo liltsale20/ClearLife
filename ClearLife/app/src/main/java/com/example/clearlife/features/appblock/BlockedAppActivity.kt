@@ -1,9 +1,9 @@
 package com.example.clearlife.features.appblock
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
+import com.example.clearlife.ui.theme.ClearLifeTheme
 
 class BlockedAppActivity : AppCompatActivity() {
 
@@ -13,9 +13,11 @@ class BlockedAppActivity : AppCompatActivity() {
         val appName = intent.getStringExtra("appName") ?: "questa app"
 
         setContent {
-            BlockedAppScreen(
-                appName = appName
-            )
+            ClearLifeTheme {
+                BlockedAppScreen(
+                    appName = appName
+                )
+            }
         }
     }
 }

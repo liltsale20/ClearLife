@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.ViewModelProvider
 import com.example.clearlife.R
 import com.example.clearlife.features.social.FriendsViewModel
+import com.example.clearlife.ui.theme.ClearLifeTheme
 
 class NotificationsActivity : AppCompatActivity() {
 
@@ -20,10 +21,6 @@ class NotificationsActivity : AppCompatActivity() {
 
         viewModel = ViewModelProvider(this)[FriendsViewModel::class.java]
 
-        findViewById<ImageButton>(R.id.btnBack).setOnClickListener {
-            finish()
-        }
-
         viewModel.controllaObiettivi()
         viewModel.ascoltaNotifiche()
         viewModel.ascoltaRichiesteRicevute()
@@ -33,9 +30,12 @@ class NotificationsActivity : AppCompatActivity() {
         }
 
         findViewById<ComposeView>(R.id.composeNotifications).setContent {
-            NotificationsScreen(
-                viewModel = viewModel
-            )
+            ClearLifeTheme {
+                NotificationsScreen(
+                    viewModel = viewModel,
+                    onBackClick = { finish() }
+                )
+            }
         }
     }
 }

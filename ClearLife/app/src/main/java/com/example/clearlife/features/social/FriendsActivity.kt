@@ -13,9 +13,10 @@ import com.example.clearlife.features.home.HomeActivity
 import com.example.clearlife.features.tutorial.TutorialActivity
 import com.example.clearlife.utils.BottomNavManager
 import com.example.clearlife.utils.TopBarManager
+import com.example.clearlife.features.stats.StatisticsActivity
+import com.example.clearlife.ui.theme.ClearLifeTheme
 import com.example.clearlife.features.notifications.NotificationsActivity
 import com.example.clearlife.features.profile.ProfileActivity
-import com.example.clearlife.features.stats.StatisticsActivity
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.example.clearlife.features.social.FriendsScreen
 
@@ -49,7 +50,9 @@ class FriendsActivity : AppCompatActivity() {
         val composeContainer = findViewById<ComposeView>(R.id.composeContainer)
 
         composeContainer.setContent {
-            FriendsScreen(viewModel = viewModel)
+            ClearLifeTheme {
+                FriendsScreen(viewModel = viewModel)
+            }
         }
     }
 

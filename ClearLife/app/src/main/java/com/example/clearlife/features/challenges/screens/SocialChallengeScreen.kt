@@ -32,31 +32,6 @@ data class SocialAppItem(
 )
 
 @Composable
-private fun appBackgroundColor() =
-    if (isSystemInDarkTheme()) Color(0xFF0F172A)
-    else Color(0xFFF4F8F6)
-
-@Composable
-private fun appCardColor() =
-    if (isSystemInDarkTheme()) Color(0xFF1E293B)
-    else Color.White
-
-@Composable
-private fun appTextPrimary() =
-    if (isSystemInDarkTheme()) Color(0xFFF8FAFC)
-    else Color(0xFF111827)
-
-@Composable
-private fun appTextSecondary() =
-    if (isSystemInDarkTheme()) Color(0xFFCBD5E1)
-    else Color(0xFF6B7280)
-
-@Composable
-private fun appPackageColor() =
-    if (isSystemInDarkTheme()) Color(0xFF94A3B8)
-    else Color(0xFF9CA3AF)
-
-@Composable
 fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
 
     val context = LocalContext.current
@@ -181,7 +156,7 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(appBackgroundColor())
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -192,7 +167,7 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
         Text(
             text = "Social Media",
             style = MaterialTheme.typography.headlineMedium,
-            color = appTextPrimary()
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(34.dp))
@@ -201,7 +176,7 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(
-                containerColor = appCardColor()
+                containerColor = MaterialTheme.colorScheme.surface
             ),
             elevation = CardDefaults.cardElevation(
                 defaultElevation = 4.dp
@@ -218,14 +193,14 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
                 Text(
                     text = "Stay Focused",
                     style = MaterialTheme.typography.headlineSmall,
-                    color = appTextPrimary()
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
                     text = "\"Take back your attention.\"",
-                    color = appTextSecondary(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium
                 )
 
@@ -239,14 +214,14 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
                         secondiPuliti
                     ),
                     style = MaterialTheme.typography.displaySmall,
-                    color = Color(0xFF2563EB)
+                    color = MaterialTheme.colorScheme.secondary
                 )
 
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
                     text = "DAYS   HRS   MINS   SECS",
-                    color = appTextSecondary(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
 
@@ -278,7 +253,7 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(18.dp),
             colors = CardDefaults.cardColors(
-                containerColor = appCardColor()
+                containerColor = MaterialTheme.colorScheme.surface
             ),
             elevation = CardDefaults.cardElevation(
                 defaultElevation = 2.dp
@@ -297,12 +272,12 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
                     Text(
                         text = "Blocco attivo",
                         style = MaterialTheme.typography.titleMedium,
-                        color = appTextPrimary()
+                        color = MaterialTheme.colorScheme.onSurface
                     )
 
                     Text(
                         text = "Quando lo attivi parte il conteggio. Quando lo disattivi registri una ricaduta.",
-                        color = appTextSecondary()
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -423,7 +398,7 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
 
         Text(
             text = "App selezionate: ${appSelezionate.size}",
-            color = Color(0xFF6D55B3)
+            color = MaterialTheme.colorScheme.primary
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -454,7 +429,7 @@ private fun SocialAppRow(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
-            containerColor = appCardColor()
+            containerColor = MaterialTheme.colorScheme.surface
         ),
         elevation = CardDefaults.cardElevation(
             defaultElevation = 2.dp
@@ -488,12 +463,12 @@ private fun SocialAppRow(
                 Text(
                     text = app.nome,
                     style = MaterialTheme.typography.titleMedium,
-                    color = appTextPrimary()
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Text(
                     text = app.packageName,
-                    color = appPackageColor(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
             }

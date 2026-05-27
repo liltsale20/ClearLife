@@ -22,22 +22,6 @@ import kotlinx.coroutines.delay
 import java.util.concurrent.TimeUnit
 
 @Composable
-private fun appBackgroundColor() =
-    if (isSystemInDarkTheme()) Color(0xFF0F172A) else Color(0xFFF4F8F6)
-
-@Composable
-private fun appCardColor() =
-    if (isSystemInDarkTheme()) Color(0xFF1E293B) else Color.White
-
-@Composable
-private fun appTextPrimary() =
-    if (isSystemInDarkTheme()) Color(0xFFF8FAFC) else Color(0xFF111827)
-
-@Composable
-private fun appTextSecondary() =
-    if (isSystemInDarkTheme()) Color(0xFFCBD5E1) else Color(0xFF6B7280)
-
-@Composable
 fun FumoChallengeScreen(viewModel: ChallengeViewModel) {
 
     val sfida = viewModel.fumoChallenge.observeAsState().value
@@ -68,10 +52,6 @@ fun FumoChallengeScreen(viewModel: ChallengeViewModel) {
     val secondiPuliti = TimeUnit.MILLISECONDS.toSeconds(differenzaMillis).toInt() % 60
     val soldiRisparmiati = giorniPuliti * (sfida?.spesaGiornalieraFumo ?: 0.0)
     val sigaretteEvitate = giorniPuliti * (sfida?.sigaretteGiornaliereFumo ?: 0)
-
-    // RIMOSSI I LaunchedEffect DI AGGIORNAMENTO:
-    // Ora il calcolo e il salvataggio avvengono automaticamente nel Repository 
-    // non appena l'utente apre l'app (Home o Statistiche).
 
     if (primoAccesso) {
         FumoSetupContent(
@@ -276,7 +256,7 @@ private fun FumoSetupContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(appBackgroundColor())
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(22.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -293,13 +273,13 @@ private fun FumoSetupContent(
         Text(
             text = "Sfida Fumo",
             style = MaterialTheme.typography.headlineMedium,
-            color = appTextPrimary()
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Text(
             text = "Imposta le tue abitudini per iniziare il tuo percorso.",
             style = MaterialTheme.typography.bodyMedium,
-            color = appTextSecondary()
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Spacer(modifier = Modifier.height(28.dp))
@@ -307,7 +287,7 @@ private fun FumoSetupContent(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = appCardColor()),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
@@ -383,7 +363,7 @@ private fun FumoProgressContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(appBackgroundColor())
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -393,7 +373,7 @@ private fun FumoProgressContent(
         Text(
             text = "Fumo",
             style = MaterialTheme.typography.headlineMedium,
-            color = appTextPrimary()
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(34.dp))
@@ -401,7 +381,7 @@ private fun FumoProgressContent(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = appCardColor()),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
             Column(
@@ -413,14 +393,14 @@ private fun FumoProgressContent(
                 Text(
                     text = "Stay Strong",
                     style = MaterialTheme.typography.headlineSmall,
-                    color = appTextPrimary()
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
                     text = "\"Respira aria pulita.\"",
-                    color = appTextSecondary(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium
                 )
 
@@ -434,14 +414,14 @@ private fun FumoProgressContent(
                         secondiPuliti
                     ),
                     style = MaterialTheme.typography.displaySmall,
-                    color = Color(0xFF2563EB)
+                    color = MaterialTheme.colorScheme.secondary
                 )
 
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
                     text = "DAYS   HRS   MINS   SECS",
-                    color = appTextSecondary(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
             }

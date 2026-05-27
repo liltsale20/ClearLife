@@ -20,26 +20,6 @@ import com.example.clearlife.R
 import com.example.clearlife.data.model.AppNotification
 
 @Composable
-private fun appCardColor() =
-    if (isSystemInDarkTheme()) Color(0xFF1E293B) else Color.White
-
-@Composable
-private fun appTextPrimary() =
-    if (isSystemInDarkTheme()) Color(0xFFF8FAFC) else Color(0xFF111827)
-
-@Composable
-private fun appTextSecondary() =
-    if (isSystemInDarkTheme()) Color(0xFFCBD5E1) else Color(0xFF6B7280)
-
-@Composable
-private fun appContainerColor() =
-    if (isSystemInDarkTheme()) Color(0xFF172554) else Color(0xFFEAF6FF)
-
-@Composable
-private fun appButtonUnselected() =
-    if (isSystemInDarkTheme()) Color(0xFF334155) else Color.White
-
-@Composable
 fun MedaglieObiettivi(
     notifiche: List<AppNotification>
 ) {
@@ -54,11 +34,13 @@ fun MedaglieObiettivi(
                 it.id.contains("goal_${sfidaSelezionata}_")
     }
 
+    val containerColor = if (isSystemInDarkTheme()) Color(0xFF172554) else Color(0xFFEAF6FF)
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(
-            containerColor = appContainerColor()
+            containerColor = containerColor
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
@@ -67,7 +49,7 @@ fun MedaglieObiettivi(
             Text(
                 text = "TUTTI I PREMI",
                 style = MaterialTheme.typography.titleLarge,
-                color = appTextPrimary()
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -125,7 +107,7 @@ fun MedaglieObiettivi(
                 ) {
                     Text(
                         text = "Non ci sono medaglie per questa sfida",
-                        color = appTextSecondary()
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -172,7 +154,7 @@ private fun SfidaButton(
                 if (selezionata)
                     Color(0xFFD9F99D)
                 else
-                    appButtonUnselected(),
+                    MaterialTheme.colorScheme.outline,
 
             contentColor =
                 if (isSystemInDarkTheme())
@@ -212,7 +194,7 @@ private fun MedagliaItem(
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                color = appCardColor(),
+                color = MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(16.dp)
             )
             .padding(6.dp),
@@ -239,7 +221,7 @@ private fun MedagliaItem(
                 text = "$soglia giorni",
                 color =
                     if (raggiunto)
-                        appTextPrimary()
+                        MaterialTheme.colorScheme.onSurface
                     else
                         if (isSystemInDarkTheme())
                             Color(0xFF64748B)

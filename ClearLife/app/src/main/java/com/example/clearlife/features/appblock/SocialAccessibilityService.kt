@@ -49,12 +49,10 @@ class SocialAccessibilityService : AccessibilityService() {
             val azzardoPrefs = getSharedPreferences("azzardo_block", Context.MODE_PRIVATE)
 
             val socialBloccoAttivo = socialPrefs.getBoolean("bloccoAttivo", false)
-            val socialAppBloccate =
-                socialPrefs.getStringSet("appBloccate", emptySet()) ?: emptySet()
+            val socialAppBloccate = socialPrefs.getStringSet("appBloccate", emptySet()) ?: emptySet()
 
             val azzardoBloccoAttivo = azzardoPrefs.getBoolean("bloccoAttivo", false)
-            val azzardoAppBloccate =
-                azzardoPrefs.getStringSet("appBloccate", emptySet()) ?: emptySet()
+            val azzardoAppBloccate = azzardoPrefs.getStringSet("appBloccate", emptySet()) ?: emptySet()
 
             Log.d("SOCIAL_SERVICE", "Social attivo: $socialBloccoAttivo")
             Log.d("SOCIAL_SERVICE", "Social app bloccate: $socialAppBloccate")

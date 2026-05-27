@@ -59,7 +59,7 @@ class ProfileActivity : AppCompatActivity() {
         ActivityResultContracts.GetContent()
     ) { uri ->
         uri?.let {
-            viewModel.caricaFotoProfilo(it)
+            viewModel.caricaFotoProfilo(this, it)
         }
     }
 

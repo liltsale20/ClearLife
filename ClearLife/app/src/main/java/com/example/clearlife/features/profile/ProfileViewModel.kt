@@ -58,11 +58,13 @@ class ProfileViewModel : ViewModel() {
         listenerProfilo = null
     }
 
-    fun caricaFotoProfilo(uri: Uri) {
+    fun caricaFotoProfilo(context: Context, uri: Uri) {
         val user = authRepository.getCurrentUser() ?: return
-
+    
         _isLoading.value = true
+    
         userRepository.caricaFotoProfilo(
+            context = context,
             uid = user.uid,
             imageUri = uri,
             onSuccess = {

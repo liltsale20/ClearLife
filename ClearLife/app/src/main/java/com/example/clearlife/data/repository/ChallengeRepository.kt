@@ -34,6 +34,8 @@ class ChallengeRepository {
     }
 
 
+    //NON PIU UTILIZZATA
+    /*
     fun creaSfidaSeNonEsiste(
         tipoSfida: String,
         onSuccess: () -> Unit,
@@ -178,6 +180,7 @@ class ChallengeRepository {
                 onError("Errore controllo sfida: ${errore.message}")
             }
     }
+     */
 
 
 
@@ -206,6 +209,9 @@ class ChallengeRepository {
             .document("alcol")
             .set(
                 mapOf(
+                    "id" to "alcol",
+                    "userId" to user.uid,
+                    "tipoSfida" to "ALCOL",
                     "spesaGiornalieraAlcol" to spesaGiornaliera,
                     "litriGiornalieriAlcol" to litriGiornalieri,
                     "primoAccesso" to false,
@@ -360,6 +366,9 @@ class ChallengeRepository {
             .document("fumo")
             .set(
                 mapOf(
+                    "id" to "fumo",
+                    "userId" to user.uid,
+                    "tipoSfida" to "FUMO",
                     "spesaGiornalieraFumo" to spesaGiornaliera,
                     "sigaretteGiornaliereFumo" to sigaretteGiornaliere,
                     "primoAccesso" to false,
@@ -510,12 +519,18 @@ class ChallengeRepository {
             .document("azzardo")
             .set(
                 mapOf(
+                    "id" to "azzardo",
+                    "userId" to user.uid,
+                    "tipoSfida" to "AZZARDO",
                     "spesaGiornalieraAzzardo" to spesaGiornaliera,
                     "primoAccesso" to false,
                     "dataInizio" to Timestamp.now(),
                     "ultimoAggiornamento" to Timestamp.now(),
                     "giorniPuliti" to 0,
-                    "soldiRisparmiati" to 0.0
+                    "soldiRisparmiati" to 0.0,
+                    "appBloccate" to emptyList<String>(),
+                    "bloccoAttivo" to false,
+                    "tentativiBloccati" to 0
                 ),
                 SetOptions.merge()
             )
@@ -668,36 +683,28 @@ class ChallengeRepository {
     ) {
         val user = auth.currentUser ?: return onError("Utente non autenticato")
 
-        val ref = db.collection("users")
+        db.collection("users")
             .document(user.uid)
             .collection("challenges")
             .document("social")
-
-        ref.get()
-            .addOnSuccessListener { document ->
-
-                val dataInizioEsiste = document.getTimestamp("dataInizio") != null
-
-                val dati = mutableMapOf<String, Any>(
+            .set(
+                mapOf(
+                    "id" to "social",
+                    "userId" to user.uid,
+                    "tipoSfida" to "SOCIAL",
+                    "primoAccesso" to false,
+                    "dataInizio" to Timestamp.now(),
                     "appBloccate" to appBloccate,
                     "bloccoAttivo" to true,
-                    "primoAccesso" to false,
+                    "giorniPuliti" to 0,
+                    "tentativiBloccati" to 0,
                     "ultimoAggiornamento" to Timestamp.now()
-                )
-
-                if (!dataInizioEsiste) {
-                    dati["dataInizio"] = Timestamp.now()
-                    dati["giorniPuliti"] = 0
-                }
-
-                ref.set(dati, SetOptions.merge())
-                    .addOnSuccessListener { onSuccess() }
-                    .addOnFailureListener { errore ->
-                        onError("Errore attivazione social: ${errore.message}")
-                    }
-            }
+                ),
+                SetOptions.merge()
+            )
+            .addOnSuccessListener { onSuccess() }
             .addOnFailureListener { errore ->
-                onError("Errore lettura social: ${errore.message}")
+                onError("Errore attivazione sfida social: ${errore.message}")
             }
     }
 

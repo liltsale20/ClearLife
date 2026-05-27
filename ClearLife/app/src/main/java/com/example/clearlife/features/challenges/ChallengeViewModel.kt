@@ -34,6 +34,8 @@ class ChallengeViewModel : ViewModel() {
         _tipoSfida.value = tipo
     }
 
+    //NON PIU UTILIZZATA
+    /*
     fun creaSfida(tipoSfida: String) {
         _errorMessage.value = "Sto provando a creare/controllare: $tipoSfida"
 
@@ -47,6 +49,7 @@ class ChallengeViewModel : ViewModel() {
             }
         )
     }
+    */
 
 
     //SEZIONE ALCOL-----------------------------------------------------------------------------------------

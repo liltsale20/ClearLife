@@ -52,7 +52,9 @@ class ChallengeActivity : AppCompatActivity() {
         }
 
         viewModel.impostaSfida(tipoSfida)
-        viewModel.creaSfida(tipoSfida)
+
+        //NON PIU UTILIZZATA
+        //viewModel.creaSfida(tipoSfida)
 
 
         // QUESTO IF FA PARTIRE L'ASCOLTO DELLA SFIDA ALCOL DEL VIEW MODEL

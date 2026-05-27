@@ -4,13 +4,22 @@ import com.example.clearlife.data.model.UserProfile
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
-import com.google.firebase.storage.FirebaseStorage
 import android.net.Uri
+import com.example.clearlife.data.supabase.SupabaseClientProvider
+import com.google.firebase.firestore.SetOptions
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import kotlin.collections.mapOf
+import io.github.jan.supabase.storage.storage
+import android.util.Log
 
 class UserRepository {
 
     private val db = FirebaseFirestore.getInstance()
-    private val storage = FirebaseStorage.getInstance()
 
     fun creaProfiloSeNonEsiste(
         user: FirebaseUser,
@@ -89,28 +98,53 @@ class UserRepository {
     }
 
     fun caricaFotoProfilo(
+        context: Context,
         uid: String,
         imageUri: Uri,
-        onSuccess: (String) -> Unit,
+        onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
-        val storageRef = storage.reference.child("profile_photos/$uid.jpg")
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val inputStream = context.contentResolver.openInputStream(imageUri)
+                    ?: throw Exception("Impossibile leggere immagine")
+                val bytes = inputStream.readBytes()
+                inputStream.close()
 
-        storageRef.putFile(imageUri)
-            .addOnSuccessListener {
-                storageRef.downloadUrl.addOnSuccessListener { uri ->
-                    val url = uri.toString()
-                    aggiornaProfilo(
-                        uid = uid,
-                        dati = mapOf("fotoProfilo" to url),
-                        onSuccess = { onSuccess(url) },
-                        onError = onError
-                    )
+                val fileName = "$uid-${System.currentTimeMillis()}.jpg"
+
+                val bucket = SupabaseClientProvider.client.storage.from("profile-images")
+
+                bucket.upload(fileName, bytes) {
+                    upsert = true
+                }
+
+                val publicUrl = bucket.publicUrl(fileName)
+
+                Handler(Looper.getMainLooper()).post {
+                    db.collection("users")
+                        .document(uid)
+                        .set(
+                            mapOf(
+                                "fotoProfilo" to publicUrl
+                            ),
+                            SetOptions.merge()
+                        )
+                        .addOnSuccessListener {
+                            onSuccess()
+                        }
+                        .addOnFailureListener { errore ->
+                            onError("Errore salvataggio URL foto: ${errore.message}")
+                        }
+                }
+
+            } catch (e: Exception) {
+
+                Handler(Looper.getMainLooper()).post {
+                    onError("Errore caricamento Supabase: ${e.message}")
                 }
             }
-            .addOnFailureListener { errore ->
-                onError(errore.message ?: "Errore caricamento foto")
-            }
+        }
     }
 
     fun eliminaDatiUtente(

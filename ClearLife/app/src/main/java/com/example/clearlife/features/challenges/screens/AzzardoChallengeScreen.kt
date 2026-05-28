@@ -18,12 +18,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.example.clearlife.features.challenges.ChallengePreviewActivity
 import com.example.clearlife.features.challenges.ChallengeViewModel
 import com.example.clearlife.features.appblock.AccessibilityDisclosureDialog
 import com.example.clearlife.features.sos.SosSupportActivity
+import com.example.clearlife.utils.AccessibilityUtils
 import kotlinx.coroutines.delay
 import java.util.concurrent.TimeUnit
 
@@ -35,13 +39,63 @@ data class AzzardoAppItem(
 @Composable
 fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val sfida = viewModel.azzardoChallenge.observeAsState().value
     val primoAccesso = sfida?.primoAccesso ?: true
+
+    var isAccessibilityEnabled by remember {
+        mutableStateOf(AccessibilityUtils.isServiceEnabled(context))
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                isAccessibilityEnabled = AccessibilityUtils.isServiceEnabled(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    val appDisponibili = listOf(
+        AzzardoAppItem("Snai", "it.snai.app"),
+        AzzardoAppItem("Sisal", "it.sisal.sport"),
+        AzzardoAppItem("Bet365", "com.bet365.sportsbook"),
+        AzzardoAppItem("Eurobet", "com.nexse.mobile.bos.eurobet"),
+        AzzardoAppItem("PokerStars", "com.pyrsoftware.pokerstars"),
+        AzzardoAppItem("Lottomatica", "it.lottomatica.android"),
+        AzzardoAppItem("GoldBet", "it.goldbet.app"),
+        AzzardoAppItem("Bwin", "com.bwin.sports")
+    )
+
+    var appSelezionate by remember {
+        mutableStateOf<List<String>>(emptyList())
+    }
+
+    var bloccoAttivo by remember {
+        mutableStateOf(false)
+    }
+
+    var showDisclosure by remember { mutableStateOf(false) }
+
+    LaunchedEffect(sfida) {
+        sfida?.let {
+            appSelezionate = it.appBloccate
+            bloccoAttivo = it.bloccoAttivo
+
+            salvaBloccoAzzardoLocale(
+                context = context,
+                appBloccate = appSelezionate,
+                bloccoAttivo = bloccoAttivo
+            )
+        }
+    }
 
     var spesaGiornaliera by remember { mutableStateOf("") }
     var mostraDialogHoGiocato by remember { mutableStateOf(false) }
     var mostraModificaAbitudini by remember { mutableStateOf(false) }
-    var mostraBloccoApp by remember { mutableStateOf(false) }
 
     var soldiSpesiRicaduta by remember { mutableStateOf("") }
     var nowMillis by remember { mutableStateOf(System.currentTimeMillis()) }
@@ -73,52 +127,8 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
     val soldiRisparmiati =
         giorniPuliti * (sfida?.spesaGiornalieraAzzardo ?: 0.0)
 
-    when {
-        primoAccesso -> {
-            AzzardoSetupContent(
-                spesaGiornaliera = spesaGiornaliera,
-                onSpesaChange = { spesaGiornaliera = it },
-                onIniziaSfida = {
-                    val spesa =
-                        spesaGiornaliera.replace(",", ".").toDoubleOrNull() ?: 0.0
-
-                    viewModel.aggiornaDatiAzzardo(
-                        spesaGiornaliera = spesa
-                    )
-                }
-            )
-        }
-
-        mostraBloccoApp -> {
-            AzzardoBloccoAppContent(
-                viewModel = viewModel,
-                onBack = {
-                    mostraBloccoApp = false
-                }
-            )
-        }
-
-        else -> {
-            AzzardoProgressContent(
-                giorniPuliti = giorniPuliti,
-                orePulite = orePulite,
-                minutiPuliti = minutiPuliti,
-                secondiPuliti = secondiPuliti,
-                soldiRisparmiati = soldiRisparmiati,
-                onHoGiocatoClick = {
-                    mostraDialogHoGiocato = true
-                },
-                onModificaAbitudiniClick = {
-                    spesaGiornaliera =
-                        (sfida?.spesaGiornalieraAzzardo ?: 0.0).toString()
-
-                    mostraModificaAbitudini = true
-                },
-                onBloccaAppClick = {
-                    mostraBloccoApp = true
-                }
-            )
-        }
+    if (showDisclosure) {
+        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
     }
 
     if (mostraDialogHoGiocato) {
@@ -210,6 +220,281 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
             }
         )
     }
+
+    if (primoAccesso) {
+        AzzardoSetupContent(
+            spesaGiornaliera = spesaGiornaliera,
+            onSpesaChange = { spesaGiornaliera = it },
+            onIniziaSfida = {
+                val spesa =
+                    spesaGiornaliera.replace(",", ".").toDoubleOrNull() ?: 0.0
+
+                viewModel.aggiornaDatiAzzardo(
+                    spesaGiornaliera = spesa
+                )
+            }
+        )
+    } else {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(modifier = Modifier.height(18.dp))
+
+            Text(
+                text = "Gioco d'Azzardo",
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            Spacer(modifier = Modifier.height(34.dp))
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(30.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "Stay Strong",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = "\"Ogni giorno libero è una vittoria.\"",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Spacer(modifier = Modifier.height(30.dp))
+
+                    Text(
+                        text = "%02d : %02d : %02d : %02d".format(
+                            giorniPuliti,
+                            orePulite,
+                            minutiPuliti,
+                            secondiPuliti
+                        ),
+                        style = MaterialTheme.typography.displaySmall,
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Text(
+                        text = "DAYS   HRS   MINS   SECS",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    Text(
+                        text = "€ %.2f risparmiati".format(soldiRisparmiati),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = Color(0xFF16A34A)
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(
+                        text =
+                        if (bloccoAttivo)
+                            "Blocco attivo"
+                        else
+                            "Blocco non attivo",
+
+                        color =
+                        if (bloccoAttivo)
+                            Color(0xFF16A34A)
+                        else
+                            Color(0xFFDC2626)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(30.dp))
+
+            InformativaButton("Azzardo")
+
+            Spacer(modifier = Modifier.height(18.dp))
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Blocco attivo",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+
+                        Text(
+                            text = "Quando lo attivi parte il blocco. Quando lo disattivi le app vengono sbloccate.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    Switch(
+                        checked = bloccoAttivo,
+                        onCheckedChange = { checked ->
+                            if (checked) {
+                                if (!isAccessibilityEnabled) {
+                                    showDisclosure = true
+                                } else {
+                                    bloccoAttivo = true
+                                    salvaBloccoAzzardoLocale(
+                                        context = context,
+                                        appBloccate = appSelezionate,
+                                        bloccoAttivo = true
+                                    )
+                                    viewModel.aggiornaAppBloccateAzzardo(
+                                        appBloccate = appSelezionate,
+                                        bloccoAttivo = true
+                                    )
+                                }
+                            } else {
+                                bloccoAttivo = false
+                                salvaBloccoAzzardoLocale(
+                                    context = context,
+                                    appBloccate = appSelezionate,
+                                    bloccoAttivo = false
+                                )
+                                viewModel.aggiornaAppBloccateAzzardo(
+                                    appBloccate = appSelezionate,
+                                    bloccoAttivo = false
+                                )
+                            }
+                        }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(18.dp))
+
+            appDisponibili.forEach { app ->
+                val checked = appSelezionate.contains(app.packageName)
+
+                AzzardoAppRow(
+                    app = app,
+                    checked = checked,
+                    onCheckedChange = { isChecked ->
+                        appSelezionate = if (isChecked) {
+                            appSelezionate + app.packageName
+                        } else {
+                            appSelezionate - app.packageName
+                        }
+
+                        salvaBloccoAzzardoLocale(
+                            context = context,
+                            appBloccate = appSelezionate,
+                            bloccoAttivo = bloccoAttivo
+                        )
+
+                        viewModel.aggiornaAppBloccateAzzardo(
+                            appBloccate = appSelezionate,
+                            bloccoAttivo = bloccoAttivo
+                        )
+                    }
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+            }
+
+            Spacer(modifier = Modifier.height(22.dp))
+
+            Button(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(55.dp),
+                shape = RoundedCornerShape(14.dp),
+                onClick = {
+                    val intent = Intent(context, SosSupportActivity::class.java)
+                    intent.putExtra("tipoSfida", "AZZARDO")
+                    context.startActivity(intent)
+                }
+            ) {
+                Text("SOS SUPPORT")
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            Button(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (isAccessibilityEnabled) Color(0xFF16A34A) else MaterialTheme.colorScheme.primary
+                ),
+                onClick = {
+                    if (!isAccessibilityEnabled) {
+                        showDisclosure = true
+                    }
+                }
+            ) {
+                if (isAccessibilityEnabled) {
+                    Text("✓ Servizio Blocco Attivo")
+                } else {
+                    Text("Abilita servizio blocco app")
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            OutlinedButton(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(14.dp),
+                onClick = { mostraDialogHoGiocato = true },
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = Color(0xFFDC2626)
+                )
+            ) {
+                Text("Ho giocato")
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            TextButton(onClick = {
+                spesaGiornaliera = (sfida?.spesaGiornalieraAzzardo ?: 0.0).toString()
+                mostraModificaAbitudini = true
+            }) {
+                Text("Modifica abitudini")
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = "App selezionate: ${appSelezionate.size}",
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+        }
+    }
 }
 
 @Composable
@@ -218,12 +503,6 @@ private fun AzzardoSetupContent(
     onSpesaChange: (String) -> Unit,
     onIniziaSfida: () -> Unit
 ) {
-    var showDisclosure by remember { mutableStateOf(false) }
-
-    if (showDisclosure) {
-        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
-    }
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -260,13 +539,7 @@ private fun AzzardoSetupContent(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
         ) {
-            var showDisclosure by remember { mutableStateOf(false) }
-
-    if (showDisclosure) {
-        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
-    }
-
-    Column(modifier = Modifier.padding(18.dp)) {
+            Column(modifier = Modifier.padding(18.dp)) {
                 OutlinedTextField(
                     value = spesaGiornaliera,
                     onValueChange = onSpesaChange,
@@ -307,343 +580,6 @@ private fun AzzardoSetupContent(
         ) {
             Text("Inizia sfida")
         }
-    }
-}
-
-@Composable
-private fun AzzardoProgressContent(
-    giorniPuliti: Int,
-    orePulite: Int,
-    minutiPuliti: Int,
-    secondiPuliti: Int,
-    soldiRisparmiati: Double,
-    onHoGiocatoClick: () -> Unit,
-    onModificaAbitudiniClick: () -> Unit,
-    onBloccaAppClick: () -> Unit
-) {
-    val context = LocalContext.current
-
-    var showDisclosure by remember { mutableStateOf(false) }
-
-    if (showDisclosure) {
-        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Spacer(modifier = Modifier.height(18.dp))
-
-        Text(
-            text = "Gioco d'Azzardo",
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-
-        Spacer(modifier = Modifier.height(34.dp))
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-        ) {
-            var showDisclosure by remember { mutableStateOf(false) }
-
-    if (showDisclosure) {
-        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
-    }
-
-    Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(30.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "Stay Strong",
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = "\"Ogni giorno libero è una vittoria.\"",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Spacer(modifier = Modifier.height(30.dp))
-
-                Text(
-                    text = "%02d : %02d : %02d : %02d".format(
-                        giorniPuliti,
-                        orePulite,
-                        minutiPuliti,
-                        secondiPuliti
-                    ),
-                    style = MaterialTheme.typography.displaySmall,
-                    color = MaterialTheme.colorScheme.secondary
-                )
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                Text(
-                    text = "DAYS   HRS   MINS   SECS",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall
-                )
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                Text(
-                    text = "€ %.2f risparmiati".format(soldiRisparmiati),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = Color(0xFF16A34A)
-                )
-            }
-        }
-        Spacer(modifier = Modifier.height(14.dp))
-
-        InformativaButton("Azzardo")
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        Button(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(55.dp),
-            shape = RoundedCornerShape(14.dp),
-            onClick = {
-                val intent = Intent(context, SosSupportActivity::class.java)
-                intent.putExtra("tipoSfida", "AZZARDO")
-                context.startActivity(intent)
-            }
-        ) {
-            Text("SOS SUPPORT")
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        OutlinedButton(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp),
-            shape = RoundedCornerShape(14.dp),
-            onClick = onHoGiocatoClick,
-            colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = Color(0xFFDC2626)
-            )
-        ) {
-            Text("Ho giocato")
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        Button(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp),
-            shape = RoundedCornerShape(14.dp),
-            onClick = onBloccaAppClick
-        ) {
-            Text("Blocca app")
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        TextButton(onClick = onModificaAbitudiniClick) {
-            Text("Modifica abitudini")
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-    }
-}
-
-@Composable
-private fun AzzardoBloccoAppContent(
-    viewModel: ChallengeViewModel,
-    onBack: () -> Unit
-) {
-    val context = LocalContext.current
-    val sfida = viewModel.azzardoChallenge.observeAsState().value
-
-    val appDisponibili = listOf(
-        AzzardoAppItem("Snai", "it.snai.app"),
-        AzzardoAppItem("Sisal", "it.sisal.sport"),
-        AzzardoAppItem("Bet365", "com.bet365.sportsbook"),
-        AzzardoAppItem("Eurobet", "com.nexse.mobile.bos.eurobet"),
-        AzzardoAppItem("PokerStars", "com.pyrsoftware.pokerstars"),
-        AzzardoAppItem("Lottomatica", "it.lottomatica.android"),
-        AzzardoAppItem("GoldBet", "it.goldbet.app"),
-        AzzardoAppItem("Bwin", "com.bwin.sports")
-    )
-
-    var appSelezionate by remember {
-        mutableStateOf<List<String>>(emptyList())
-    }
-
-    var bloccoAttivo by remember {
-        mutableStateOf(false)
-    }
-
-    LaunchedEffect(sfida) {
-        sfida?.let {
-            appSelezionate = it.appBloccate
-            bloccoAttivo = it.bloccoAttivo
-
-            salvaBloccoAzzardoLocale(
-                context = context,
-                appBloccate = appSelezionate,
-                bloccoAttivo = bloccoAttivo
-            )
-        }
-    }
-
-    var showDisclosure by remember { mutableStateOf(false) }
-
-    if (showDisclosure) {
-        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState())
-            .padding(22.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        TextButton(
-            modifier = Modifier.align(Alignment.Start),
-            onClick = onBack
-        ) {
-            Text("← Torna alla sfida")
-        }
-
-        Spacer(Modifier.height(8.dp))
-
-        Text(
-            text = "🎰 Blocca app di gioco",
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-
-        Spacer(Modifier.height(8.dp))
-
-        Text(
-            text = "Scegli le app di scommesse e gioco d'azzardo che vuoi bloccare.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        Spacer(Modifier.height(24.dp))
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                var showDisclosure by remember { mutableStateOf(false) }
-
-    if (showDisclosure) {
-        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
-    }
-
-    Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Blocco attivo",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-
-                    Text(
-                        text = "Se attivo, le app selezionate verranno bloccate.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                Switch(
-                    checked = bloccoAttivo,
-                    onCheckedChange = { checked ->
-                        bloccoAttivo = checked
-
-                        salvaBloccoAzzardoLocale(
-                            context = context,
-                            appBloccate = appSelezionate,
-                            bloccoAttivo = bloccoAttivo
-                        )
-
-                        viewModel.aggiornaAppBloccateAzzardo(
-                            appBloccate = appSelezionate,
-                            bloccoAttivo = bloccoAttivo
-                        )
-                    }
-                )
-            }
-        }
-
-        Spacer(Modifier.height(18.dp))
-
-        appDisponibili.forEach { app ->
-            val checked = appSelezionate.contains(app.packageName)
-
-            AzzardoAppRow(
-                app = app,
-                checked = checked,
-                onCheckedChange = { isChecked ->
-                    appSelezionate = if (isChecked) {
-                        appSelezionate + app.packageName
-                    } else {
-                        appSelezionate - app.packageName
-                    }
-
-                    salvaBloccoAzzardoLocale(
-                        context = context,
-                        appBloccate = appSelezionate,
-                        bloccoAttivo = bloccoAttivo
-                    )
-
-                    viewModel.aggiornaAppBloccateAzzardo(
-                        appBloccate = appSelezionate,
-                        bloccoAttivo = bloccoAttivo
-                    )
-                }
-            )
-
-            Spacer(Modifier.height(10.dp))
-        }
-
-        Spacer(Modifier.height(22.dp))
-
-        Button(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(54.dp),
-            shape = RoundedCornerShape(16.dp),
-            onClick = {
-                showDisclosure = true
-            }
-        ) {
-            Text("Abilita servizio blocco app")
-        }
-
-        Spacer(Modifier.height(12.dp))
-
-        Text(
-            text = "App selezionate: ${appSelezionate.size}",
-            color = MaterialTheme.colorScheme.primary
-        )
     }
 }
 
@@ -693,13 +629,7 @@ private fun AzzardoAppRow(
 
             Spacer(Modifier.width(14.dp))
 
-            var showDisclosure by remember { mutableStateOf(false) }
-
-    if (showDisclosure) {
-        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
-    }
-
-    Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = app.nome,
                     style = MaterialTheme.typography.titleMedium,

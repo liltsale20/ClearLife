@@ -18,12 +18,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.example.clearlife.features.challenges.ChallengePreviewActivity
 import com.example.clearlife.features.challenges.ChallengeViewModel
 import com.example.clearlife.features.appblock.AccessibilityDisclosureDialog
 import com.example.clearlife.features.sos.SosSupportActivity
+import com.example.clearlife.utils.AccessibilityUtils
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.delay
 
@@ -36,7 +40,30 @@ data class SocialAppItem(
 fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
 
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val sfida = viewModel.socialChallenge.observeAsState().value
+
+    var isAccessibilityEnabled by remember {
+        mutableStateOf(AccessibilityUtils.isServiceEnabled(context))
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                isAccessibilityEnabled = AccessibilityUtils.isServiceEnabled(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    var showDisclosure by remember { mutableStateOf(false) }
+
+    if (showDisclosure) {
+        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
+    }
 
     val appDisponibili = listOf(
         SocialAppItem("WhatsApp", "com.whatsapp"),
@@ -154,12 +181,6 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
         )
     }
 
-    var showDisclosure by remember { mutableStateOf(false) }
-
-    if (showDisclosure) {
-        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
-    }
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -190,13 +211,7 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
             )
         ) {
 
-            var showDisclosure by remember { mutableStateOf(false) }
-
-    if (showDisclosure) {
-        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
-    }
-
-    Column(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(30.dp),
@@ -280,13 +295,7 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
 
-                var showDisclosure by remember { mutableStateOf(false) }
-
-    if (showDisclosure) {
-        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
-    }
-
-    Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = Modifier.weight(1f)) {
 
                     Text(
                         text = "Blocco attivo",
@@ -303,21 +312,20 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
                 Switch(
                     checked = bloccoAttivo,
                     onCheckedChange = { checked ->
-
                         if (checked) {
-
-                            bloccoAttivo = true
-
-                            salvaBloccoLocale(
-                                context = context,
-                                appBloccate = appSelezionate,
+                            if (!isAccessibilityEnabled) {
+                                showDisclosure = true
+                            } else {
                                 bloccoAttivo = true
-                            )
-
-                            viewModel.attivaSfidaSocial(
-                                appBloccate = appSelezionate
-                            )
-
+                                salvaBloccoLocale(
+                                    context = context,
+                                    appBloccate = appSelezionate,
+                                    bloccoAttivo = true
+                                )
+                                viewModel.attivaSfidaSocial(
+                                    appBloccate = appSelezionate
+                                )
+                            }
                         } else {
                             mostraDialogDisattiva = true
                         }
@@ -387,11 +395,20 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
                 .fillMaxWidth()
                 .height(54.dp),
             shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (isAccessibilityEnabled) Color(0xFF16A34A) else MaterialTheme.colorScheme.primary
+            ),
             onClick = {
-                showDisclosure = true
+                if (!isAccessibilityEnabled) {
+                    showDisclosure = true
+                }
             }
         ) {
-            Text("Abilita servizio blocco app")
+            if (isAccessibilityEnabled) {
+                Text("✓ Servizio Blocco Attivo")
+            } else {
+                Text("Abilita servizio blocco app")
+            }
         }
 
         Spacer(modifier = Modifier.height(14.dp))
@@ -475,13 +492,7 @@ private fun SocialAppRow(
 
             Spacer(Modifier.width(14.dp))
 
-            var showDisclosure by remember { mutableStateOf(false) }
-
-    if (showDisclosure) {
-        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
-    }
-
-    Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.weight(1f)) {
 
                 Text(
                     text = app.nome,

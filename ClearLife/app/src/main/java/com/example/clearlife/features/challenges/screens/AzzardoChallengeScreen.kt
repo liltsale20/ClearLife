@@ -306,36 +306,72 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
                     )
 
                     Spacer(modifier = Modifier.height(20.dp))
-
-                    Text(
-                        text = "€ %.2f risparmiati".format(soldiRisparmiati),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = Color(0xFF16A34A)
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Text(
-                        text =
-                        if (bloccoAttivo)
-                            "Blocco attivo"
-                        else
-                            "Blocco non attivo",
-
-                        color =
-                        if (bloccoAttivo)
-                            Color(0xFF16A34A)
-                        else
-                            Color(0xFFDC2626)
-                    )
                 }
             }
 
-            Spacer(modifier = Modifier.height(30.dp))
-
-            InformativaButton("Azzardo")
-
             Spacer(modifier = Modifier.height(18.dp))
+
+            Button(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(55.dp),
+                shape = RoundedCornerShape(14.dp),
+                onClick = {
+                    val intent = Intent(context, SosSupportActivity::class.java)
+                    intent.putExtra("tipoSfida", "AZZARDO")
+                    context.startActivity(intent)
+                }
+            ) {
+                Text("SOS SUPPORT")
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            OutlinedButton(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(14.dp),
+                onClick = { mostraDialogHoGiocato = true },
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = Color(0xFFDC2626)
+                )
+            ) {
+                Text("Ho giocato")
+            }
+            Spacer(modifier = Modifier.height(14.dp))
+
+            TextButton(onClick = {
+                spesaGiornaliera = (sfida?.spesaGiornalieraAzzardo ?: 0.0).toString()
+                mostraModificaAbitudini = true
+            }) {
+                Text("Modifica abitudini")
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            Button(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (isAccessibilityEnabled) Color(0xFF16A34A) else MaterialTheme.colorScheme.primary
+                ),
+                onClick = {
+                    if (!isAccessibilityEnabled) {
+                        showDisclosure = true
+                    }
+                }
+            ) {
+                if (isAccessibilityEnabled) {
+                    Text("✓ Servizio Blocco Attivo")
+                } else {
+                    Text("Abilita servizio blocco app")
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -428,69 +464,6 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
                 Spacer(modifier = Modifier.height(10.dp))
             }
 
-            Spacer(modifier = Modifier.height(22.dp))
-
-            Button(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(55.dp),
-                shape = RoundedCornerShape(14.dp),
-                onClick = {
-                    val intent = Intent(context, SosSupportActivity::class.java)
-                    intent.putExtra("tipoSfida", "AZZARDO")
-                    context.startActivity(intent)
-                }
-            ) {
-                Text("SOS SUPPORT")
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Button(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(54.dp),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isAccessibilityEnabled) Color(0xFF16A34A) else MaterialTheme.colorScheme.primary
-                ),
-                onClick = {
-                    if (!isAccessibilityEnabled) {
-                        showDisclosure = true
-                    }
-                }
-            ) {
-                if (isAccessibilityEnabled) {
-                    Text("✓ Servizio Blocco Attivo")
-                } else {
-                    Text("Abilita servizio blocco app")
-                }
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            OutlinedButton(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(14.dp),
-                onClick = { mostraDialogHoGiocato = true },
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = Color(0xFFDC2626)
-                )
-            ) {
-                Text("Ho giocato")
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            TextButton(onClick = {
-                spesaGiornaliera = (sfida?.spesaGiornalieraAzzardo ?: 0.0).toString()
-                mostraModificaAbitudini = true
-            }) {
-                Text("Modifica abitudini")
-            }
-
             Spacer(modifier = Modifier.height(12.dp))
 
             Text(
@@ -499,6 +472,10 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
             )
 
             Spacer(modifier = Modifier.height(24.dp))
+
+            InformativaButton("Azzardo")
+
+            Spacer(modifier = Modifier.height(22.dp))
         }
     }
 }

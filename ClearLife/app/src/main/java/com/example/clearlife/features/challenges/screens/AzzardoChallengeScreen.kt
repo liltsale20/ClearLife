@@ -80,15 +80,21 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
 
     var showDisclosure by remember { mutableStateOf(false) }
 
-    LaunchedEffect(sfida) {
+    // Sincronizza lo stato locale con i dati della sfida e valida rispetto all'accessibilità
+    LaunchedEffect(sfida, isAccessibilityEnabled) {
         sfida?.let {
             appSelezionate = it.appBloccate
-            bloccoAttivo = it.bloccoAttivo
+            val statoValidato = it.bloccoAttivo && isAccessibilityEnabled
+            bloccoAttivo = statoValidato
+
+            if (it.bloccoAttivo && !isAccessibilityEnabled) {
+                viewModel.aggiornaAppBloccateAzzardo(it.appBloccate, false)
+            }
 
             salvaBloccoAzzardoLocale(
                 context = context,
                 appBloccate = appSelezionate,
-                bloccoAttivo = bloccoAttivo
+                bloccoAttivo = statoValidato
             )
         }
     }

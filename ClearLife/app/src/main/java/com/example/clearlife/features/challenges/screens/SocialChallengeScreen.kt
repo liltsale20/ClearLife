@@ -84,13 +84,8 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
         mutableStateOf(false)
     }
 
-    var mostraDialogDisattiva by remember {
-        mutableStateOf(false)
-    }
-
-    var nowMillis by remember {
-        mutableStateOf(System.currentTimeMillis())
-    }
+    var mostraDialogDisattiva by remember { mutableStateOf(false) }
+    var nowMillis by remember { mutableStateOf(System.currentTimeMillis()) }
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -99,15 +94,21 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
         }
     }
 
-    LaunchedEffect(sfida) {
+    // Sincronizza lo stato locale con i dati della sfida e valida rispetto all'accessibilità
+    LaunchedEffect(sfida, isAccessibilityEnabled) {
         sfida?.let {
             appSelezionate = it.appBloccate
-            bloccoAttivo = it.bloccoAttivo
+            val statoValidato = it.bloccoAttivo && isAccessibilityEnabled
+            bloccoAttivo = statoValidato
+
+            if (it.bloccoAttivo && !isAccessibilityEnabled) {
+                viewModel.aggiornaAppBloccateSocial(it.appBloccate)
+            }
 
             salvaBloccoLocale(
                 context = context,
                 appBloccate = appSelezionate,
-                bloccoAttivo = bloccoAttivo
+                bloccoAttivo = statoValidato
             )
         }
     }

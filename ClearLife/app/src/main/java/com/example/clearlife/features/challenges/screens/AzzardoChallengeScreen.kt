@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.example.clearlife.features.challenges.ChallengePreviewActivity
 import com.example.clearlife.features.challenges.ChallengeViewModel
+import com.example.clearlife.features.appblock.AccessibilityDisclosureDialog
 import com.example.clearlife.features.sos.SosSupportActivity
 import kotlinx.coroutines.delay
 import java.util.concurrent.TimeUnit
@@ -217,6 +218,12 @@ private fun AzzardoSetupContent(
     onSpesaChange: (String) -> Unit,
     onIniziaSfida: () -> Unit
 ) {
+    var showDisclosure by remember { mutableStateOf(false) }
+
+    if (showDisclosure) {
+        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -253,7 +260,13 @@ private fun AzzardoSetupContent(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
         ) {
-            Column(modifier = Modifier.padding(18.dp)) {
+            var showDisclosure by remember { mutableStateOf(false) }
+
+    if (showDisclosure) {
+        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
+    }
+
+    Column(modifier = Modifier.padding(18.dp)) {
                 OutlinedTextField(
                     value = spesaGiornaliera,
                     onValueChange = onSpesaChange,
@@ -310,6 +323,12 @@ private fun AzzardoProgressContent(
 ) {
     val context = LocalContext.current
 
+    var showDisclosure by remember { mutableStateOf(false) }
+
+    if (showDisclosure) {
+        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -334,7 +353,13 @@ private fun AzzardoProgressContent(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
-            Column(
+            var showDisclosure by remember { mutableStateOf(false) }
+
+    if (showDisclosure) {
+        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
+    }
+
+    Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(30.dp),
@@ -480,6 +505,12 @@ private fun AzzardoBloccoAppContent(
         }
     }
 
+    var showDisclosure by remember { mutableStateOf(false) }
+
+    if (showDisclosure) {
+        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -523,7 +554,13 @@ private fun AzzardoBloccoAppContent(
                     .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+                var showDisclosure by remember { mutableStateOf(false) }
+
+    if (showDisclosure) {
+        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
+    }
+
+    Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Blocco attivo",
                         style = MaterialTheme.typography.titleMedium,
@@ -595,9 +632,7 @@ private fun AzzardoBloccoAppContent(
                 .height(54.dp),
             shape = RoundedCornerShape(16.dp),
             onClick = {
-                context.startActivity(
-                    Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                )
+                showDisclosure = true
             }
         ) {
             Text("Abilita servizio blocco app")
@@ -658,7 +693,13 @@ private fun AzzardoAppRow(
 
             Spacer(Modifier.width(14.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
+            var showDisclosure by remember { mutableStateOf(false) }
+
+    if (showDisclosure) {
+        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
+    }
+
+    Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = app.nome,
                     style = MaterialTheme.typography.titleMedium,

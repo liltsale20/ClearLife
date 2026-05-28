@@ -6,6 +6,7 @@ import android.content.Intent
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import com.example.clearlife.data.repository.ChallengeRepository
+import java.util.Collections.emptySet
 
 class SocialAccessibilityService : AccessibilityService() {
 
@@ -44,6 +45,13 @@ class SocialAccessibilityService : AccessibilityService() {
             val packageName = event.packageName?.toString() ?: return
 
             Log.d("SOCIAL_SERVICE", "Package aperto: $packageName")
+
+            // Verifica consenso (Compliance Play Store)
+            val consentPrefs = getSharedPreferences("accessibility_consent", Context.MODE_PRIVATE)
+            if (!consentPrefs.getBoolean("user_consented", false)) {
+                Log.w("SOCIAL_SERVICE", "Consenso non trovato, blocco non eseguito")
+                return
+            }
 
             val socialPrefs = getSharedPreferences("social_block", Context.MODE_PRIVATE)
             val azzardoPrefs = getSharedPreferences("azzardo_block", Context.MODE_PRIVATE)

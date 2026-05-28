@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.example.clearlife.features.challenges.ChallengePreviewActivity
 import com.example.clearlife.features.challenges.ChallengeViewModel
+import com.example.clearlife.features.appblock.AccessibilityDisclosureDialog
 import com.example.clearlife.features.sos.SosSupportActivity
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.delay
@@ -153,6 +154,12 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
         )
     }
 
+    var showDisclosure by remember { mutableStateOf(false) }
+
+    if (showDisclosure) {
+        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -183,7 +190,13 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
             )
         ) {
 
-            Column(
+            var showDisclosure by remember { mutableStateOf(false) }
+
+    if (showDisclosure) {
+        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
+    }
+
+    Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(30.dp),
@@ -267,7 +280,13 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
 
-                Column(modifier = Modifier.weight(1f)) {
+                var showDisclosure by remember { mutableStateOf(false) }
+
+    if (showDisclosure) {
+        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
+    }
+
+    Column(modifier = Modifier.weight(1f)) {
 
                     Text(
                         text = "Blocco attivo",
@@ -369,9 +388,7 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
                 .height(54.dp),
             shape = RoundedCornerShape(14.dp),
             onClick = {
-                context.startActivity(
-                    Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                )
+                showDisclosure = true
             }
         ) {
             Text("Abilita servizio blocco app")
@@ -458,7 +475,13 @@ private fun SocialAppRow(
 
             Spacer(Modifier.width(14.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
+            var showDisclosure by remember { mutableStateOf(false) }
+
+    if (showDisclosure) {
+        AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
+    }
+
+    Column(modifier = Modifier.weight(1f)) {
 
                 Text(
                     text = app.nome,

@@ -2,6 +2,23 @@
     <string name="app_name">ClearLife</string>
 
     <string name="social_accessibility_service_description">
-        Servizio di blocco app social di ClearLife
+        ClearLife utilizza questo servizio per rilevare l\'apertura di app social o di azzardo e bloccarle se hai una sfida attiva. Non raccogliamo né condividiamo dati personali.
     </string>
+
+    <string name="accessibility_disclosure_title">Servizio di Blocco App</string>
+    <string name="accessibility_disclosure_text">
+        ClearLife utilizza il Servizio di Accessibilità Android per aiutarti a ridurre l\'uso compulsivo dello smartphone.\n\n
+        <b>Come funziona:</b>\n
+        • Rileva quando apri app di social media o gambling (es. Instagram, TikTok, app di scommesse).\n
+        • Blocca automaticamente l\'accesso se hai una sfida attiva in corso.\n
+        • Registra i tentativi di accesso per monitorare i tuoi progressi.\n\n
+        <b>Dati raccolti:</b>\n
+        • Monitoriamo esclusivamente il nome del pacchetto delle app aperte.\n
+        • Questi dati sono usati SOLO per la funzione di blocco e per le tue statistiche personali.\n
+        • <b>NON</b> leggiamo i contenuti delle app, <b>NON</b> salviamo dati personali e <b>NON</b> condividiamo nulla con terze parti.\n\n
+        Puoi disabilitare questo servizio in qualsiasi momento dalle impostazioni di sistema.
+    </string>
+    <string name="accessibility_consent_checkbox">Ho letto e acconsento all\'uso del Servizio di Accessibilità per le finalità descritte.</string>
+    <string name="accessibility_btn_enable">Continua alle impostazioni</string>
+    <string name="privacy_policy_url">https://www.clearlifeapp.it/privacy</string> <!-- Sostituire con URL reale se disponibile -->
 </resources>

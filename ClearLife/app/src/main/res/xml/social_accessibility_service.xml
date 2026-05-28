@@ -5,4 +5,5 @@
     android:notificationTimeout="100"
     android:canRetrieveWindowContent="false"
     android:accessibilityFlags="flagReportViewIds"
-    android:description="@string/social_accessibility_service_description" />
+    android:description="@string/social_accessibility_service_description"
+    android:isAccessibilityTool="false" />

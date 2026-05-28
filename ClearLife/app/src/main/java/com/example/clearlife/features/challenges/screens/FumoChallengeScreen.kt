@@ -455,7 +455,7 @@ private fun FumoProgressContent(
             shape = RoundedCornerShape(14.dp),
             onClick = onHoFumatoClick,
             colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = Color(0xFFDC2626)
+                contentColor = MaterialTheme.colorScheme.error
             )
         ) {
             Text("Ho fumato")

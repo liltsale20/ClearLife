@@ -163,8 +163,8 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
                         )
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFFDC2626),
-                        contentColor = Color.White
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
                     )
                 ) {
                     Text("Conferma")
@@ -265,9 +265,9 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
 
                     color =
                         if (bloccoAttivo)
-                            Color(0xFF16A34A)
+                            MaterialTheme.colorScheme.tertiary
                         else
-                            Color(0xFFDC2626)
+                            MaterialTheme.colorScheme.error
                 )
             }
         }
@@ -303,7 +303,7 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
                 mostraDialogDisattiva = true
             },
             colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = Color(0xFFDC2626)
+                contentColor = MaterialTheme.colorScheme.error
             )
         ) {
             Text("Ho ceduto")
@@ -317,7 +317,7 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
                 .height(54.dp),
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = if (isAccessibilityEnabled) Color(0xFF16A34A) else MaterialTheme.colorScheme.primary
+                containerColor = if (isAccessibilityEnabled) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
             ),
             onClick = {
                 if (!isAccessibilityEnabled) {

@@ -334,7 +334,7 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
                 shape = RoundedCornerShape(14.dp),
                 onClick = { mostraDialogHoGiocato = true },
                 colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = Color(0xFFDC2626)
+                    contentColor = MaterialTheme.colorScheme.error
                 )
             ) {
                 Text("Ho giocato")
@@ -356,7 +356,7 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
                     .height(54.dp),
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isAccessibilityEnabled) Color(0xFF16A34A) else MaterialTheme.colorScheme.primary
+                    containerColor = if (isAccessibilityEnabled) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
                 ),
                 onClick = {
                     if (!isAccessibilityEnabled) {

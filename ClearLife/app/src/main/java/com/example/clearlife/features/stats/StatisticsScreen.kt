@@ -32,6 +32,7 @@ import java.util.Locale
 
 private val ColorSano = Color(0xFF22C55E)
 private val ColorRicaduta = Color(0xFFEF4444)
+private val ColorProtetto = Color(0xFFF59E0B)
 
 @Composable
 fun StatisticsScreen(viewModel: StatisticsViewModel) {
@@ -143,9 +144,9 @@ private fun StatisticaSfidaCard(
 ) {
     val mappaDateStato = remember(sfida.tipoSfida, storicoAlcol, storicoFumo, storicoAzzardo) {
         when (sfida.tipoSfida) {
-            "ALCOL" -> storicoAlcol.associate { it.data to it.ricaduta }
-            "FUMO" -> storicoFumo.associate { it.data to it.ricaduta }
-            "AZZARDO" -> storicoAzzardo.associate { it.data to it.ricaduta }
+            "ALCOL" -> storicoAlcol.associate { it.data to (it.ricaduta to it.scudoUsato) }
+            "FUMO" -> storicoFumo.associate { it.data to (it.ricaduta to it.scudoUsato) }
+            "AZZARDO" -> storicoAzzardo.associate { it.data to (it.ricaduta to it.scudoUsato) }
             else -> emptyMap()
         }
     }
@@ -184,6 +185,7 @@ private fun StatisticaSfidaCard(
                     HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f))
                     StatRow("Saldo Netto Soldi", "€ %.2f".format(sfida.soldiRisparmiatiTotali - sfida.soldiPersiRicaduteTotali), fontWeight = FontWeight.Bold)
                     StatRow("Ricadute", sfida.ricaduteTotali.toString())
+                    StatRow("Scudi usati", sfida.ricaduteProtette.toString())
                 }
 
                 "FUMO" -> {
@@ -198,6 +200,7 @@ private fun StatisticaSfidaCard(
                     HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f))
                     StatRow("Saldo Netto Soldi", "€ %.2f".format(sfida.soldiRisparmiatiTotali - sfida.soldiPersiRicaduteTotali), fontWeight = FontWeight.Bold)
                     StatRow("Ricadute", sfida.ricaduteTotali.toString())
+                    StatRow("Scudi usati", sfida.ricaduteProtette.toString())
                 }
 
                 "SOCIAL" -> {
@@ -206,6 +209,7 @@ private fun StatisticaSfidaCard(
                     StatRow("Blocco attivo", if (sfida.bloccoAttivo) "Sì" else "No")
                     StatRow("Tentativi bloccati", sfida.tentativiBloccati.toString())
                     StatRow("Ricadute", sfida.ricaduteTotali.toString())
+                    StatRow("Scudi usati", sfida.ricaduteProtette.toString())
                 }
 
                 "AZZARDO" -> {
@@ -217,6 +221,7 @@ private fun StatisticaSfidaCard(
                     HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f))
                     StatRow("Saldo Netto Soldi", "€ %.2f".format(sfida.soldiRisparmiatiTotali - sfida.soldiPersiRicaduteTotali), fontWeight = FontWeight.Bold)
                     StatRow("Ricadute", sfida.ricaduteTotali.toString())
+                    StatRow("Scudi usati", sfida.ricaduteProtette.toString())
                     StatRow("App bloccate", sfida.appBloccate.size.toString())
                     StatRow("Blocco attivo", if (sfida.bloccoAttivo) "Sì" else "No")
                     StatRow("Tentativi bloccati", sfida.tentativiBloccati.toString())
@@ -356,7 +361,7 @@ private fun StatisticaSfidaCard(
 }
 
 @Composable
-private fun CalendarView(mappaDateStato: Map<String, Boolean>) {
+private fun CalendarView(mappaDateStato: Map<String, Pair<Boolean, Boolean>>) {
     var currentMonth by remember { mutableStateOf(YearMonth.now()) }
 
     val daysInMonth = currentMonth.lengthOfMonth()
@@ -433,10 +438,13 @@ private fun CalendarView(mappaDateStato: Map<String, Boolean>) {
 
                             val dataTargetStr = dataTargetObj.toString()
                             val haDati = mappaDateStato.containsKey(dataTargetStr)
-                            val haRicaduta = mappaDateStato[dataTargetStr] ?: false
+                            val info = mappaDateStato[dataTargetStr]
+                            val haRicaduta = info?.first ?: false
+                            val scudoUsato = info?.second ?: false
 
                             val backgroundColor = when {
                                 !haDati -> Color.Transparent
+                                scudoUsato -> ColorProtetto.copy(alpha = 0.85f)
                                 haRicaduta -> ColorRicaduta.copy(alpha = 0.85f)
                                 else -> ColorSano.copy(alpha = 0.85f)
                             }
@@ -502,6 +510,22 @@ private fun CalendarView(mappaDateStato: Map<String, Boolean>) {
 
                 Text(
                     text = "Ricaduta",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Spacer(modifier = Modifier.width(20.dp))
+
+                Box(
+                    modifier = Modifier
+                        .size(12.dp)
+                        .background(ColorProtetto, CircleShape)
+                )
+
+                Spacer(modifier = Modifier.width(6.dp))
+
+                Text(
+                    text = "Protetto",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

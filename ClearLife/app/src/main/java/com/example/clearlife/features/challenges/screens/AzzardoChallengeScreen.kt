@@ -25,6 +25,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.example.clearlife.features.challenges.ChallengePreviewActivity
 import com.example.clearlife.features.challenges.ChallengeViewModel
+import com.example.clearlife.features.challenges.components.ShieldStatusCard
 import com.example.clearlife.features.appblock.AccessibilityDisclosureDialog
 import com.example.clearlife.features.sos.SosSupportActivity
 import com.example.clearlife.utils.AccessibilityUtils
@@ -310,6 +311,10 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
             }
 
             Spacer(modifier = Modifier.height(18.dp))
+
+            ShieldStatusCard(giorniBuonaCondotta = sfida?.giorniBuonaCondotta ?: 0)
+
+            Spacer(modifier = Modifier.height(14.dp))
 
             Button(
                 modifier = Modifier

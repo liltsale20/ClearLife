@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.clearlife.features.challenges.ChallengePreviewActivity
 import com.example.clearlife.features.challenges.ChallengeViewModel
+import com.example.clearlife.features.challenges.components.ShieldStatusCard
 import com.example.clearlife.features.sos.SosSupportActivity
 import kotlinx.coroutines.delay
 import java.util.concurrent.TimeUnit
@@ -94,6 +95,7 @@ fun AlcolChallengeScreen(viewModel: ChallengeViewModel) {
             oreSobrie = oreSobrie,
             minutiSobri = minutiSobri,
             secondiSobri = secondiSobri,
+            giorniBuonaCondotta = sfida?.giorniBuonaCondotta ?: 0,
             onHoBevutoClick = {
                 mostraDialogHoBevuto = true
             },
@@ -366,6 +368,7 @@ private fun AlcolProgressContent(
     oreSobrie: Int,
     minutiSobri: Int,
     secondiSobri: Int,
+    giorniBuonaCondotta: Int,
     onHoBevutoClick: () -> Unit,
     onModificaAbitudiniClick: () -> Unit
 ) {
@@ -437,6 +440,10 @@ private fun AlcolProgressContent(
                 )
             }
         }
+
+        Spacer(modifier = Modifier.height(18.dp))
+
+        ShieldStatusCard(giorniBuonaCondotta = giorniBuonaCondotta)
 
         Spacer(modifier = Modifier.height(14.dp))
 

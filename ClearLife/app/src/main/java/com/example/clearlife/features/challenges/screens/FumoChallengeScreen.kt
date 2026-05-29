@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.clearlife.features.challenges.ChallengePreviewActivity
 import com.example.clearlife.features.challenges.ChallengeViewModel
+import com.example.clearlife.features.challenges.components.ShieldStatusCard
 import com.example.clearlife.features.sos.SosSupportActivity
 import kotlinx.coroutines.delay
 import java.util.concurrent.TimeUnit
@@ -78,6 +79,7 @@ fun FumoChallengeScreen(viewModel: ChallengeViewModel) {
             orePulite = orePulite,
             minutiPuliti = minutiPuliti,
             secondiPuliti = secondiPuliti,
+            giorniBuonaCondotta = sfida?.giorniBuonaCondotta ?: 0,
             onHoFumatoClick = {
                 mostraDialogHoFumato = true
             },
@@ -355,6 +357,7 @@ private fun FumoProgressContent(
     orePulite: Int,
     minutiPuliti: Int,
     secondiPuliti: Int,
+    giorniBuonaCondotta: Int,
     onHoFumatoClick: () -> Unit,
     onModificaAbitudiniClick: () -> Unit
 ) {
@@ -426,6 +429,11 @@ private fun FumoProgressContent(
                 )
             }
         }
+
+        Spacer(modifier = Modifier.height(18.dp))
+
+        ShieldStatusCard(giorniBuonaCondotta = giorniBuonaCondotta)
+
         Spacer(modifier = Modifier.height(14.dp))
 
         InformativaButton("Fumo")

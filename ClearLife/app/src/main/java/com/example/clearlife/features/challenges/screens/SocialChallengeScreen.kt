@@ -150,12 +150,15 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
                 Button(
                     onClick = {
                         mostraDialogDisattiva = false
-                        bloccoAttivo = false
+
+                        val scudoAttivo = (sfida?.giorniBuonaCondotta ?: 0) >= 3
+
+                        bloccoAttivo = scudoAttivo && isAccessibilityEnabled
 
                         salvaBloccoLocale(
                             context = context,
                             appBloccate = appSelezionate,
-                            bloccoAttivo = false
+                            bloccoAttivo = scudoAttivo && isAccessibilityEnabled
                         )
 
                         viewModel.disattivaSfidaSocialConRicaduta(

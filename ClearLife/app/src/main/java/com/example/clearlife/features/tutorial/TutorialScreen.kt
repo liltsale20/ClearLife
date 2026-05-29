@@ -65,18 +65,18 @@ fun TutorialScreen(
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             contentColor = MaterialTheme.colorScheme.onSurface,
-            topBar = { 
+            topBar = {
                 Surface(
                     color = MaterialTheme.colorScheme.background,
                     shadowElevation = 4.dp,
                     modifier = Modifier.statusBarsPadding()
                 ) {
-                    TutorialTopBar(onBellClick = { 
-                        coroutineScope.launch { pagerState.animateScrollToPage(9) } 
+                    TutorialTopBar(onBellClick = {
+                        coroutineScope.launch { pagerState.animateScrollToPage(9) }
                     })
                 }
             },
-            bottomBar = { 
+            bottomBar = {
                 Surface(
                     color = MaterialTheme.colorScheme.surface,
                     shadowElevation = 8.dp,
@@ -1085,43 +1085,123 @@ private fun MiniStat(value: String, label: String, modifier: Modifier = Modifier
 
 @Composable
 private fun ChallengeCard() {
-    ChallengeCardBase(emoji = "🚬", bgColor = Color(0xFF78909C), iconColor = Color(0xFF607D8B), title = "Fumo", subtitle = "Respira aria pulita")
+    ChallengeCardBase(
+        iconRes = R.drawable.ic_smoking_rooms,
+        panelColor = Color(0xFF2196F3),
+        title = "Fumo",
+        subtitle = "Respira aria pulita"
+    )
 }
 
 @Composable
 private fun AlcoholCard() {
-    ChallengeCardBase(emoji = "🍺", bgColor = Color(0xFFFFD54F), iconColor = Color(0xFFFFB300), title = "Alcol", subtitle = "Resta lucido ogni giorno")
+    ChallengeCardBase(
+        iconRes = R.drawable.ic_local_bar,
+        panelColor = Color(0xFFFF9800),
+        title = "Alcol",
+        subtitle = "Resta lucido ogni giorno"
+    )
 }
 
 @Composable
 private fun SocialMediaCard() {
-    ChallengeCardBase(emoji = "📱", bgColor = Color(0xFFF8BBD0), iconColor = Color(0xFFF48FB1), title = "Social Media", subtitle = "Riconnettiti con la realtà")
+    ChallengeCardBase(
+        iconRes = R.drawable.ic_phone_android,
+        panelColor = Color(0xFF9C27B0),
+        title = "Social Media",
+        subtitle = "Riconnettiti con la realtà"
+    )
 }
 
 @Composable
 private fun GamblingCard() {
-    ChallengeCardBase(emoji = "🎲", bgColor = Color(0xFF7A9475), iconColor = Color(0xFF5F7F5A), title = "Gioco d'Azzardo", subtitle = "Smetti di scommettere")
+    ChallengeCardBase(
+        iconRes = R.drawable.ic_casino,
+        panelColor = Color(0xFF4CAF50),
+        title = "Gioco d'Azzardo",
+        subtitle = "Smetti di scommettere"
+    )
 }
 
 @Composable
-private fun ChallengeCardBase(emoji: String, bgColor: Color, iconColor: Color, title: String, subtitle: String) {
-    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface), elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)) {
-        Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(modifier = Modifier.fillMaxWidth().height(96.dp).background(bgColor, RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)), contentAlignment = Alignment.Center) {
-                Surface(modifier = Modifier.size(78.dp), color = iconColor, shape = RoundedCornerShape(18.dp)) {
-                    Box(contentAlignment = Alignment.Center) { Text(emoji, style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center) }
+private fun ChallengeCardBase(
+    iconRes: Int,
+    panelColor: Color,
+    title: String,
+    subtitle: String
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(125.dp),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .width(105.dp)
+                    .fillMaxHeight()
+                    .background(panelColor),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(id = iconRes),
+                    contentDescription = title,
+                    tint = Color.White,
+                    modifier = Modifier.size(48.dp)
+                )
+            }
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .padding(start = 14.dp, top = 12.dp, end = 14.dp, bottom = 12.dp),
+                horizontalAlignment = Alignment.Start
+            ) {
+                Text(
+                    text = title,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Start
+                )
+
+                Spacer(Modifier.height(4.dp))
+
+                val mutedColor = Color(0xFF94A3B8)
+                Text(
+                    text = subtitle,
+                    color = mutedColor,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Start
+                )
+
+                Spacer(Modifier.weight(1f))
+
+                Button(
+                    modifier = Modifier.align(Alignment.End),
+                    onClick = {},
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.secondary
+                    )
+                ) {
+                    Text(
+                        "Continua Sfida",
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
-            Spacer(Modifier.height(12.dp))
-            Text(title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(4.dp))
-            val mutedColor = Color(0xFF94A3B8)
-            Text(subtitle, color = mutedColor, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(14.dp))
-            Button(modifier = Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 18.dp), onClick = {}, shape = RoundedCornerShape(24.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)) {
-                Text("Continua Sfida", fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-            }
-            Spacer(Modifier.height(16.dp))
         }
     }
 }
@@ -1255,7 +1335,7 @@ private fun TutorialNavigationButtons(currentPage: Int, lastPage: Int, onBack: (
                 )
             }
         }
-        
+
         Button(
             onClick = onNext,
             shape = RoundedCornerShape(18.dp),
@@ -1283,7 +1363,7 @@ private fun TutorialProgressBar(progress: Float, modifier: Modifier = Modifier) 
         animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
         label = "progress"
     )
-    
+
     Box(
         modifier = modifier
             .fillMaxWidth()

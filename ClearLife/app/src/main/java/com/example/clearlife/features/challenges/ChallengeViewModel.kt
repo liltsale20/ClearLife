@@ -212,6 +212,26 @@ class ChallengeViewModel : ViewModel() {
         )
     }
 
+    fun disattivaSfidaAzzardoConRicaduta(
+        appBloccate: List<String>,
+        giorniAttuali: Int,
+        soldiAttuali: Double,
+        soldiSpesiRicaduta: Double
+    ) {
+        challengeRepository.disattivaSfidaAzzardoConRicaduta(
+            appBloccate = appBloccate,
+            giorniAttuali = giorniAttuali,
+            soldiAttuali = soldiAttuali,
+            soldiSpesiRicaduta = soldiSpesiRicaduta,
+            onSuccess = {
+                ascoltaSfidaAzzardo()
+            },
+            onError = { errore ->
+                _errorMessage.value = errore
+            }
+        )
+    }
+
 
     //SEZIONE SOCIAL MEDIA ------------------------------------------------------------------------------------------
 

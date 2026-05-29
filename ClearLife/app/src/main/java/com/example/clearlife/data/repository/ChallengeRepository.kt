@@ -305,7 +305,7 @@ class ChallengeRepository {
             val ricaduteTotali = snapshot.getLong("ricaduteTotali") ?: 0L
             val soldiPersiTotali = snapshot.getDouble("soldiPersiRicaduteTotali") ?: 0.0
             val bicchieriPersiTotali = snapshot.getLong("bicchieriPersiRicaduteTotali") ?: 0L
-            
+
             val buonaCondotta = snapshot.getLong("giorniBuonaCondotta")?.toInt() ?: 0
 
             val nuovoSaldoSoldi = (soldiTotali + soldiAttuali) - (soldiPersiTotali + soldiSpesiRicaduta)
@@ -738,6 +738,121 @@ class ChallengeRepository {
             }
     }
 
+    fun disattivaSfidaAzzardoConRicaduta(
+        appBloccate: List<String>,
+        giorniAttuali: Int,
+        soldiAttuali: Double,
+        soldiSpesiRicaduta: Double,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val user = auth.currentUser ?: return onError("Utente non autenticato") //CONTROLLA SE L'UTENTE è LOGGATO
+        val oggi = oggiId() //CREA LA DATA DI OGGI
+
+        val refAzzardo = db.collection("users") //CREA IL RIFERIMENTO PRINCIPALE ALLA SFIDA AZZARDO
+            .document(user.uid)
+            .collection("challenges")
+            .document("azzardo")
+
+        val refStoricoOggi = refAzzardo
+            .collection("dailyStats")  //PUNTA ALLA GIORNATA DI OGGI IN DAILY STATS DI AZZARDO
+            .document(oggi)
+
+        db.runTransaction { transaction -> val snapshot = transaction.get(refAzzardo) //POI PARTE LA TRANSACTION
+
+            val soldiTotali = snapshot.getDouble("soldiRisparmiatiTotali") ?: 0.0
+            val soldiPersiTotali = snapshot.getDouble("soldiPersiRicaduteTotali") ?: 0.0
+            val ricaduteTotali = snapshot.getLong("ricaduteTotali") ?: 0L
+            val buonaCondotta = snapshot.getLong("giorniBuonaCondotta")?.toInt() ?: 0
+            val ricaduteProtette = snapshot.getLong("ricaduteProtette")?.toInt() ?: 0
+
+            val nuovoSaldoSoldi = (soldiTotali + soldiAttuali) - (soldiPersiTotali + soldiSpesiRicaduta)
+
+            val scudoAttivo = buonaCondotta >= 3
+
+            // A QUESTO PUNTO VERIFICA
+            // se i giorni buona condotta sono >=3
+            //ALLORA:
+
+            /*
+
+                    - dataInizio = vecchia data + 24 ore
+                    - ricaduteProtette = +1
+                    - giorniPuliti = restano quelli attuali (NUMERO GIORNI PULITI NEL MOMENTO IN CUI HO PREMUTO SU HO CEDUTO
+             */
+
+            //ALTRIMENTI (buona condotta <3)
+
+            //IMPOSTO LA TRIPLA SUCCESSIVA
+
+            /*
+
+                    - dataInizio = adesso
+                    - ricaduteProtette = uguale a prima
+                    - giorniPuliti = 0
+             */
+
+            val (nuovaDataInizio, nuoveRicaduteProtette, nuoviGiorniPuliti) = if (scudoAttivo)
+            {
+                    val dataInizioVecchia = snapshot.getTimestamp("dataInizio") ?: Timestamp.now()
+
+                    val nuovaData = Timestamp(dataInizioVecchia.seconds + 24 * 60 * 60, dataInizioVecchia.nanoseconds)
+
+                Triple(nuovaData, ricaduteProtette + 1, giorniAttuali)
+            }
+
+            else
+            {
+                Triple(Timestamp.now(), ricaduteProtette, 0)
+            }
+
+            //POI SALVO TUTTO NELLO STORICO DI OGGI
+
+            transaction.set(
+                refStoricoOggi,
+                mapOf(
+                    "data" to oggi,
+                    "giorniPuliti" to giorniAttuali,
+                    "soldiRisparmiati" to soldiAttuali,
+                    "ricaduta" to true,
+                    "scudoUsato" to scudoAttivo,
+                    "soldiSpesiRicaduta" to soldiSpesiRicaduta,
+                    "saldoSoldiNetto" to nuovoSaldoSoldi
+                ),
+                SetOptions.merge()
+            )
+
+            // E POI NEL DOCUMENTO PRINCIPALE
+
+            transaction.set(
+                refAzzardo,
+                mapOf(
+                    "bloccoAttivo" to scudoAttivo,
+                    "appBloccate" to appBloccate,
+                    "soldiRisparmiatiTotali" to soldiTotali + soldiAttuali,
+                    "soldiPersiRicaduteTotali" to soldiPersiTotali + soldiSpesiRicaduta,
+                    "ricaduteTotali" to ricaduteTotali + 1,
+                    "ricaduteProtette" to nuoveRicaduteProtette,
+                    "ultimoGiornoRicaduta" to oggi,
+                    "dataInizio" to nuovaDataInizio,
+                    "ultimoAggiornamento" to Timestamp.now(),
+                    "giorniPuliti" to nuoviGiorniPuliti,
+                    "giorniBuonaCondotta" to 0,
+                    "soldiRisparmiati" to if (scudoAttivo) {
+                        nuoviGiorniPuliti * (snapshot.getDouble("spesaGiornalieraAzzardo") ?: 0.0)
+                    } else {
+                        0.0
+                    }
+                ),
+                SetOptions.merge()
+            )
+        }
+            .addOnSuccessListener { onSuccess() }
+            .addOnFailureListener { errore ->
+                onError("Errore disattivazione azzardo: ${errore.message}")
+            }
+    }
+
     // SEZIONE SOCIAL MEDIA -----------------------------------------------------------------------------------------
 
     fun ascoltaSfidaSocial(
@@ -842,45 +957,72 @@ class ChallengeRepository {
     }
 
     fun disattivaSfidaSocialConRicaduta(
-        appBloccate: List<String>,
-        giorniAttuali: Int,
+        //RICEVE
+        appBloccate: List<String>, //LISTA DELLE APP BLOCCATE
+        giorniAttuali: Int, //GIORNI PULITI
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
-        val user = auth.currentUser ?: return onError("Utente non autenticato")
+        val user = auth.currentUser ?: return onError("Utente non autenticato") //CONTROLLA SE L'UTENTE è LOGGATO
 
-        val oggi = java.text.SimpleDateFormat(
-            "yyyy-MM-dd",
-            java.util.Locale.getDefault()
-        ).format(java.util.Date())
+        val oggi = oggiId() //CREA LA DATA DI OGGI
 
-        val refSocial = db.collection("users")
+        val refSocial = db.collection("users") //CREA IL RIFERIMENTO PRINCIPALE ALLA SFIDA SOCIAL
             .document(user.uid)
             .collection("challenges")
             .document("social")
 
-        val refStoricoOggi = refSocial
+        val refStoricoOggi = refSocial //PUNTA ALLA GIORNATA DI OGGI IN DAILY STATS DI SOCIAL
             .collection("dailyStats")
             .document(oggi)
 
-        db.runTransaction { transaction ->
+        db.runTransaction { transaction -> //POI PARTE LA TRANSACTION
 
-            val snapshot = transaction.get(refSocial)
-            val ricaduteTotali = snapshot.getLong("ricaduteTotali") ?: 0L
-            val buonaCondotta = snapshot.getLong("giorniBuonaCondotta")?.toInt() ?: 0
+            val snapshot = transaction.get(refSocial) //DENTRO LA STRANSACTION LEGGE IL DOCUMENTO SOCIAL
+            val ricaduteTotali = snapshot.getLong("ricaduteTotali") ?: 0L //DA SOCIAL PRENDE RICADUTE TOTALI
+            val buonaCondotta = snapshot.getLong("giorniBuonaCondotta")?.toInt() ?: 0 //GIORNI DI BUONA CONDOTTA
 
-            val ricaduteProtette = snapshot.getLong("ricaduteProtette")?.toInt() ?: 0
+            val ricaduteProtette = snapshot.getLong("ricaduteProtette")?.toInt() ?: 0 //RIDACUTE PROTETTE
+
+            val scudoAttivo = buonaCondotta >= 3
 
             // SCENARIO A: Logica Scudo
-            val (nuovaDataInizio, nuoveRicaduteProtette, nuoviGiorniPuliti) = if (buonaCondotta >= 3) {
+            val (nuovaDataInizio, nuoveRicaduteProtette, nuoviGiorniPuliti) = if (scudoAttivo)
+            {
                 // SALVATAGGIO (Scudo attivo)
                 val dataInizioVecchia = snapshot.getTimestamp("dataInizio") ?: Timestamp.now()
                 val nuovaData = Timestamp(dataInizioVecchia.seconds + 24 * 60 * 60, dataInizioVecchia.nanoseconds)
                 Triple(nuovaData, ricaduteProtette + 1, giorniAttuali)
-            } else {
+            }
+
+            // A QUESTO PUNTO VERIFICA
+            // se i giorni buona condotta sono >=3
+            //ALLORA:
+
+            /*
+
+                    - dataInizio = vecchia data + 24 ore
+                    - ricaduteProtette = +1
+                    - giorniPuliti = restano quelli attuali (NUMERO GIORNI PULITI NEL MOMENTO IN CUI HO PREMUTO SU HO CEDUTO
+             */
+
+            //ALTRIMENTI (buona condotta <3)
+
+            //IMPOSTO LA TRIPLA SUCCESSIVA
+
+            /*
+
+                    - dataInizio = adesso
+                    - ricaduteProtette = uguale a prima
+                    - giorniPuliti = 0
+             */
+            else
+            {
                 // RESET TOTALE
                 Triple(Timestamp.now(), ricaduteProtette, 0)
             }
+
+            //POI SALVO TUTTO NELLO STORICO DI OGGI
 
             transaction.set(
                 refStoricoOggi,
@@ -888,16 +1030,17 @@ class ChallengeRepository {
                     "data" to oggi,
                     "giorniPuliti" to giorniAttuali,
                     "ricaduta" to true,
-                    "scudoUsato" to (buonaCondotta >= 3),
+                    "scudoUsato" to (scudoAttivo),
                     "createdAt" to Timestamp.now()
                 ),
                 SetOptions.merge()
             )
 
+            // E POI NEL DOCUMENTO PRINCIPALE
             transaction.set(
                 refSocial,
                 mapOf(
-                    "bloccoAttivo" to false,
+                    "bloccoAttivo" to (scudoAttivo), //BLOCCO ATTIVO true se scudo carico, false se scudo scarico
                     "appBloccate" to appBloccate,
                     "giorniPuliti" to nuoviGiorniPuliti,
                     "giorniBuonaCondotta" to 0,
@@ -963,7 +1106,7 @@ class ChallengeRepository {
                     }
 
                     val risparmioStorico = document.getDouble("soldiRisparmiatiTotali") ?: 0.0
-                    
+
                     val bicchieriEvitatiCalc = (giorniCalcolati * ((document.getDouble("litriGiornalieriAlcol") ?: 0.0) / 0.125)).toInt()
                     val sigaretteEvitateCalc = (giorniCalcolati * (document.getLong("sigaretteGiornaliereFumo")?.toInt() ?: 0))
 
@@ -994,12 +1137,12 @@ class ChallengeRepository {
 
                         bicchieriEvitati = bicchieriEvitatiCalc,
 
-                        bicchieriEvitatiTotali = (document.getLong("bicchieriEvitatiTotali")?.toInt() ?: 0) + 
+                        bicchieriEvitatiTotali = (document.getLong("bicchieriEvitatiTotali")?.toInt() ?: 0) +
                             (if(document.id == "alcol") bicchieriEvitatiCalc else 0),
 
                         sigaretteEvitate = sigaretteEvitateCalc,
 
-                        sigaretteEvitateTotali = (document.getLong("sigaretteEvitateTotali")?.toInt() ?: 0) + 
+                        sigaretteEvitateTotali = (document.getLong("sigaretteEvitateTotali")?.toInt() ?: 0) +
                             (if(document.id == "fumo") sigaretteEvitateCalc else 0),
 
                         appBloccate = document.get("appBloccate") as? List<String> ?: emptyList(),
@@ -1129,14 +1272,14 @@ class ChallengeRepository {
                 val numeroSfideAttive = documenti.size
                 var risparmioTotaleComplessivo = 0.0
                 val oraAttuale = System.currentTimeMillis()
-                
+
                 val statoAccesso = mutableMapOf<String, Boolean>()
 
                 documenti.forEach { document ->
                     checkAndSync(document.id, document)
-                    
+
                     statoAccesso[document.id] = document.getBoolean("primoAccesso") ?: true
-                    
+
                     val risparmioStorico = document.getDouble("soldiRisparmiatiTotali") ?: 0.0
                     val dataInizio = document.getTimestamp("dataInizio")?.toDate()?.time
                     val spesaGiornaliera = when (document.id) {
@@ -1173,7 +1316,7 @@ class ChallengeRepository {
         val dataInizio = snapshot.getTimestamp("dataInizio")?.toDate()?.time ?: return
         val oraAttuale = System.currentTimeMillis()
         val diffMillis = oraAttuale - dataInizio
-        
+
         // Se la data d'inizio è nel futuro, resettiamo o ignoriamo
         val giorniCalcolati = if (diffMillis < 0) 0 else (diffMillis / (24 * 60 * 60 * 1000L)).toInt()
 
@@ -1193,19 +1336,19 @@ class ChallengeRepository {
                 "azzardo" -> snapshot.getDouble("spesaGiornalieraAzzardo") ?: 0.0
                 else -> 0.0
             }
-            
+
             val litri = snapshot.getDouble("litriGiornalieriAlcol") ?: 0.0
             val sigarettePerGiorno = snapshot.getLong("sigaretteGiornaliereFumo")?.toInt() ?: 0
 
             val risparmioStorico = snapshot.getDouble("soldiRisparmiatiTotali") ?: 0.0
             val perditeStoriche = snapshot.getDouble("soldiPersiRicaduteTotali") ?: 0.0
-            
+
             val quantitaStorica = when(sfidaId) {
                 "alcol" -> snapshot.getLong("bicchieriEvitatiTotali")?.toInt() ?: 0
                 "fumo" -> snapshot.getLong("sigaretteEvitateTotali")?.toInt() ?: 0
                 else -> 0
             }
-            
+
             val quantitaPersaStorica = when(sfidaId) {
                 "alcol" -> snapshot.getLong("bicchieriPersiRicaduteTotali")?.toInt() ?: 0
                 "fumo" -> snapshot.getLong("sigarettePerseRicaduteTotali")?.toInt() ?: 0
@@ -1263,14 +1406,14 @@ class ChallengeRepository {
             val dataStr = getDataPerGiorno(dataInizio, i)
             val risparmioAttuale = i * spesa
             val saldoSoldiNetto = risparmioStorico + risparmioAttuale - perditeStoriche
-            
+
             val dailyMap = mutableMapOf<String, Any>(
                 "data" to dataStr,
                 campoGiorni to i,
                 "soldiRisparmiati" to risparmioAttuale,
                 "saldoSoldiNetto" to saldoSoldiNetto
             )
-            
+
             if (sfidaId == "alcol") {
                 val bicchieriAttuali = (i * (litri / 0.125)).toInt()
                 dailyMap["bicchieriEvitati"] = bicchieriAttuali
@@ -1280,7 +1423,7 @@ class ChallengeRepository {
                 dailyMap["sigaretteEvitate"] = sigaretteAttuali
                 dailyMap["saldoSigaretteNetto"] = quantitaStorica + sigaretteAttuali - quantitaPersaStorica
             }
-            
+
             // Usiamo merge per non sovrascrivere campi extra (es. ricaduta: true) se il doc esiste già
             val refDaily = refSfida.collection("dailyStats").document(dataStr)
             batch.set(refDaily, dailyMap, SetOptions.merge())
@@ -1288,7 +1431,7 @@ class ChallengeRepository {
 
         // 2. Aggiornamento documento principale
         val risparmioFinale = giorniCalcolati * spesa
-        
+
         // Calcolo nuovi giorni buona condotta (Scenario B)
         val diff = (giorniCalcolati - giorniSalvati).coerceAtLeast(0)
         val nuoviGiorniBuonaCondotta = giorniBuonaCondottaSalvati + diff
@@ -1299,13 +1442,13 @@ class ChallengeRepository {
             "giorniBuonaCondotta" to nuoviGiorniBuonaCondotta,
             "ultimoAggiornamento" to Timestamp.now()
         )
-        
+
         if (sfidaId == "alcol") {
             updateMap["bicchieriEvitati"] = (giorniCalcolati * (litri / 0.125)).toInt()
         } else if (sfidaId == "fumo") {
             updateMap["sigaretteEvitate"] = (giorniCalcolati * sigarettePerGiorno)
         }
-        
+
         batch.update(refSfida, updateMap)
         batch.commit()
     }
@@ -1316,7 +1459,7 @@ class ChallengeRepository {
     private fun verificaEAssegnaMedaglie(sfidaId: String, giorni: Int) {
         val user = auth.currentUser ?: return
         val soglie = listOf(1, 3, 7, 14, 30, 60, 90, 180, 365)
-        
+
         soglie.forEach { soglia ->
             if (giorni >= soglia) {
                 val medalId = "goal_${sfidaId}_$soglia"

@@ -81,7 +81,6 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
 
     var showDisclosure by remember { mutableStateOf(false) }
 
-    // Sincronizza lo stato locale con i dati della sfida e valida rispetto all'accessibilità
     LaunchedEffect(sfida, isAccessibilityEnabled) {
         sfida?.let {
             appSelezionate = it.appBloccate
@@ -165,7 +164,18 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
                         val soldiSpesi =
                             soldiSpesiRicaduta.replace(",", ".").toDoubleOrNull() ?: 0.0
 
-                        viewModel.registraRicadutaAzzardo(
+                        val scudoAttivo = (sfida?.giorniBuonaCondotta ?: 0) >= 3
+
+                        bloccoAttivo = scudoAttivo && isAccessibilityEnabled
+
+                        salvaBloccoAzzardoLocale(
+                            context = context,
+                            appBloccate = appSelezionate,
+                            bloccoAttivo = scudoAttivo && isAccessibilityEnabled
+                        )
+
+                        viewModel.disattivaSfidaAzzardoConRicaduta(
+                            appBloccate = appSelezionate,
                             giorniAttuali = giorniPuliti,
                             soldiAttuali = soldiRisparmiati,
                             soldiSpesiRicaduta = soldiSpesi
@@ -345,6 +355,7 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
             ) {
                 Text("Ho giocato")
             }
+
             Spacer(modifier = Modifier.height(14.dp))
 
             TextButton(onClick = {
@@ -423,16 +434,7 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
                                     )
                                 }
                             } else {
-                                bloccoAttivo = false
-                                salvaBloccoAzzardoLocale(
-                                    context = context,
-                                    appBloccate = appSelezionate,
-                                    bloccoAttivo = false
-                                )
-                                viewModel.aggiornaAppBloccateAzzardo(
-                                    appBloccate = appSelezionate,
-                                    bloccoAttivo = false
-                                )
+                                mostraDialogHoGiocato = true
                             }
                         }
                     )
@@ -554,6 +556,7 @@ private fun AzzardoSetupContent(
                 }
             }
         }
+
         Spacer(modifier = Modifier.height(14.dp))
 
         InformativaButton("Azzardo")

@@ -239,6 +239,7 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
                 viewModel.aggiornaDatiAzzardo(
                     spesaGiornaliera = spesa
                 )
+                viewModel.attivaSfidaAzzardo(appSelezionate)
             }
         )
     } else {

@@ -563,7 +563,6 @@ class ChallengeRepository {
                     "tipoSfida" to "AZZARDO",
                     "spesaGiornalieraAzzardo" to spesaGiornaliera,
                     "primoAccesso" to false,
-                    "dataInizio" to Timestamp.now(),
                     "ultimoAggiornamento" to Timestamp.now(),
                     "giorniPuliti" to 0,
                     "giorniBuonaCondotta" to 0,
@@ -577,6 +576,34 @@ class ChallengeRepository {
             .addOnSuccessListener { onSuccess() }
             .addOnFailureListener { errore ->
                 onError("Errore aggiornamento dati azzardo: ${errore.message}")
+            }
+    }
+
+    fun attivaSfidaAzzardo(
+        appBloccate: List<String>,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val user = auth.currentUser ?: return onError("Utente non autenticato")
+
+        db.collection("users")
+            .document(user.uid)
+            .collection("challenges")
+            .document("azzardo")
+            .set(
+                mapOf(
+                    "dataInizio" to Timestamp.now(),
+                    "bloccoAttivo" to true,
+                    "appBloccate" to appBloccate,
+                    "ultimoAggiornamento" to Timestamp.now(),
+                    "giorniPuliti" to 0,
+                    "giorniBuonaCondotta" to 0
+                ),
+                SetOptions.merge()
+            )
+            .addOnSuccessListener { onSuccess() }
+            .addOnFailureListener { errore ->
+                onError("Errore attivazione sfida azzardo: ${errore.message}")
             }
     }
 

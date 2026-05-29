@@ -202,6 +202,16 @@ class ChallengeViewModel : ViewModel() {
         )
     }
 
+    fun attivaSfidaAzzardo(appBloccate: List<String>) {
+        challengeRepository.attivaSfidaAzzardo(
+            appBloccate = appBloccate,
+            onSuccess = {},
+            onError = { errore ->
+                _errorMessage.value = errore
+            }
+        )
+    }
+
 
     //SEZIONE SOCIAL MEDIA ------------------------------------------------------------------------------------------
 

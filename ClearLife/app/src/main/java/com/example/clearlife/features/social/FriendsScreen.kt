@@ -8,6 +8,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
@@ -122,6 +124,9 @@ fun FriendsScreen(viewModel: FriendsViewModel) {
                 },
                 onReject = { requestId ->
                     viewModel.rifiutaRichiesta(requestId)
+                },
+                onRemoveFriend = { friendId ->
+                    viewModel.rimuoviAmico(friendId)
                 }
             )
         } else {
@@ -146,8 +151,34 @@ private fun RequestsSection(
     onSearch: () -> Unit,
     onSendRequest: (String, String, String) -> Unit,
     onAccept: (FriendRequest) -> Unit,
-    onReject: (String) -> Unit
+    onReject: (String) -> Unit,
+    onRemoveFriend: (String) -> Unit
 ) {
+    var showDialogElimina by remember { mutableStateOf<Friend?>(null) }
+
+    if (showDialogElimina != null) {
+        AlertDialog(
+            onDismissRequest = { showDialogElimina = null },
+            title = { Text("Elimina amico") },
+            text = { Text("Sei sicuro di voler eliminare ${showDialogElimina?.name} dai tuoi amici?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDialogElimina?.let { onRemoveFriend(it.uid) }
+                        showDialogElimina = null
+                    }
+                ) {
+                    Text("Elimina", color = Color.Red)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDialogElimina = null }) {
+                    Text("Annulla")
+                }
+            }
+        )
+    }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -393,12 +424,30 @@ private fun RequestsSection(
                         )
                     }
 
-                    Text(
-                        text = "Amico",
-                        color = Color(0xFF16A34A),
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Bold
-                    )
+                    var showMenu by remember { mutableStateOf(false) }
+
+                    Box {
+                        IconButton(onClick = { showMenu = true }) {
+                            Icon(
+                                imageVector = Icons.Default.MoreVert,
+                                contentDescription = "Opzioni",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        DropdownMenu(
+                            expanded = showMenu,
+                            onDismissRequest = { showMenu = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("Elimina amico") },
+                                onClick = {
+                                    showMenu = false
+                                    showDialogElimina = amico
+                                }
+                            )
+                        }
+                    }
                 }
             }
 

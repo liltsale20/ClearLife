@@ -362,6 +362,34 @@ class FriendsRepository {
             }
     }
 
+    fun rimuoviAmico(
+        friendId: String,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val user = auth.currentUser ?: return onError("Utente non autenticato")
+
+        val myFriendRef = db.collection("users")
+            .document(user.uid)
+            .collection("friends")
+            .document(friendId)
+
+        val otherFriendRef = db.collection("users")
+            .document(friendId)
+            .collection("friends")
+            .document(user.uid)
+
+        val batch = db.batch()
+        batch.delete(myFriendRef)
+        batch.delete(otherFriendRef)
+
+        batch.commit()
+            .addOnSuccessListener { onSuccess() }
+            .addOnFailureListener { errore ->
+                onError("Errore rimozione amico: ${errore.message}")
+            }
+    }
+
     private fun eliminaNotificaRichiesta(
         userId: String,
         requestId: String

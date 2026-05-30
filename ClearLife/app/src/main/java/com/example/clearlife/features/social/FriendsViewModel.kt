@@ -145,6 +145,18 @@ class FriendsViewModel : ViewModel() {
         )
     }
 
+    fun rimuoviAmico(friendId: String) {
+        friendsRepository.rimuoviAmico(
+            friendId = friendId,
+            onSuccess = {
+                _errorMessage.value = "Amico rimosso"
+            },
+            onError = { errore ->
+                _errorMessage.value = errore
+            }
+        )
+    }
+
 
     //GESTIONE CLASSIFICHE
 

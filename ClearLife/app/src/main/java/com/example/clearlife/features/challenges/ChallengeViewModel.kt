@@ -246,9 +246,10 @@ class ChallengeViewModel : ViewModel() {
         )
     }
 
-    fun attivaSfidaSocial(appBloccate: List<String>) {
+    fun attivaSfidaSocial(appBloccate: List<String>, oreGiornaliere: Double) {
         challengeRepository.attivaSfidaSocial(
             appBloccate = appBloccate,
+            oreGiornaliere = oreGiornaliere,
             onSuccess = {},
             onError = { errore ->
                 _errorMessage.value = errore
@@ -258,11 +259,15 @@ class ChallengeViewModel : ViewModel() {
 
     fun disattivaSfidaSocialConRicaduta(
         appBloccate: List<String>,
-        giorniAttuali: Int
+        giorniAttuali: Int,
+        oreAttuali: Double,
+        oreSpeseRicaduta: Double
     ) {
         challengeRepository.disattivaSfidaSocialConRicaduta(
             appBloccate = appBloccate,
             giorniAttuali = giorniAttuali,
+            oreAttuali = oreAttuali,
+            oreSpeseRicaduta = oreSpeseRicaduta,
             onSuccess = {},
             onError = { errore ->
                 _errorMessage.value = errore
@@ -270,9 +275,10 @@ class ChallengeViewModel : ViewModel() {
         )
     }
 
-    fun aggiornaAppBloccateSocial(appBloccate: List<String>) {
+    fun aggiornaAppBloccateSocial(appBloccate: List<String>, bloccoAttivo: Boolean) {
         challengeRepository.aggiornaAppBloccateSocial(
             appBloccate = appBloccate,
+            bloccoAttivo = bloccoAttivo,
             onSuccess = {},
             onError = { errore ->
                 _errorMessage.value = errore

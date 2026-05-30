@@ -8,6 +8,7 @@ import com.example.clearlife.data.model.ChallengeStats
 import com.example.clearlife.data.model.AlcolDailyStat
 import com.example.clearlife.data.model.AzzardoDailyStat
 import com.example.clearlife.data.model.FumoDailyStat
+import com.example.clearlife.data.model.SocialDailyStat
 
 class StatisticsViewModel : ViewModel() {
 
@@ -27,6 +28,9 @@ class StatisticsViewModel : ViewModel() {
 
     private val _storicoAzzardo = MutableLiveData<List<AzzardoDailyStat>>()
     val storicoAzzardo: LiveData<List<AzzardoDailyStat>> = _storicoAzzardo
+
+    private val _storicoSocial = MutableLiveData<List<SocialDailyStat>>()
+    val storicoSocial: LiveData<List<SocialDailyStat>> = _storicoSocial
 
     //Cosa fa: prende la lista dal Repository e la rende osservabile da Compose.
 
@@ -67,6 +71,17 @@ class StatisticsViewModel : ViewModel() {
         challengeRepository.ascoltaStoricoAzzardo(
             onData = { lista ->
                 _storicoAzzardo.value = lista
+            },
+            onError = { errore ->
+                _errorMessage.value = errore
+            }
+        )
+    }
+
+    fun ascoltaStoricoSocial() {
+        challengeRepository.ascoltaStoricoSocial(
+            onData = { lista ->
+                _storicoSocial.value = lista
             },
             onError = { errore ->
                 _errorMessage.value = errore

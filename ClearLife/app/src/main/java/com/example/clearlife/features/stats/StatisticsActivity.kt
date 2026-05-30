@@ -43,6 +43,7 @@ class StatisticsActivity : AppCompatActivity() {
         viewModel.ascoltaStoricoAlcol()
         viewModel.ascoltaStoricoFumo()
         viewModel.ascoltaStoricoAzzardo()
+        viewModel.ascoltaStoricoSocial()
 
         val composeContainer = findViewById<ComposeView>(R.id.composeContainer)
 

@@ -40,7 +40,9 @@ data class AzzardoDailyStat(
 data class SocialDailyStat(
     val data: String = "",
     val giorniPuliti: Int = 0,
+    val oreRisparmiate: Double = 0.0,
     val ricaduta: Boolean = false,
-    val scudoUsato: Boolean = false
+    val scudoUsato: Boolean = false,
+    val oreSpeseRicaduta: Double = 0.0,
+    val saldoOreNetto: Double = 0.0
 )
-

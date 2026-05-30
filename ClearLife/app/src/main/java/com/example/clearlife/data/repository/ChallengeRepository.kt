@@ -8,6 +8,7 @@ import com.example.clearlife.data.model.ChallengeStats
 import com.example.clearlife.data.model.FumoChallenge
 import com.example.clearlife.data.model.FumoDailyStat
 import com.example.clearlife.data.model.SocialChallenge
+import com.example.clearlife.data.model.SocialDailyStat
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentSnapshot
@@ -33,167 +34,7 @@ class ChallengeRepository {
         return formato.format(date)
     }
 
-
-    //NON PIU UTILIZZATA
-    /*
-    fun creaSfidaSeNonEsiste(
-        tipoSfida: String,
-        onSuccess: () -> Unit,
-        onError: (String) -> Unit
-    ) {
-        val user = auth.currentUser
-
-        if (user == null) {
-            onError("Utente non autenticato")
-            return
-        }
-
-        val challengeId = tipoSfida.lowercase()
-
-        val ref = db.collection("users")
-            .document(user.uid)
-            .collection("challenges")
-            .document(challengeId)
-
-        ref.get()
-            .addOnSuccessListener { document ->
-                if (document.exists()) {
-                    onSuccess()
-                    return@addOnSuccessListener
-                }
-
-                /*
-                    return@addOnSuccessListener serve per uscire SOLO da questo blocco
-                    addOnSuccessListener.
-
-                    In questo caso significa:
-
-                    se il documento esiste già:
-                        - chiamo onSuccess()
-                        - mi fermo qui
-                        - NON eseguo il codice sotto
-                        - NON ricreo la sfida
-                 */
-
-                /*
-                        val nuovaSfida: Any = when (tipoSfida)
-                        {
-                                "ALCOL" -> AlcolChallenge(
-                                id = challengeId,
-                                userId = user.uid,
-                                dataInizio = Timestamp.now(),
-                                ultimoAggiornamento = Timestamp.now() )
-
-                                "FUMO" -> FumoChallenge(
-                                id = challengeId,
-                                userId = user.uid,
-                                dataInizio = Timestamp.now(),
-                                ultimoAggiornamento = Timestamp.now() )
-
-                                "SOCIAL" -> SocialChallenge(
-                                id = challengeId,
-                                userId = user.uid,
-                                dataInizio = Timestamp.now(),
-                                ultimoAggiornamento = Timestamp.now() )
-
-                                "AZZARDO" -> AzzardoChallenge(
-                                id = challengeId,
-                                userId = user.uid,
-                                dataInizio = Timestamp.now(),
-                                ultimoAggiornamento = Timestamp.now() )
-                         }
-
-                        USARE LE DATA CLASS COME AzzardoChallenge oppure AlcolChallenge
-                        è ESTREMAMENTE SBAGLIATO
-
-                        Qui uso mapOf() invece delle data class perché devo aggiornare solo i campi base della sfida.
-
-                        Le data class hanno valori di default, per esempio 0, 0.0 o stringhe vuote.
-                        Con SetOptions.merge(), Firestore non cancella i campi mancanti, ma aggiorna
-                        tutti i campi presenti nell’oggetto passato.
-
-                        Quindi, se usassi una data class, rischierei di sovrascrivere dati già salvati
-                        come spesaGiornalieraAlcol, litriGiornalieriAlcol o dataInizio.
-
-                        Con mapOf() decido esattamente quali campi aggiornare e lascio invariati
-                        tutti gli altri dati della sfida.
-                 */
-
-                val datiSfida = when (tipoSfida) {
-                    "ALCOL" -> mapOf(
-                        "id" to challengeId,
-                        "userId" to user.uid,
-                        "tipoSfida" to "ALCOL",
-                        "primoAccesso" to true,
-                        "ultimoAggiornamento" to Timestamp.now()
-                    )
-
-                    "FUMO" -> mapOf(
-                        "id" to challengeId,
-                        "userId" to user.uid,
-                        "tipoSfida" to "FUMO",
-                        "primoAccesso" to true,
-                        "ultimoAggiornamento" to Timestamp.now()
-                    )
-
-                    "SOCIAL" -> mapOf(
-                        "id" to challengeId,
-                        "userId" to user.uid,
-                        "tipoSfida" to "SOCIAL",
-                        "primoAccesso" to true,
-                        "dataInizio" to Timestamp.now(),
-                        "appBloccate" to emptyList<String>(),
-                        "bloccoAttivo" to false,
-                        "giorniPuliti" to 0,
-                        "tentativiBloccati" to 0,
-                        "ultimoAggiornamento" to Timestamp.now()
-                    )
-
-                    "AZZARDO" -> mapOf(
-                        "id" to challengeId,
-                        "userId" to user.uid,
-                        "tipoSfida" to "AZZARDO",
-                        "primoAccesso" to true,
-                        "dataInizio" to Timestamp.now(),
-                        "appBloccate" to emptyList<String>(),
-                        "bloccoAttivo" to false,
-                        "giorniPuliti" to 0,
-                        "tentativiBloccati" to 0,
-                        "ultimoAggiornamento" to Timestamp.now()
-                    )
-
-                    else -> {
-                        onError("Tipo sfida non valido")
-                        return@addOnSuccessListener
-                    }
-                }
-
-                ref.set(datiSfida)
-                    .addOnSuccessListener {
-                        onSuccess()
-                    }
-                    .addOnFailureListener { errore ->
-                        onError("Errore creazione sfida: ${errore.message}")
-                    }
-            }
-            .addOnFailureListener { errore ->
-                onError("Errore controllo sfida: ${errore.message}")
-            }
-    }
-     */
-
-
-
-    //QUESTA FUNZIONE SERVE PER ANDARE A MEMORIZZARE SUL DATABASE I DATI INSERITI DALL'UTENTE RIGUARDO
-    //          1) SPESA GIORNALIERA CHE AVEVA PER ABITUDINE SPENDERE PER BERE
-    //          2) LITRI IN GENERALE CHE BEVEVA GIORNALMENTE
-    //          3) DATA ULTIMA MODIFICA PER TENERE TRACCIA DELLE MODIFICHE EFFETTUATE DALL'UTENTE STESSO
-
-
-
-
     // SEZIONE ALCOL -----------------------------------------------------------------------------------------------
-
 
     fun aggiornaDatiAlcol(
         spesaGiornaliera: Double,
@@ -230,26 +71,6 @@ class ChallengeRepository {
             }
     }
 
-    //SOSTANZIALMENTE QUANDO IO ACCEDO LA PRIMA VOLTA ALLA SFIDA, UTILIZZO LA FUNZIONE CREASFIDASENONESISTE E UTILIZZANDO
-    //MAP OF VADO A INSERIRE SOLO I DATI CHE IO INDICO
-    //POI QUANDO VADO A METTERE I DATI EFFETTIVAMENTE UTILIZZANDO SEMPRE MAPOF VADO AD AGGIUNGERE I DATI CHE INDICO,
-    //SE SONO NUOVI LI AGGIUNGE, SE NON SONO NUOVI LI SOVRASCRIVE
-
-    /*
-
-        mapOf = mando solo i campi che scelgo io
-        SetOptions.merge() = non cancello gli altri campi già presenti
-        SE AL POSTO DI mapOf UTILIZZASSI LA data class RISCHIEREI di mandare anche campi con valori di default
-     */
-
-    /*
-            QUESTO SARA LEGATO A UN BUTTON CHE L'UTENTE CLICCHERA NEL MOMENTO IN CUI SARA CADUTOIN TENTAZIONE
-            E QUINDI CAUSERA
-
-                    1) L'AZZERAMWNTO DEI GIORNI IMPOSTATNDO COME DAAINIZIO ORA
-                    2) DATA ULTIMO AGGIORNAMENTO PER TENERE TRACCIA
-     */
-
     fun ascoltaSfidaAlcol(
         onData: (AlcolChallenge?) -> Unit,
         onError: (String) -> Unit
@@ -260,8 +81,7 @@ class ChallengeRepository {
             .document(user.uid)
             .collection("challenges")
             .document("alcol")
-            .addSnapshotListener { snapshot, errore ->      //QUESTO addSnapShotLostener SUGNIFICA Firebase,
-                                                            // avvisami ogni volta che questo documento cambia
+            .addSnapshotListener { snapshot, errore ->
                 if (errore != null) {
                     onError("Errore lettura alcol: ${errore.message}")
                     return@addSnapshotListener
@@ -746,19 +566,19 @@ class ChallengeRepository {
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
-        val user = auth.currentUser ?: return onError("Utente non autenticato") //CONTROLLA SE L'UTENTE è LOGGATO
-        val oggi = oggiId() //CREA LA DATA DI OGGI
+        val user = auth.currentUser ?: return onError("Utente non autenticato")
+        val oggi = oggiId()
 
-        val refAzzardo = db.collection("users") //CREA IL RIFERIMENTO PRINCIPALE ALLA SFIDA AZZARDO
+        val refAzzardo = db.collection("users")
             .document(user.uid)
             .collection("challenges")
             .document("azzardo")
 
         val refStoricoOggi = refAzzardo
-            .collection("dailyStats")  //PUNTA ALLA GIORNATA DI OGGI IN DAILY STATS DI AZZARDO
+            .collection("dailyStats")
             .document(oggi)
 
-        db.runTransaction { transaction -> val snapshot = transaction.get(refAzzardo) //POI PARTE LA TRANSACTION
+        db.runTransaction { transaction -> val snapshot = transaction.get(refAzzardo)
 
             val soldiTotali = snapshot.getDouble("soldiRisparmiatiTotali") ?: 0.0
             val soldiPersiTotali = snapshot.getDouble("soldiPersiRicaduteTotali") ?: 0.0
@@ -769,28 +589,6 @@ class ChallengeRepository {
             val nuovoSaldoSoldi = (soldiTotali + soldiAttuali) - (soldiPersiTotali + soldiSpesiRicaduta)
 
             val scudoAttivo = buonaCondotta >= 3
-
-            // A QUESTO PUNTO VERIFICA
-            // se i giorni buona condotta sono >=3
-            //ALLORA:
-
-            /*
-
-                    - dataInizio = vecchia data + 24 ore
-                    - ricaduteProtette = +1
-                    - giorniPuliti = restano quelli attuali (NUMERO GIORNI PULITI NEL MOMENTO IN CUI HO PREMUTO SU HO CEDUTO
-             */
-
-            //ALTRIMENTI (buona condotta <3)
-
-            //IMPOSTO LA TRIPLA SUCCESSIVA
-
-            /*
-
-                    - dataInizio = adesso
-                    - ricaduteProtette = uguale a prima
-                    - giorniPuliti = 0
-             */
 
             val (nuovaDataInizio, nuoveRicaduteProtette, nuoviGiorniPuliti) = if (scudoAttivo)
             {
@@ -806,8 +604,6 @@ class ChallengeRepository {
                 Triple(Timestamp.now(), ricaduteProtette, 0)
             }
 
-            //POI SALVO TUTTO NELLO STORICO DI OGGI
-
             transaction.set(
                 refStoricoOggi,
                 mapOf(
@@ -821,8 +617,6 @@ class ChallengeRepository {
                 ),
                 SetOptions.merge()
             )
-
-            // E POI NEL DOCUMENTO PRINCIPALE
 
             transaction.set(
                 refAzzardo,
@@ -879,6 +673,7 @@ class ChallengeRepository {
 
     fun attivaSfidaSocial(
         appBloccate: List<String>,
+        oreGiornaliere: Double,
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
@@ -900,6 +695,10 @@ class ChallengeRepository {
                     "giorniPuliti" to 0,
                     "giorniBuonaCondotta" to 0,
                     "tentativiBloccati" to 0,
+                    "oreGiornaliereSocial" to oreGiornaliere,
+                    "oreRisparmiate" to 0.0,
+                    "oreRisparmiateTotali" to 0.0,
+                    "orePerseRicaduteTotali" to 0.0,
                     "ultimoAggiornamento" to Timestamp.now()
                 ),
                 SetOptions.merge()
@@ -912,6 +711,7 @@ class ChallengeRepository {
 
     fun aggiornaAppBloccateSocial(
         appBloccate: List<String>,
+        bloccoAttivo: Boolean,
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
@@ -924,6 +724,7 @@ class ChallengeRepository {
             .set(
                 mapOf(
                     "appBloccate" to appBloccate,
+                    "bloccoAttivo" to bloccoAttivo,
                     "ultimoAggiornamento" to Timestamp.now()
                 ),
                 SetOptions.merge()
@@ -957,90 +758,65 @@ class ChallengeRepository {
     }
 
     fun disattivaSfidaSocialConRicaduta(
-        //RICEVE
-        appBloccate: List<String>, //LISTA DELLE APP BLOCCATE
-        giorniAttuali: Int, //GIORNI PULITI
+        appBloccate: List<String>,
+        giorniAttuali: Int,
+        oreAttuali: Double,
+        oreSpeseRicaduta: Double,
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
-        val user = auth.currentUser ?: return onError("Utente non autenticato") //CONTROLLA SE L'UTENTE è LOGGATO
+        val user = auth.currentUser ?: return onError("Utente non autenticato")
 
-        val oggi = oggiId() //CREA LA DATA DI OGGI
+        val oggi = oggiId()
 
-        val refSocial = db.collection("users") //CREA IL RIFERIMENTO PRINCIPALE ALLA SFIDA SOCIAL
+        val refSocial = db.collection("users")
             .document(user.uid)
             .collection("challenges")
             .document("social")
 
-        val refStoricoOggi = refSocial //PUNTA ALLA GIORNATA DI OGGI IN DAILY STATS DI SOCIAL
+        val refStoricoOggi = refSocial
             .collection("dailyStats")
             .document(oggi)
 
-        db.runTransaction { transaction -> //POI PARTE LA TRANSACTION
+        db.runTransaction { transaction ->
 
-            val snapshot = transaction.get(refSocial) //DENTRO LA STRANSACTION LEGGE IL DOCUMENTO SOCIAL
-            val ricaduteTotali = snapshot.getLong("ricaduteTotali") ?: 0L //DA SOCIAL PRENDE RICADUTE TOTALI
-            val buonaCondotta = snapshot.getLong("giorniBuonaCondotta")?.toInt() ?: 0 //GIORNI DI BUONA CONDOTTA
+            val snapshot = transaction.get(refSocial)
+            val oreTotali = snapshot.getDouble("oreRisparmiateTotali") ?: 0.0
+            val orePerseTotali = snapshot.getDouble("orePerseRicaduteTotali") ?: 0.0
+            val ricaduteTotali = snapshot.getLong("ricaduteTotali") ?: 0L
+            val buonaCondotta = snapshot.getLong("giorniBuonaCondotta")?.toInt() ?: 0
+            val ricaduteProtette = snapshot.getLong("ricaduteProtette")?.toInt() ?: 0
 
-            val ricaduteProtette = snapshot.getLong("ricaduteProtette")?.toInt() ?: 0 //RIDACUTE PROTETTE
+            val nuovoSaldoOre = (oreTotali + oreAttuali) - (orePerseTotali + oreSpeseRicaduta)
 
             val scudoAttivo = buonaCondotta >= 3
 
-            // SCENARIO A: Logica Scudo
-            val (nuovaDataInizio, nuoveRicaduteProtette, nuoviGiorniPuliti) = if (scudoAttivo)
-            {
-                // SALVATAGGIO (Scudo attivo)
+            val (nuovaDataInizio, nuoveRicaduteProtette, nuoviGiorniPuliti) = if (scudoAttivo) {
                 val dataInizioVecchia = snapshot.getTimestamp("dataInizio") ?: Timestamp.now()
                 val nuovaData = Timestamp(dataInizioVecchia.seconds + 24 * 60 * 60, dataInizioVecchia.nanoseconds)
                 Triple(nuovaData, ricaduteProtette + 1, giorniAttuali)
-            }
-
-            // A QUESTO PUNTO VERIFICA
-            // se i giorni buona condotta sono >=3
-            //ALLORA:
-
-            /*
-
-                    - dataInizio = vecchia data + 24 ore
-                    - ricaduteProtette = +1
-                    - giorniPuliti = restano quelli attuali (NUMERO GIORNI PULITI NEL MOMENTO IN CUI HO PREMUTO SU HO CEDUTO
-             */
-
-            //ALTRIMENTI (buona condotta <3)
-
-            //IMPOSTO LA TRIPLA SUCCESSIVA
-
-            /*
-
-                    - dataInizio = adesso
-                    - ricaduteProtette = uguale a prima
-                    - giorniPuliti = 0
-             */
-            else
-            {
-                // RESET TOTALE
+            } else {
                 Triple(Timestamp.now(), ricaduteProtette, 0)
             }
-
-            //POI SALVO TUTTO NELLO STORICO DI OGGI
 
             transaction.set(
                 refStoricoOggi,
                 mapOf(
                     "data" to oggi,
                     "giorniPuliti" to giorniAttuali,
+                    "oreRisparmiate" to oreAttuali,
                     "ricaduta" to true,
-                    "scudoUsato" to (scudoAttivo),
-                    "createdAt" to Timestamp.now()
+                    "scudoUsato" to scudoAttivo,
+                    "oreSpeseRicaduta" to oreSpeseRicaduta,
+                    "saldoOreNetto" to nuovoSaldoOre
                 ),
                 SetOptions.merge()
             )
 
-            // E POI NEL DOCUMENTO PRINCIPALE
             transaction.set(
                 refSocial,
                 mapOf(
-                    "bloccoAttivo" to (scudoAttivo), //BLOCCO ATTIVO true se scudo carico, false se scudo scarico
+                    "bloccoAttivo" to scudoAttivo,
                     "appBloccate" to appBloccate,
                     "giorniPuliti" to nuoviGiorniPuliti,
                     "giorniBuonaCondotta" to 0,
@@ -1048,7 +824,14 @@ class ChallengeRepository {
                     "ricaduteProtette" to nuoveRicaduteProtette,
                     "ultimoGiornoRicaduta" to oggi,
                     "dataInizio" to nuovaDataInizio,
-                    "ultimoAggiornamento" to Timestamp.now()
+                    "ultimoAggiornamento" to Timestamp.now(),
+                    "oreRisparmiateTotali" to oreTotali + oreAttuali,
+                    "orePerseRicaduteTotali" to orePerseTotali + oreSpeseRicaduta,
+                    "oreRisparmiate" to if (scudoAttivo) {
+                        nuoviGiorniPuliti * (snapshot.getDouble("oreGiornaliereSocial") ?: 0.0)
+                    } else {
+                        0.0
+                    }
                 ),
                 SetOptions.merge()
             )
@@ -1061,11 +844,6 @@ class ChallengeRepository {
 
 
 //--------------------------------------------------------------------------------------------------------------------------
-
-    //QUESTA PARTE COMUNIVA CON STATISTICSVIEWMODEL
-
-    //per le statistiche vado a raccogliere tutte le statistche di tutte le sfide
-
 
     fun ascoltaStatisticheSfide(
         onData: (List<ChallengeStats>) -> Unit,
@@ -1091,74 +869,55 @@ class ChallengeRepository {
                         "alcol" -> document.getDouble("spesaGiornalieraAlcol") ?: 0.0
                         "fumo" -> document.getDouble("spesaGiornalieraFumo") ?: 0.0
                         "azzardo" -> document.getDouble("spesaGiornalieraAzzardo") ?: 0.0
+                        "social" -> document.getDouble("oreGiornaliereSocial") ?: 0.0
                         else -> 0.0
                     }
 
                     var giorniCalcolati = 0
                     var risparmioCorrente = 0.0
+                    var oreRisparmiateCorrenti = 0.0
 
                     if (dataInizio != null) {
                         val diffMillis = oraAttuale - dataInizio
                         if (diffMillis > 0) {
                             giorniCalcolati = (diffMillis / (24 * 60 * 60 * 1000L)).toInt()
-                            risparmioCorrente = giorniCalcolati * spesaGiornaliera
+                            if (document.id == "social") {
+                                oreRisparmiateCorrenti = giorniCalcolati * spesaGiornaliera
+                            } else {
+                                risparmioCorrente = giorniCalcolati * spesaGiornaliera
+                            }
                         }
                     }
 
                     val risparmioStorico = document.getDouble("soldiRisparmiatiTotali") ?: 0.0
+                    val oreRisparmiateStoriche = document.getDouble("oreRisparmiateTotali") ?: 0.0
 
                     val bicchieriEvitatiCalc = (giorniCalcolati * ((document.getDouble("litriGiornalieriAlcol") ?: 0.0) / 0.125)).toInt()
                     val sigaretteEvitateCalc = (giorniCalcolati * (document.getLong("sigaretteGiornaliereFumo")?.toInt() ?: 0))
 
-                    // Recuperiamo i giorni salvati per vedere se dobbiamo sincronizzare il DB
-                    val giorniSalvati = when (document.id) {
-                        "alcol" -> document.getLong("giorniSobri")?.toInt() ?: 0
-                        else -> document.getLong("giorniPuliti")?.toInt() ?: 0
-                    }
-
-                    // Se i giorni calcolati sono aumentati, sincronizziamo il DB in background
-                    // checkAndSync rimosso perché già chiamato all'inizio del map
-
                     ChallengeStats(
                         id = document.id,
                         tipoSfida = document.getString("tipoSfida") ?: "",
-
                         giorni = giorniCalcolati,
-
                         soldiRisparmiati = risparmioCorrente,
-
                         soldiRisparmiatiTotali = risparmioStorico + risparmioCorrente,
-
-                        ricaduteTotali =
-                            document.getLong("ricaduteTotali")?.toInt() ?: 0,
-
-                        ricaduteProtette =
-                            document.getLong("ricaduteProtette")?.toInt() ?: 0,
-
+                        oreRisparmiate = oreRisparmiateCorrenti,
+                        oreRisparmiateTotali = oreRisparmiateStoriche + oreRisparmiateCorrenti,
+                        ricaduteTotali = document.getLong("ricaduteTotali")?.toInt() ?: 0,
+                        ricaduteProtette = document.getLong("ricaduteProtette")?.toInt() ?: 0,
                         bicchieriEvitati = bicchieriEvitatiCalc,
-
                         bicchieriEvitatiTotali = (document.getLong("bicchieriEvitatiTotali")?.toInt() ?: 0) +
                             (if(document.id == "alcol") bicchieriEvitatiCalc else 0),
-
                         sigaretteEvitate = sigaretteEvitateCalc,
-
                         sigaretteEvitateTotali = (document.getLong("sigaretteEvitateTotali")?.toInt() ?: 0) +
                             (if(document.id == "fumo") sigaretteEvitateCalc else 0),
-
-                        appBloccate = document.get("appBloccate") as? List<String> ?: emptyList(),
-
+                        appBloccate = (document.get("appBloccate") as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
                         bloccoAttivo = document.getBoolean("bloccoAttivo") ?: false,
-
                         tentativiBloccati = document.getLong("tentativiBloccati")?.toInt() ?: 0,
-
-                        soldiPersiRicaduteTotali =
-                            document.getDouble("soldiPersiRicaduteTotali") ?: 0.0,
-
-                        bicchieriPersiRicaduteTotali =
-                            document.getLong("bicchieriPersiRicaduteTotali")?.toInt() ?: 0,
-
-                        sigarettePerseRicaduteTotali =
-                            document.getLong("sigarettePerseRicaduteTotali")?.toInt() ?: 0,
+                        soldiPersiRicaduteTotali = document.getDouble("soldiPersiRicaduteTotali") ?: 0.0,
+                        bicchieriPersiRicaduteTotali = document.getLong("bicchieriPersiRicaduteTotali")?.toInt() ?: 0,
+                        sigarettePerseRicaduteTotali = document.getLong("sigarettePerseRicaduteTotali")?.toInt() ?: 0,
+                        orePerseRicaduteTotali = document.getDouble("orePerseRicaduteTotali") ?: 0.0
                     )
                 } ?: emptyList()
 
@@ -1244,14 +1003,31 @@ class ChallengeRepository {
             }
     }
 
+    fun ascoltaStoricoSocial(
+        onData: (List<SocialDailyStat>) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val user = auth.currentUser ?: return onError("Utente non autenticato")
 
+        db.collection("users")
+            .document(user.uid)
+            .collection("challenges")
+            .document("social")
+            .collection("dailyStats")
+            .orderBy("data")
+            .addSnapshotListener { snapshot, errore ->
+                if (errore != null) {
+                    onError("Errore lettura storico social: ${errore.message}")
+                    return@addSnapshotListener
+                }
 
+                val lista = snapshot?.documents?.mapNotNull { document ->
+                    document.toObject(SocialDailyStat::class.java)
+                } ?: emptyList()
 
-    //PARTE PER VISUALIZZARE INFORMAZIONI DALLA HOME
-
-    //OVVERO PER VISUALIZZARE SOLDI TOTALI SPESI CON LE SFIDE E NUMERO DI SFIDE ATTIVE
-
-
+                onData(lista)
+            }
+    }
 
     fun ascoltaRiepilogoHome(
         onData: (Int, Double, Map<String, Boolean>) -> Unit,
@@ -1280,12 +1056,13 @@ class ChallengeRepository {
 
                     statoAccesso[document.id] = document.getBoolean("primoAccesso") ?: true
 
-                    val risparmioStorico = document.getDouble("soldiRisparmiatiTotali") ?: 0.0
+                val risparmioStorico = document.getDouble("soldiRisparmiatiTotali") ?: 0.0
                     val dataInizio = document.getTimestamp("dataInizio")?.toDate()?.time
                     val spesaGiornaliera = when (document.id) {
                         "alcol" -> document.getDouble("spesaGiornalieraAlcol") ?: 0.0
                         "fumo" -> document.getDouble("spesaGiornalieraFumo") ?: 0.0
                         "azzardo" -> document.getDouble("spesaGiornalieraAzzardo") ?: 0.0
+                        "social" -> document.getDouble("oreGiornaliereSocial") ?: 0.0
                         else -> 0.0
                     }
 
@@ -1294,12 +1071,20 @@ class ChallengeRepository {
                         if (diffMillis > 0) {
                             val giorniTrascorsi = diffMillis / (24 * 60 * 60 * 1000.0)
                             val risparmioCorrente = giorniTrascorsi * spesaGiornaliera
-                            risparmioTotaleComplessivo += (risparmioStorico + risparmioCorrente)
+                            if (document.id == "social") {
+                                // Non aggiungiamo le ore al risparmio monetario complessivo
+                            } else {
+                                risparmioTotaleComplessivo += (risparmioStorico + risparmioCorrente)
+                            }
                         } else {
-                            risparmioTotaleComplessivo += risparmioStorico
+                            if (document.id != "social") {
+                                risparmioTotaleComplessivo += risparmioStorico
+                            }
                         }
                     } else {
-                        risparmioTotaleComplessivo += risparmioStorico + (document.getDouble("soldiRisparmiati") ?: 0.0)
+                        if (document.id != "social") {
+                            risparmioTotaleComplessivo += risparmioStorico + (document.getDouble("soldiRisparmiati") ?: 0.0)
+                        }
                     }
                 }
 
@@ -1307,9 +1092,6 @@ class ChallengeRepository {
             }
     }
 
-    /**
-     * Helper per controllare se è scattato un nuovo giorno e sincronizzare.
-     */
     private fun checkAndSync(sfidaId: String, snapshot: DocumentSnapshot?) {
         if (snapshot == null || !snapshot.exists()) return
 
@@ -1317,7 +1099,6 @@ class ChallengeRepository {
         val oraAttuale = System.currentTimeMillis()
         val diffMillis = oraAttuale - dataInizio
 
-        // Se la data d'inizio è nel futuro, resettiamo o ignoriamo
         val giorniCalcolati = if (diffMillis < 0) 0 else (diffMillis / (24 * 60 * 60 * 1000L)).toInt()
 
         val giorniSalvati = when (sfidaId) {
@@ -1327,21 +1108,29 @@ class ChallengeRepository {
 
         val buonaCondottaSalvata = snapshot.getLong("giorniBuonaCondotta")?.toInt() ?: 0
 
-        // Se i giorni calcolati sono diversi da quelli salvati (maggiore o MINORE causa cambio dataInizio)
-        // o se vogliamo forzare un riallineamento dello storico
         if (giorniCalcolati != giorniSalvati) {
             val spesaGiornaliera = when (sfidaId) {
                 "alcol" -> snapshot.getDouble("spesaGiornalieraAlcol") ?: 0.0
                 "fumo" -> snapshot.getDouble("spesaGiornalieraFumo") ?: 0.0
                 "azzardo" -> snapshot.getDouble("spesaGiornalieraAzzardo") ?: 0.0
+                "social" -> snapshot.getDouble("oreGiornaliereSocial") ?: 0.0
                 else -> 0.0
             }
 
             val litri = snapshot.getDouble("litriGiornalieriAlcol") ?: 0.0
             val sigarettePerGiorno = snapshot.getLong("sigaretteGiornaliereFumo")?.toInt() ?: 0
 
-            val risparmioStorico = snapshot.getDouble("soldiRisparmiatiTotali") ?: 0.0
-            val perditeStoriche = snapshot.getDouble("soldiPersiRicaduteTotali") ?: 0.0
+            val perditeStoriche = if (sfidaId == "social") {
+                snapshot.getDouble("orePerseRicaduteTotali") ?: 0.0
+            } else {
+                snapshot.getDouble("soldiPersiRicaduteTotali") ?: 0.0
+            }
+
+            val risparmioAttualeStorico = if (sfidaId == "social") {
+                snapshot.getDouble("oreRisparmiateTotali") ?: 0.0
+            } else {
+                snapshot.getDouble("soldiRisparmiatiTotali") ?: 0.0
+            }
 
             val quantitaStorica = when(sfidaId) {
                 "alcol" -> snapshot.getLong("bicchieriEvitatiTotali")?.toInt() ?: 0
@@ -1364,7 +1153,7 @@ class ChallengeRepository {
                 spesa = spesaGiornaliera,
                 litri = litri,
                 sigarettePerGiorno = sigarettePerGiorno,
-                risparmioStorico = risparmioStorico,
+                risparmioStorico = risparmioAttualeStorico,
                 perditeStoriche = perditeStoriche,
                 quantitaStorica = quantitaStorica,
                 quantitaPersaStorica = quantitaPersaStorica
@@ -1375,9 +1164,6 @@ class ChallengeRepository {
         }
     }
 
-    /**
-     * Aggiorna i dati su Firestore in background, riempiendo i giorni mancanti.
-     */
     private fun sincronizzaProgressiSulDB(
         sfidaId: String,
         giorniSalvati: Int,
@@ -1397,22 +1183,25 @@ class ChallengeRepository {
         val campoGiorni = if (sfidaId == "alcol") "giorniSobri" else "giorniPuliti"
         val refSfida = db.collection("users").document(user.uid).collection("challenges").document(sfidaId)
 
-        // Se i giorni calcolati sono esattamente uno in più di quelli salvati, aggiorniamo solo l'ultimo.
-        // Altrimenti (gap temporale, data d'inizio spostata, o reset) ricalcoliamo tutto da 0 per coerenza.
         val startRange = if (giorniCalcolati == giorniSalvati + 1) giorniCalcolati else 0
 
-        // 1. Riempi lo storico (dailyStats)
         for (i in startRange..giorniCalcolati) {
             val dataStr = getDataPerGiorno(dataInizio, i)
             val risparmioAttuale = i * spesa
-            val saldoSoldiNetto = risparmioStorico + risparmioAttuale - perditeStoriche
+            val saldoNetto = risparmioStorico + risparmioAttuale - perditeStoriche
 
             val dailyMap = mutableMapOf<String, Any>(
                 "data" to dataStr,
-                campoGiorni to i,
-                "soldiRisparmiati" to risparmioAttuale,
-                "saldoSoldiNetto" to saldoSoldiNetto
+                campoGiorni to i
             )
+
+            if (sfidaId == "social") {
+                dailyMap["oreRisparmiate"] = risparmioAttuale
+                dailyMap["saldoOreNetto"] = saldoNetto
+            } else {
+                dailyMap["soldiRisparmiati"] = risparmioAttuale
+                dailyMap["saldoSoldiNetto"] = saldoNetto
+            }
 
             if (sfidaId == "alcol") {
                 val bicchieriAttuali = (i * (litri / 0.125)).toInt()
@@ -1424,24 +1213,25 @@ class ChallengeRepository {
                 dailyMap["saldoSigaretteNetto"] = quantitaStorica + sigaretteAttuali - quantitaPersaStorica
             }
 
-            // Usiamo merge per non sovrascrivere campi extra (es. ricaduta: true) se il doc esiste già
             val refDaily = refSfida.collection("dailyStats").document(dataStr)
             batch.set(refDaily, dailyMap, SetOptions.merge())
         }
 
-        // 2. Aggiornamento documento principale
         val risparmioFinale = giorniCalcolati * spesa
-
-        // Calcolo nuovi giorni buona condotta (Scenario B)
         val diff = (giorniCalcolati - giorniSalvati).coerceAtLeast(0)
         val nuoviGiorniBuonaCondotta = giorniBuonaCondottaSalvati + diff
 
         val updateMap = mutableMapOf<String, Any>(
             campoGiorni to giorniCalcolati,
-            "soldiRisparmiati" to risparmioFinale,
             "giorniBuonaCondotta" to nuoviGiorniBuonaCondotta,
             "ultimoAggiornamento" to Timestamp.now()
         )
+
+        if (sfidaId == "social") {
+            updateMap["oreRisparmiate"] = risparmioFinale
+        } else {
+            updateMap["soldiRisparmiati"] = risparmioFinale
+        }
 
         if (sfidaId == "alcol") {
             updateMap["bicchieriEvitati"] = (giorniCalcolati * (litri / 0.125)).toInt()
@@ -1453,9 +1243,6 @@ class ChallengeRepository {
         batch.commit()
     }
 
-    /**
-     * Controlla i traguardi e crea notifiche medaglia se necessario.
-     */
     private fun verificaEAssegnaMedaglie(sfidaId: String, giorni: Int) {
         val user = auth.currentUser ?: return
         val soglie = listOf(1, 3, 7, 14, 30, 60, 90, 180, 365)
@@ -1486,9 +1273,6 @@ class ChallengeRepository {
         }
     }
 
-    /**
-     * Ascolta il numero di notifiche non lette.
-     */
     fun ascoltaNotificheNonLette(onCount: (Int) -> Unit) {
         val user = auth.currentUser ?: return
         db.collection("users")
@@ -1499,6 +1283,4 @@ class ChallengeRepository {
                 onCount(snapshot?.size() ?: 0)
             }
     }
-
-
 }

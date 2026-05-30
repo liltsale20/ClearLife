@@ -6,6 +6,8 @@ data class ChallengeStats(
     val giorni: Int = 0,
     val soldiRisparmiati: Double = 0.0,
     val soldiRisparmiatiTotali: Double = 0.0,
+    val oreRisparmiate: Double = 0.0,
+    val oreRisparmiateTotali: Double = 0.0,
     val ricaduteTotali: Int = 0,
     val bicchieriEvitati: Int = 0,
     val bicchieriEvitatiTotali: Int = 0,
@@ -17,5 +19,6 @@ data class ChallengeStats(
     val soldiPersiRicaduteTotali: Double = 0.0,
     val bicchieriPersiRicaduteTotali: Int = 0,
     val sigarettePerseRicaduteTotali: Int = 0,
+    val orePerseRicaduteTotali: Double = 0.0,
     val ricaduteProtette: Int = 0
 )

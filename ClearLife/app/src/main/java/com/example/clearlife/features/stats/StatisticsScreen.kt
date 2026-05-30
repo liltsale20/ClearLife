@@ -26,6 +26,7 @@ import com.example.clearlife.data.model.AlcolDailyStat
 import com.example.clearlife.data.model.AzzardoDailyStat
 import com.example.clearlife.data.model.ChallengeStats
 import com.example.clearlife.data.model.FumoDailyStat
+import com.example.clearlife.data.model.SocialDailyStat
 import java.time.LocalDate
 import java.time.YearMonth
 import java.util.Locale
@@ -41,6 +42,7 @@ fun StatisticsScreen(viewModel: StatisticsViewModel) {
     val storicoAlcol = viewModel.storicoAlcol.observeAsState(emptyList()).value
     val storicoFumo = viewModel.storicoFumo.observeAsState(emptyList()).value
     val storicoAzzardo = viewModel.storicoAzzardo.observeAsState(emptyList()).value
+    val storicoSocial = viewModel.storicoSocial.observeAsState(emptyList()).value
 
     var sfidaSelezionata by remember { mutableStateOf("ALCOL") }
 
@@ -99,7 +101,8 @@ fun StatisticsScreen(viewModel: StatisticsViewModel) {
                     sfida = sfida,
                     storicoAlcol = storicoAlcol,
                     storicoFumo = storicoFumo,
-                    storicoAzzardo = storicoAzzardo
+                    storicoAzzardo = storicoAzzardo,
+                    storicoSocial = storicoSocial
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -140,21 +143,21 @@ private fun StatisticaSfidaCard(
     sfida: ChallengeStats,
     storicoAlcol: List<AlcolDailyStat>,
     storicoFumo: List<FumoDailyStat>,
-    storicoAzzardo: List<AzzardoDailyStat>
+    storicoAzzardo: List<AzzardoDailyStat>,
+    storicoSocial: List<SocialDailyStat>
 ) {
-    val mappaDateStato = remember(sfida.tipoSfida, storicoAlcol, storicoFumo, storicoAzzardo) {
+    val mappaDateStato = remember(sfida.tipoSfida, storicoAlcol, storicoFumo, storicoAzzardo, storicoSocial) {
         when (sfida.tipoSfida) {
             "ALCOL" -> storicoAlcol.associate { it.data to (it.ricaduta to it.scudoUsato) }
             "FUMO" -> storicoFumo.associate { it.data to (it.ricaduta to it.scudoUsato) }
             "AZZARDO" -> storicoAzzardo.associate { it.data to (it.ricaduta to it.scudoUsato) }
+            "SOCIAL" -> storicoSocial.associate { it.data to (it.ricaduta to it.scudoUsato) }
             else -> emptyMap()
         }
     }
 
-    if (sfida.tipoSfida != "SOCIAL") {
-        CalendarView(mappaDateStato = mappaDateStato)
-        Spacer(modifier = Modifier.height(12.dp))
-    }
+    CalendarView(mappaDateStato = mappaDateStato)
+    Spacer(modifier = Modifier.height(12.dp))
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -205,11 +208,17 @@ private fun StatisticaSfidaCard(
 
                 "SOCIAL" -> {
                     StatRow("Giorni", sfida.giorni.toString())
+                    StatRow("Ore risparmiate ora", "%.1f h".format(sfida.oreRisparmiate))
+                    Spacer(Modifier.height(8.dp))
+                    StatRow("Ore storiche (Lorde)", "%.1f h".format(sfida.oreRisparmiateTotali))
+                    StatRow("Ore perse in ricadute", "%.1f h".format(sfida.orePerseRicaduteTotali), color = ColorRicaduta)
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f))
+                    StatRow("Saldo Netto Ore", "%.1f h".format(sfida.oreRisparmiateTotali - sfida.orePerseRicaduteTotali), fontWeight = FontWeight.Bold)
+                    StatRow("Ricadute", sfida.ricaduteTotali.toString())
+                    StatRow("Scudi usati", sfida.ricaduteProtette.toString())
                     StatRow("App bloccate", sfida.appBloccate.size.toString())
                     StatRow("Blocco attivo", if (sfida.bloccoAttivo) "Sì" else "No")
                     StatRow("Tentativi bloccati", sfida.tentativiBloccati.toString())
-                    StatRow("Ricadute", sfida.ricaduteTotali.toString())
-                    StatRow("Scudi usati", sfida.ricaduteProtette.toString())
                 }
 
                 "AZZARDO" -> {
@@ -350,6 +359,41 @@ private fun StatisticaSfidaCard(
                 LineChart(
                     title = "Ricadute nel tempo",
                     values = storicoAzzardo.map {
+                        it.data.takeLast(5) to if (it.ricaduta) 1f else 0f
+                    },
+                    minLabel = "0",
+                    maxLabel = "ricadute"
+                )
+            }
+        }
+
+        "SOCIAL" -> {
+            if (storicoSocial.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(14.dp))
+
+                Text(
+                    text = "Andamento Social",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                LineChart(
+                    title = "Saldo ore nel tempo",
+                    values = storicoSocial.map {
+                        it.data.takeLast(5) to it.saldoOreNetto.toFloat()
+                    },
+                    minLabel = "0",
+                    maxLabel = "h"
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                LineChart(
+                    title = "Ricadute nel tempo",
+                    values = storicoSocial.map {
                         it.data.takeLast(5) to if (it.ricaduta) 1f else 0f
                     },
                     minLabel = "0",

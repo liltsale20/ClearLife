@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.Lifecycle
@@ -43,6 +43,7 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val sfida = viewModel.socialChallenge.observeAsState().value
+    val primoAccesso = sfida?.primoAccesso ?: true
 
     var isAccessibilityEnabled by remember {
         mutableStateOf(AccessibilityUtils.isServiceEnabled(context))
@@ -81,12 +82,15 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
         mutableStateOf<List<String>>(emptyList())
     }
 
+    var oreGiornaliere by remember { mutableStateOf("") }
+
     var bloccoAttivo by remember {
         mutableStateOf(false)
     }
 
     var mostraDialogDisattiva by remember { mutableStateOf(false) }
-    var nowMillis by remember { mutableStateOf(System.currentTimeMillis()) }
+    var oreSpeseRicaduta by remember { mutableStateOf("") }
+    var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -103,7 +107,7 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
             bloccoAttivo = statoValidato
 
             if (it.bloccoAttivo && !isAccessibilityEnabled) {
-                viewModel.aggiornaAppBloccateSocial(it.appBloccate)
+                viewModel.aggiornaAppBloccateSocial(it.appBloccate, false)
             }
 
             salvaBloccoLocale(
@@ -132,7 +136,10 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
     val secondiPuliti =
         TimeUnit.MILLISECONDS.toSeconds(differenzaMillis).toInt() % 60
 
-    if (mostraDialogDisattiva) {
+    val oreRisparmiate =
+        giorniPuliti * (sfida?.oreGiornaliereSocial ?: 0.0)
+
+    if (sfida != null && mostraDialogDisattiva) {
         AlertDialog(
             onDismissRequest = {
                 mostraDialogDisattiva = false
@@ -141,14 +148,28 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
                 Text("Hai ceduto?")
             },
             text = {
-                Text(
-                    "Se confermi, il blocco verrà disattivato, verrà registrata una ricaduta " +
-                            "e il conteggio ripartirà da zero."
-                )
+                Column {
+                    Text(
+                        "Se confermi, il blocco verrà disattivato, verrà registrata una ricaduta " +
+                                "e il conteggio ripartirà da zero."
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    OutlinedTextField(
+                        value = oreSpeseRicaduta,
+                        onValueChange = { oreSpeseRicaduta = it },
+                        label = { Text("Ore spese oggi sui social") },
+                        singleLine = true
+                    )
+                }
             },
             confirmButton = {
                 Button(
                     onClick = {
+                        val oreSpese =
+                            oreSpeseRicaduta.replace(",", ".").toDoubleOrNull() ?: 0.0
+
                         mostraDialogDisattiva = false
 
                         val scudoAttivo = (sfida?.giorniBuonaCondotta ?: 0) >= 3
@@ -163,8 +184,11 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
 
                         viewModel.disattivaSfidaSocialConRicaduta(
                             appBloccate = appSelezionate,
-                            giorniAttuali = giorniPuliti
+                            giorniAttuali = giorniPuliti,
+                            oreAttuali = oreRisparmiate,
+                            oreSpeseRicaduta = oreSpese
                         )
+                        oreSpeseRicaduta = ""
                     },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
@@ -186,14 +210,27 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
         )
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    if (primoAccesso) {
+        SocialSetupContent(
+            oreGiornaliere = oreGiornaliere,
+            onOreChange = { oreGiornaliere = it },
+            onIniziaSfida = {
+                val ore = oreGiornaliere.replace(",", ".").toDoubleOrNull() ?: 0.0
+                viewModel.attivaSfidaSocial(
+                    appBloccate = appSelezionate,
+                    oreGiornaliere = ore
+                )
+            }
+        )
+    } else {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
 
         Spacer(modifier = Modifier.height(18.dp))
 
@@ -278,7 +315,8 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
 
         Spacer(modifier = Modifier.height(18.dp))
 
-        ShieldStatusCard(giorniBuonaCondotta = sfida?.giorniBuonaCondotta ?: 0)
+
+        ShieldStatusCard(giorniBuonaCondotta = sfida.giorniBuonaCondotta)
 
         Spacer(modifier = Modifier.height(14.dp))
 
@@ -387,8 +425,12 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
                                     appBloccate = appSelezionate,
                                     bloccoAttivo = true
                                 )
+                                // Qui andrebbe recuperato il valore oreGiornaliere se disponibile,
+                                // o usata una funzione di sola attivazione se non è il primo accesso.
+                                // Per semplicità usiamo il valore attuale della sfida se esiste.
                                 viewModel.attivaSfidaSocial(
-                                    appBloccate = appSelezionate
+                                    appBloccate = appSelezionate,
+                                    oreGiornaliere = sfida.oreGiornaliereSocial
                                 )
                             }
                         } else {
@@ -425,7 +467,8 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
                     )
 
                     viewModel.aggiornaAppBloccateSocial(
-                        appBloccate = appSelezionate
+                        appBloccate = appSelezionate,
+                        bloccoAttivo = bloccoAttivo
                     )
                 }
             )
@@ -445,6 +488,94 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
         InformativaButton("Social Media")
 
         Spacer(modifier = Modifier.height(22.dp))
+    }
+}
+}
+
+@Composable
+private fun SocialSetupContent(
+    oreGiornaliere: String,
+    onOreChange: (String) -> Unit,
+    onIniziaSfida: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .verticalScroll(rememberScrollState())
+            .padding(22.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(modifier = Modifier.height(18.dp))
+
+        Text(
+            text = "📱",
+            style = MaterialTheme.typography.headlineLarge
+        )
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Text(
+            text = "Sfida Social Media",
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+
+        Text(
+            text = "Imposta quante ore spendevi mediamente al giorno sui social.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Spacer(modifier = Modifier.height(28.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        ) {
+            Column(modifier = Modifier.padding(18.dp)) {
+                OutlinedTextField(
+                    value = oreGiornaliere,
+                    onValueChange = onOreChange,
+                    label = { Text("Ore giornaliere") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+
+                Spacer(modifier = Modifier.height(18.dp))
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer
+                    )
+                ) {
+                    Text(
+                        text = "💡 Questo dato servirà per calcolare il tempo recuperato.",
+                        modifier = Modifier.padding(14.dp),
+                        color = MaterialTheme.colorScheme.onTertiaryContainer
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        InformativaButton("Social Media")
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        Button(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(54.dp),
+            shape = RoundedCornerShape(16.dp),
+            onClick = onIniziaSfida
+        ) {
+            Text("Inizia sfida")
+        }
     }
 }
 

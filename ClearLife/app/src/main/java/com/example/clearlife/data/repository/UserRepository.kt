@@ -16,6 +16,10 @@ import android.os.Looper
 import kotlin.collections.mapOf
 import io.github.jan.supabase.storage.storage
 import android.util.Log
+import com.google.firebase.firestore.CollectionReference
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.tasks.await
 
 class UserRepository {
 
@@ -152,16 +156,34 @@ class UserRepository {
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
-        val userRef = db.collection("users").document(uid)
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val userRef = db.collection("users").document(uid)
 
-        db.collection("users")
-            .get()
-            .addOnSuccessListener { usersSnapshot ->
+                /*
+                 * Firestore NON elimina automaticamente le sottocollezioni.
+                 *
+                 * Se elimini:
+                 * users/{uid}/challenges/alcol
+                 *
+                 * NON viene eliminato:
+                 * users/{uid}/challenges/alcol/dailyStats/...
+                 *
+                 * Quindi dailyStats va eliminata manualmente prima
+                 * di eliminare il documento della challenge.
+                 *
+                 * Inoltre Firestore ha un limite di 500 operazioni per batch.
+                 * Per questo eliminiamo a blocchi da 400.
+                 * Così può eliminare anche tantissimi documenti,
+                 * senza superare il limite.
+                 */
 
-                val batch = db.batch()
+                val usersSnapshot = db.collection("users").get().await()
 
-                usersSnapshot.documents.forEach { userDoc ->
+                for (userDoc in usersSnapshot.documents) {
                     val otherUid = userDoc.id
+
+                    val batch = db.batch()
 
                     batch.delete(
                         db.collection("users")
@@ -176,67 +198,55 @@ class UserRepository {
                             .collection("friendRequests")
                             .document(uid)
                     )
+
+                    batch.commit().await()
                 }
 
-                userRef.collection("friends").get()
-                    .addOnSuccessListener { friendsSnapshot ->
+                eliminaCollection(userRef.collection("friends"))
+                eliminaCollection(userRef.collection("friendRequests"))
+                eliminaCollection(userRef.collection("notifications"))
 
-                        userRef.collection("friendRequests").get()
-                            .addOnSuccessListener { requestsSnapshot ->
+                val challengesSnapshot = userRef.collection("challenges").get().await()
 
-                                userRef.collection("notifications").get()
-                                    .addOnSuccessListener { notificationsSnapshot ->
+                for (challengeDoc in challengesSnapshot.documents) {
+                    eliminaCollection(
+                        challengeDoc.reference.collection("dailyStats")
+                    )
 
-                                        userRef.collection("challenges").get()
-                                            .addOnSuccessListener { challengesSnapshot ->
+                    challengeDoc.reference.delete().await()
+                }
 
-                                                friendsSnapshot.documents.forEach {
-                                                    batch.delete(it.reference)
-                                                }
+                userRef.delete().await()
 
-                                                requestsSnapshot.documents.forEach {
-                                                    batch.delete(it.reference)
-                                                }
+                withContext(Dispatchers.Main) {
+                    onSuccess()
+                }
 
-                                                notificationsSnapshot.documents.forEach {
-                                                    batch.delete(it.reference)
-                                                }
-
-                                                challengesSnapshot.documents.forEach {
-                                                    batch.delete(it.reference)
-                                                }
-
-                                                batch.delete(userRef)
-
-                                                batch.commit()
-                                                    .addOnSuccessListener {
-                                                        onSuccess()
-                                                    }
-                                                    .addOnFailureListener { errore ->
-                                                        onError(
-                                                            errore.message
-                                                                ?: "Errore eliminazione dati utente"
-                                                        )
-                                                    }
-                                            }
-                                            .addOnFailureListener { errore ->
-                                                onError(errore.message ?: "Errore lettura challenges")
-                                            }
-                                    }
-                                    .addOnFailureListener { errore ->
-                                        onError(errore.message ?: "Errore lettura notifiche")
-                                    }
-                            }
-                            .addOnFailureListener { errore ->
-                                onError(errore.message ?: "Errore lettura richieste")
-                            }
-                    }
-                    .addOnFailureListener { errore ->
-                        onError(errore.message ?: "Errore lettura amici")
-                    }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    onError(e.message ?: "Errore eliminazione dati utente")
+                }
             }
-            .addOnFailureListener { errore ->
-                onError(errore.message ?: "Errore lettura utenti")
+        }
+    }
+
+    private suspend fun eliminaCollection(
+        collectionRef: CollectionReference
+    ) {
+        while (true) {
+            val snapshot = collectionRef.limit(400).get().await()
+
+            if (snapshot.isEmpty) {
+                break
             }
+
+            val batch = db.batch()
+
+            for (doc in snapshot.documents) {
+                batch.delete(doc.reference)
+            }
+
+            batch.commit().await()
+        }
     }
 }

@@ -17,7 +17,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.clearlife"
+        applicationId = "com.example.clearlife.native"
         minSdk = 24
         targetSdk = 36
         versionCode = 1

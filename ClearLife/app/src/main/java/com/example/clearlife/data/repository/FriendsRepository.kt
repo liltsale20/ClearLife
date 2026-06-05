@@ -379,9 +379,22 @@ class FriendsRepository {
             .collection("friends")
             .document(user.uid)
 
+        val myRequestRef = db.collection("users")
+            .document(user.uid)
+            .collection("friendRequests")
+            .document(friendId)
+
+        val otherRequestRef = db.collection("users")
+            .document(friendId)
+            .collection("friendRequests")
+            .document(user.uid)
+
         val batch = db.batch()
+
         batch.delete(myFriendRef)
         batch.delete(otherFriendRef)
+        batch.delete(myRequestRef)
+        batch.delete(otherRequestRef)
 
         batch.commit()
             .addOnSuccessListener { onSuccess() }

@@ -101,7 +101,7 @@ fun StatisticsScreen(viewModel: StatisticsViewModel) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         } else if (statisticheSfidaSelezionata.isEmpty()) {
-            EmptyStatsCard("Non ci sono ancora statistiche per questa sfida.")
+            EmptyStatsCard()
         } else {
             statisticheSfidaSelezionata.forEach { sfida ->
                 StatisticaSfidaCard(
@@ -564,9 +564,8 @@ private fun LineChart(
 
                 // ── Colonna grafico + label X ────────────────────────────────
                 Column(modifier = Modifier.weight(1f)) {
-                    var chartWidthPx by remember { mutableStateOf(0) }
-                    // density è già dichiarato nello scope esterno del Row
-
+                    var chartWidthPx by remember { mutableIntStateOf(0) }
+                    // density è già dichiarato esterno del Row
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -679,7 +678,7 @@ private fun LineChart(
 }
 
 @Composable
-private fun EmptyStatsCard(message: String) {
+private fun EmptyStatsCard() {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
@@ -687,7 +686,7 @@ private fun EmptyStatsCard(message: String) {
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Text(
-            text = message,
+            text = "Non ci sono ancora statistiche per questa sfida.",
             modifier = Modifier.padding(16.dp),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

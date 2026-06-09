@@ -61,14 +61,14 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
     }
 
     val appDisponibili = listOf(
-        AzzardoAppItem("Snai", "it.snai.app"),
-        AzzardoAppItem("Sisal", "it.sisal.sport"),
-        AzzardoAppItem("Bet365", "com.bet365.sportsbook"),
+        AzzardoAppItem("Snai", "com.game360.snai"),
+        AzzardoAppItem("Sisal", "com.mobenga.sisal"),
+        AzzardoAppItem("Bet365", "com.bet365Wrapper.Bet365_Application"),
         AzzardoAppItem("Eurobet", "com.nexse.mobile.bos.eurobet"),
-        AzzardoAppItem("PokerStars", "com.pyrsoftware.pokerstars"),
-        AzzardoAppItem("Lottomatica", "it.lottomatica.android"),
-        AzzardoAppItem("GoldBet", "it.goldbet.app"),
-        AzzardoAppItem("Bwin", "com.bwin.sports")
+        AzzardoAppItem("PokerStars", "com.pyrsoftware.pokerstars.it"),
+        AzzardoAppItem("Lottomatica", "it.ltmc.scommesse"),
+        AzzardoAppItem("GoldBet", "com.nexse.mobile.bos.goldbet"),
+        AzzardoAppItem("Bwin", "com.bwinlabs.betdroid_it")
     )
 
     var appSelezionate by remember {

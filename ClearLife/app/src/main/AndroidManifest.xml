@@ -17,14 +17,14 @@
         <package android:name="com.snapchat.android" />
         <package android:name="com.facebook.katana" />
         <package android:name="com.google.android.youtube" />
-        <package android:name="it.snai.app" />
-        <package android:name="it.sisal.sport" />
-        <package android:name="com.bet365.sportsbook" />
+        <package android:name="com.game360.snai" />
+        <package android:name="com.mobenga.sisal" />
+        <package android:name="com.bet365Wrapper.Bet365_Application" />
         <package android:name="com.nexse.mobile.bos.eurobet" />
-        <package android:name="com.pyrsoftware.pokerstars" />
-        <package android:name="it.lottomatica.android" />
-        <package android:name="it.goldbet.app" />
-        <package android:name="com.bwin.sports" />
+        <package android:name="com.pyrsoftware.pokerstars.it" />
+        <package android:name="it.ltmc.scommesse" />
+        <package android:name="com.nexse.mobile.bos.goldbet" />
+        <package android:name="com.bwinlabs.betdroid_it" />
     </queries>
 
     <application

@@ -13,10 +13,10 @@ import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.firestore.ListenerRegistration
 
-class ProfileViewModel : ViewModel() {
+class ProfileViewModel (private val authRepository: AuthRepository = AuthRepository(),
+        private val userRepository: UserRepository = UserRepository()): ViewModel() {
 
-    private val authRepository = AuthRepository()
-    private val userRepository = UserRepository()
+
 
     private var listenerProfilo: ListenerRegistration? = null
 

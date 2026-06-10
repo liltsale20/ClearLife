@@ -9,8 +9,8 @@ import com.example.clearlife.data.model.AzzardoChallenge
 import com.example.clearlife.data.model.FumoChallenge
 import com.example.clearlife.data.model.SocialChallenge
 
-class ChallengeViewModel : ViewModel() {
-    private val challengeRepository = ChallengeRepository()
+class ChallengeViewModel(private val challengeRepository: ChallengeRepository = ChallengeRepository()) : ViewModel() {
+
     private val _tipoSfida = MutableLiveData<String>()
     val tipoSfida: LiveData<String> = _tipoSfida
 

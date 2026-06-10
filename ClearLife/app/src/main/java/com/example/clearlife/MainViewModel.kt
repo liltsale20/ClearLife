@@ -5,9 +5,9 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.example.clearlife.data.repository.AuthRepository
 
-class MainViewModel : ViewModel() {
+class MainViewModel(private val authRepository: AuthRepository = AuthRepository()) : ViewModel() {
 
-    private val authRepository = AuthRepository() //SERVE PER ISTANZIARE LA CLASSE AuthRepository
+     //SERVE PER ISTANZIARE LA CLASSE AuthRepository
 
     //UTILIZZO Live Data
 

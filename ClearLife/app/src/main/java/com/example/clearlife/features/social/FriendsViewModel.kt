@@ -10,11 +10,11 @@ import com.example.clearlife.data.model.Friend
 import com.example.clearlife.data.model.FriendRequest
 import com.example.clearlife.data.model.LeaderboardUser
 
-class FriendsViewModel : ViewModel() {
+class FriendsViewModel( private val friendsRepository : FriendsRepository = FriendsRepository(),
 
-    private val friendsRepository = FriendsRepository()
+        private val obiettiviRepository: ObiettiviRepository = ObiettiviRepository()) : ViewModel() {
 
-    private val obiettiviRepository = ObiettiviRepository()
+
 
     private val _errorMessage = MutableLiveData<String>()
     val errorMessage: LiveData<String> = _errorMessage

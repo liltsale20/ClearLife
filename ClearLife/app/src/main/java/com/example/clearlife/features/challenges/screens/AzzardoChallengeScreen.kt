@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
@@ -27,6 +29,7 @@ import com.example.clearlife.features.challenges.ChallengePreviewActivity
 import com.example.clearlife.features.challenges.ChallengeViewModel
 import com.example.clearlife.features.challenges.components.ShieldStatusCard
 import com.example.clearlife.features.appblock.AccessibilityDisclosureDialog
+import com.example.clearlife.features.home.HomeActivity
 import com.example.clearlife.features.sos.SosSupportActivity
 import com.example.clearlife.utils.AccessibilityUtils
 import kotlinx.coroutines.delay
@@ -261,6 +264,30 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+
+            val context = LocalContext.current
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = {
+                    val intent = Intent(context, HomeActivity::class.java)
+                    context.startActivity(intent)
+                }) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Torna indietro",
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
+                Spacer(modifier = Modifier.weight(1f))
+            }
+
             Spacer(modifier = Modifier.height(18.dp))
 
             Text(
@@ -483,7 +510,7 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
 
             InformativaButton("Azzardo")
 
-            Spacer(modifier = Modifier.height(22.dp))
+            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 }
@@ -502,6 +529,31 @@ private fun AzzardoSetupContent(
             .padding(22.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+
+        val context = LocalContext.current
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = {
+                val intent = Intent(context, HomeActivity::class.java)
+                context.startActivity(intent)
+            }) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Torna indietro",
+                    tint = MaterialTheme.colorScheme.onSurface
+                )
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+        }
+
+
         Spacer(modifier = Modifier.height(18.dp))
 
         Text(

@@ -2,6 +2,7 @@ package com.example.clearlife.features.challenges.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -12,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.BorderStroke
 
 @Composable
 fun ShieldStatusCard(
@@ -21,17 +23,26 @@ fun ShieldStatusCard(
     val isShieldActive = giorniBuonaCondotta >= 3
     val progress = (giorniBuonaCondotta.coerceAtMost(3).toFloat() / 3f)
     val animatedProgress by animateFloatAsState(targetValue = progress)
+    
+    val isDark = isSystemInDarkTheme()
+    val activeColor = if (isDark) Color(0xFFF59E0B) else Color(0xFFD97706)
+    val containerColor = if (isShieldActive) {
+        if (isDark) Color(0xFF2D1401) else Color(0xFFFFF7E6)
+    } else {
+        MaterialTheme.colorScheme.surface
+    }
 
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isShieldActive) 
-                Color(0xFFF59E0B).copy(alpha = 0.15f) 
-            else 
-                MaterialTheme.colorScheme.surface
+        border = BorderStroke(
+            1.dp,
+            if (isShieldActive) activeColor else MaterialTheme.colorScheme.outline
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        colors = CardDefaults.cardColors(
+            containerColor = containerColor
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier
@@ -51,7 +62,7 @@ fun ShieldStatusCard(
                     text = if (isShieldActive) "Scudo di Salvataggio ATTIVO" else "Caricamento Scudo",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = if (isShieldActive) Color(0xFFD97706) else MaterialTheme.colorScheme.onSurface
+                    color = if (isShieldActive) activeColor else MaterialTheme.colorScheme.onSurface
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
@@ -76,8 +87,8 @@ fun ShieldStatusCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(8.dp),
-                        color = Color(0xFFF59E0B),
-                        trackColor = Color(0xFFF59E0B).copy(alpha = 0.2f),
+                        color = activeColor,
+                        trackColor = activeColor.copy(alpha = 0.2f),
                         strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
                     )
                 }

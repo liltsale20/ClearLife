@@ -9,6 +9,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -21,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.Lifecycle
@@ -161,8 +163,13 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
 
                     OutlinedTextField(
                         value = oreSpeseRicaduta,
-                        onValueChange = { oreSpeseRicaduta = it },
+                        onValueChange = {
+                            if (it.matches(Regex("^\\d*([.,]\\d*)?$"))) {
+                                oreSpeseRicaduta = it
+                            }
+                        },
                         label = { Text("Ore spese oggi sui social") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true
                     )
                 }
@@ -557,18 +564,13 @@ private fun SocialSetupContent(
             }
 
             Text(
-                text = "Sfida Social Media",
+                text = "Social Media",
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
 
         Spacer(modifier = Modifier.height(18.dp))
-
-        Text(
-            text = "📱",
-            style = MaterialTheme.typography.headlineLarge
-        )
 
         Text(
             text = "Imposta quante ore spendevi mediamente al giorno sui social.",
@@ -586,9 +588,14 @@ private fun SocialSetupContent(
             Column(modifier = Modifier.padding(18.dp)) {
                 OutlinedTextField(
                     value = oreGiornaliere,
-                    onValueChange = onOreChange,
+                    onValueChange = {
+                        if (it.matches(Regex("^\\d*([.,]\\d*)?$"))) {
+                            onOreChange(it)
+                        }
+                    },
                     label = { Text("Ore giornaliere") },
                     modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true
                 )
 

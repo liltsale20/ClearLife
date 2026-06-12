@@ -6,6 +6,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -16,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.clearlife.features.challenges.ChallengePreviewActivity
 import com.example.clearlife.features.challenges.ChallengeViewModel
@@ -118,11 +120,14 @@ fun FumoChallengeScreen(viewModel: ChallengeViewModel) {
                     OutlinedTextField(
                         value = soldiSpesiRicaduta,
                         onValueChange = {
-                            soldiSpesiRicaduta = it
+                            if (it.matches(Regex("^\\d*([.,]\\d*)?$"))) {
+                                soldiSpesiRicaduta = it
+                            }
                         },
                         label = {
                             Text("Soldi spesi (€)")
                         },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true
                     )
 
@@ -131,11 +136,14 @@ fun FumoChallengeScreen(viewModel: ChallengeViewModel) {
                     OutlinedTextField(
                         value = sigaretteFumateRicaduta,
                         onValueChange = {
-                            sigaretteFumateRicaduta = it
+                            if (it.all { char -> char.isDigit() }) {
+                                sigaretteFumateRicaduta = it
+                            }
                         },
                         label = {
                             Text("Sigarette fumate")
                         },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true
                     )
                 }
@@ -195,11 +203,14 @@ fun FumoChallengeScreen(viewModel: ChallengeViewModel) {
                     OutlinedTextField(
                         value = spesaGiornaliera,
                         onValueChange = {
-                            spesaGiornaliera = it
+                            if (it.matches(Regex("^\\d*([.,]\\d*)?$"))) {
+                                spesaGiornaliera = it
+                            }
                         },
                         label = {
                             Text("Spesa giornaliera (€)")
                         },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true
                     )
 
@@ -208,11 +219,14 @@ fun FumoChallengeScreen(viewModel: ChallengeViewModel) {
                     OutlinedTextField(
                         value = sigaretteGiornaliere,
                         onValueChange = {
-                            sigaretteGiornaliere = it
+                            if (it.all { char -> char.isDigit() }) {
+                                sigaretteGiornaliere = it
+                            }
                         },
                         label = {
                             Text("Sigarette fumate al giorno")
                         },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true
                     )
                 }
@@ -291,18 +305,13 @@ private fun FumoSetupContent(
             }
 
             Text(
-                text = "Sfida Fumo",
+                text = "Fumo",
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
 
         Spacer(modifier = Modifier.height(18.dp))
-
-        Text(
-            text = "🚬",
-            style = MaterialTheme.typography.headlineLarge
-        )
 
         Text(
             text = "Imposta le tue abitudini per iniziare il tuo percorso.",
@@ -321,11 +330,16 @@ private fun FumoSetupContent(
             Column(modifier = Modifier.padding(18.dp)) {
                 OutlinedTextField(
                     value = spesaGiornaliera,
-                    onValueChange = onSpesaChange,
+                    onValueChange = {
+                        if (it.matches(Regex("^\\d*([.,]\\d*)?$"))) {
+                            onSpesaChange(it)
+                        }
+                    },
                     label = {
                         Text("Spesa giornaliera (€)")
                     },
                     modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true
                 )
 
@@ -333,11 +347,16 @@ private fun FumoSetupContent(
 
                 OutlinedTextField(
                     value = sigaretteGiornaliere,
-                    onValueChange = onSigaretteChange,
+                    onValueChange = {
+                        if (it.all { char -> char.isDigit() }) {
+                            onSigaretteChange(it)
+                        }
+                    },
                     label = {
                         Text("Sigarette fumate al giorno")
                     },
                     modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true
                 )
 

@@ -6,6 +6,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -16,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.clearlife.features.challenges.ChallengePreviewActivity
@@ -135,11 +137,14 @@ fun AlcolChallengeScreen(viewModel: ChallengeViewModel) {
                     OutlinedTextField(
                         value = soldiSpesiRicaduta,
                         onValueChange = {
-                            soldiSpesiRicaduta = it
+                            if (it.matches(Regex("^\\d*([.,]\\d*)?$"))) {
+                                soldiSpesiRicaduta = it
+                            }
                         },
                         label = {
                             Text("Soldi spesi (€)")
                         },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true
                     )
 
@@ -148,11 +153,14 @@ fun AlcolChallengeScreen(viewModel: ChallengeViewModel) {
                     OutlinedTextField(
                         value = litriBevutiRicaduta,
                         onValueChange = {
-                            litriBevutiRicaduta = it
+                            if (it.matches(Regex("^\\d*([.,]\\d*)?$"))) {
+                                litriBevutiRicaduta = it
+                            }
                         },
                         label = {
                             Text("Litri bevuti")
                         },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true
                     )
                 }
@@ -212,11 +220,14 @@ fun AlcolChallengeScreen(viewModel: ChallengeViewModel) {
                     OutlinedTextField(
                         value = spesaGiornaliera,
                         onValueChange = {
-                            spesaGiornaliera = it
+                            if (it.matches(Regex("^\\d*([.,]\\d*)?$"))) {
+                                spesaGiornaliera = it
+                            }
                         },
                         label = {
                             Text("Spesa giornaliera (€)")
                         },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true
                     )
 
@@ -225,11 +236,14 @@ fun AlcolChallengeScreen(viewModel: ChallengeViewModel) {
                     OutlinedTextField(
                         value = litriGiornalieri,
                         onValueChange = {
-                            litriGiornalieri = it
+                            if (it.matches(Regex("^\\d*([.,]\\d*)?$"))) {
+                                litriGiornalieri = it
+                            }
                         },
                         label = {
                             Text("Litri bevuti al giorno")
                         },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true
                     )
                 }
@@ -304,18 +318,13 @@ private fun AlcolSetupContent(
             }
 
             Text(
-                text = "Sfida Alcol",
+                text = "Alcol",
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
 
         Spacer(modifier = Modifier.height(18.dp))
-
-        Text(
-            text = "🍃",
-            style = MaterialTheme.typography.headlineLarge
-        )
 
         Text(
             text = "Imposta le tue abitudini per iniziare il tuo percorso.",
@@ -334,11 +343,16 @@ private fun AlcolSetupContent(
             Column(modifier = Modifier.padding(18.dp)) {
                 OutlinedTextField(
                     value = spesaGiornaliera,
-                    onValueChange = onSpesaChange,
+                    onValueChange = {
+                        if (it.matches(Regex("^\\d*([.,]\\d*)?$"))) {
+                            onSpesaChange(it)
+                        }
+                    },
                     label = {
                         Text("Spesa giornaliera (€)")
                     },
                     modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true
                 )
 
@@ -346,11 +360,16 @@ private fun AlcolSetupContent(
 
                 OutlinedTextField(
                     value = litriGiornalieri,
-                    onValueChange = onLitriChange,
+                    onValueChange = {
+                        if (it.matches(Regex("^\\d*([.,]\\d*)?$"))) {
+                            onLitriChange(it)
+                        }
+                    },
                     label = {
                         Text("Litri bevuti al giorno")
                     },
                     modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true
                 )
 

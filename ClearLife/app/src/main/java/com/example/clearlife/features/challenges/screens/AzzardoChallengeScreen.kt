@@ -9,6 +9,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -21,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.Lifecycle
@@ -155,8 +157,13 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
 
                     OutlinedTextField(
                         value = soldiSpesiRicaduta,
-                        onValueChange = { soldiSpesiRicaduta = it },
+                        onValueChange = {
+                            if (it.matches(Regex("^\\d*([.,]\\d*)?$"))) {
+                                soldiSpesiRicaduta = it
+                            }
+                        },
                         label = { Text("Soldi spesi (€)") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true
                     )
                 }
@@ -211,8 +218,13 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
 
                     OutlinedTextField(
                         value = spesaGiornaliera,
-                        onValueChange = { spesaGiornaliera = it },
+                        onValueChange = {
+                            if (it.matches(Regex("^\\d*([.,]\\d*)?$"))) {
+                                spesaGiornaliera = it
+                            }
+                        },
                         label = { Text("Spesa giornaliera (€)") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true
                     )
                 }
@@ -553,18 +565,13 @@ private fun AzzardoSetupContent(
             }
 
             Text(
-                text = "Sfida Gioco d'Azzardo",
+                text = "Gioco d'Azzardo",
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
 
         Spacer(modifier = Modifier.height(18.dp))
-
-        Text(
-            text = "🎰",
-            style = MaterialTheme.typography.headlineLarge
-        )
 
         Text(
             text = "Imposta quanto spendevi mediamente al giorno.",
@@ -582,9 +589,14 @@ private fun AzzardoSetupContent(
             Column(modifier = Modifier.padding(18.dp)) {
                 OutlinedTextField(
                     value = spesaGiornaliera,
-                    onValueChange = onSpesaChange,
+                    onValueChange = {
+                        if (it.matches(Regex("^\\d*([.,]\\d*)?$"))) {
+                            onSpesaChange(it)
+                        }
+                    },
                     label = { Text("Spesa giornaliera (€)") },
                     modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true
                 )
 

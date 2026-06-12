@@ -3,6 +3,7 @@ package com.example.clearlife.features.challenges.screens
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -382,7 +383,8 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
             },
             colors = ButtonDefaults.outlinedButtonColors(
                 contentColor = MaterialTheme.colorScheme.error
-            )
+            ),
+            border = BorderStroke(1.dp, if (isSystemInDarkTheme()) Color.White else Color.Black)
         ) {
             Text("Ho ceduto")
         }

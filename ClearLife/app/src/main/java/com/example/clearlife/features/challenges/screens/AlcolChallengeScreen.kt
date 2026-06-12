@@ -1,6 +1,7 @@
 package com.example.clearlife.features.challenges.screens
 
 import android.content.Intent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
@@ -542,7 +543,8 @@ private fun AlcolProgressContent(
             onClick = onHoBevutoClick,
             colors = ButtonDefaults.outlinedButtonColors(
                 contentColor = MaterialTheme.colorScheme.error
-            )
+            ),
+            border = BorderStroke(1.dp, if (isSystemInDarkTheme()) Color.White else Color.Black)
         ) {
             Text("Ho bevuto")
         }

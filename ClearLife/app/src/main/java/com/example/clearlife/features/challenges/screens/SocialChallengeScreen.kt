@@ -486,6 +486,9 @@ fun SocialChallengeScreen(viewModel: ChallengeViewModel) {
                 app = app,
                 checked = checked,
                 onCheckedChange = { isChecked ->
+                    if (isChecked && !isAccessibilityEnabled) {
+                        showDisclosure = true
+                    }
 
                     appSelezionate =
                         if (isChecked) {

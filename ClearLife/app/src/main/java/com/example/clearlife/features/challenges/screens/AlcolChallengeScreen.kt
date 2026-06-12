@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.clearlife.features.challenges.ChallengePreviewActivity
 import com.example.clearlife.features.challenges.ChallengeViewModel
@@ -281,17 +282,20 @@ private fun AlcolSetupContent(
 
         val context = LocalContext.current
 
-        Row(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
                 .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
+            contentAlignment = Alignment.Center
         ) {
-            IconButton(onClick = {
-                val intent = Intent(context, HomeActivity::class.java)
-                context.startActivity(intent)
-            }) {
+            IconButton(
+                onClick = {
+                    val intent = Intent(context, HomeActivity::class.java)
+                    context.startActivity(intent)
+                },
+                modifier = Modifier.align(Alignment.CenterStart)
+            ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Torna indietro",
@@ -299,7 +303,11 @@ private fun AlcolSetupContent(
                 )
             }
 
-            Spacer(modifier = Modifier.weight(1f))
+            Text(
+                text = "Sfida Alcol",
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
 
         Spacer(modifier = Modifier.height(18.dp))
@@ -307,14 +315,6 @@ private fun AlcolSetupContent(
         Text(
             text = "🍃",
             style = MaterialTheme.typography.headlineLarge
-        )
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        Text(
-            text = "Sfida Alcol",
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onSurface
         )
 
         Text(
@@ -410,17 +410,20 @@ private fun AlcolProgressContent(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        Row(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
                 .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
+            contentAlignment = Alignment.Center
         ) {
-            IconButton(onClick = {
-                val intent = Intent(context, HomeActivity::class.java)
-                context.startActivity(intent)
-            }) {
+            IconButton(
+                onClick = {
+                    val intent = Intent(context, HomeActivity::class.java)
+                    context.startActivity(intent)
+                },
+                modifier = Modifier.align(Alignment.CenterStart)
+            ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Torna indietro",
@@ -428,16 +431,12 @@ private fun AlcolProgressContent(
                 )
             }
 
-            Spacer(modifier = Modifier.weight(1f))
+            Text(
+                text = "Alcol",
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
-
-        Spacer(modifier = Modifier.height(18.dp))
-
-        Text(
-            text = "Alcol",
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
 
         Spacer(modifier = Modifier.height(34.dp))
 

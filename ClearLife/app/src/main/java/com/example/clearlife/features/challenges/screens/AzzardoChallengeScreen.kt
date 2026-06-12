@@ -267,17 +267,20 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
 
             val context = LocalContext.current
 
-            Row(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp)
                     .padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                contentAlignment = Alignment.Center
             ) {
-                IconButton(onClick = {
-                    val intent = Intent(context, HomeActivity::class.java)
-                    context.startActivity(intent)
-                }) {
+                IconButton(
+                    onClick = {
+                        val intent = Intent(context, HomeActivity::class.java)
+                        context.startActivity(intent)
+                    },
+                    modifier = Modifier.align(Alignment.CenterStart)
+                ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Torna indietro",
@@ -285,16 +288,12 @@ fun AzzardoChallengeScreen(viewModel: ChallengeViewModel) {
                     )
                 }
 
-                Spacer(modifier = Modifier.weight(1f))
+                Text(
+                    text = "Gioco d'Azzardo",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             }
-
-            Spacer(modifier = Modifier.height(18.dp))
-
-            Text(
-                text = "Gioco d'Azzardo",
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
 
             Spacer(modifier = Modifier.height(34.dp))
 
@@ -532,17 +531,20 @@ private fun AzzardoSetupContent(
 
         val context = LocalContext.current
 
-        Row(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
                 .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
+            contentAlignment = Alignment.Center
         ) {
-            IconButton(onClick = {
-                val intent = Intent(context, HomeActivity::class.java)
-                context.startActivity(intent)
-            }) {
+            IconButton(
+                onClick = {
+                    val intent = Intent(context, HomeActivity::class.java)
+                    context.startActivity(intent)
+                },
+                modifier = Modifier.align(Alignment.CenterStart)
+            ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Torna indietro",
@@ -550,23 +552,18 @@ private fun AzzardoSetupContent(
                 )
             }
 
-            Spacer(modifier = Modifier.weight(1f))
+            Text(
+                text = "Sfida Gioco d'Azzardo",
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
-
 
         Spacer(modifier = Modifier.height(18.dp))
 
         Text(
             text = "🎰",
             style = MaterialTheme.typography.headlineLarge
-        )
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        Text(
-            text = "Sfida Gioco d'Azzardo",
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onSurface
         )
 
         Text(

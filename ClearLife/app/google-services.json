@@ -7,64 +7,28 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:53866903452:android:ebebea23bdcba4b75a7a59",
-        "android_client_info": {
-          "package_name": "com.example.clearlife"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "53866903452-3v0b3tcqdspuv7nambfe11s5mtsil0bk.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.example.clearlife",
-            "certificate_hash": "bc2011964f7e418d65ccde9593e6401c57ddf8be"
-          }
-        },
-        {
-          "client_id": "53866903452-e8tff0e0tg88qb6i29jdi07uuf4dq526.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.example.clearlife",
-            "certificate_hash": "9e165191ea64c674b5dcb818ef976a42eed0ef42"
-          }
-        },
-        {
-          "client_id": "53866903452-kv529h54i44l0aoo4t9c1ksmdg38001a.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCoLNvniajgQGCBNvq7UrDT-4OKNH20wSY"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "53866903452-kv529h54i44l0aoo4t9c1ksmdg38001a.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "53866903452-5voftmlpidju0ibp1pv5v7g9plu9vuic.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.example.clearlife"
-              }
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
         "mobilesdk_app_id": "1:53866903452:android:85a94bd86895052b5a7a59",
         "android_client_info": {
           "package_name": "com.example.clearlife.native"
         }
       },
       "oauth_client": [
+        {
+          "client_id": "53866903452-eaooqr9hvhdjn8oiuhc2gl40uk8gil2n.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.clearlife.native",
+            "certificate_hash": "bc2011964f7e418d65ccde9593e6401c57ddf8be"
+          }
+        },
+        {
+          "client_id": "53866903452-voibumd3q49me7f7k9eui8otbsbg67de.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.clearlife.native",
+            "certificate_hash": "9e165191ea64c674b5dcb818ef976a42eed0ef42"
+          }
+        },
         {
           "client_id": "53866903452-kv529h54i44l0aoo4t9c1ksmdg38001a.apps.googleusercontent.com",
           "client_type": 3

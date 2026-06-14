@@ -19,6 +19,9 @@ class MainActivityTest {
     private val device =
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
 
+    private val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+    private val targetPackage = targetContext.packageName
+
     @Before
     fun setup() {
         val context = ApplicationProvider.getApplicationContext<Context>()
@@ -41,7 +44,7 @@ class MainActivityTest {
     @Test
     fun cliccandoOspite_disabilitaBottoni() {
 
-        val guestSelector = By.res("com.example.clearlife:id/btnGuest")
+        val guestSelector = By.res(targetPackage, "btnGuest")
 
         val guest = device.wait(
             Until.findObject(guestSelector),
@@ -53,7 +56,7 @@ class MainActivityTest {
         guest.click()
 
         val account = device.wait(
-            Until.findObject(By.res("com.example.clearlife:id/btnAccount")),
+            Until.findObject(By.res(targetPackage, "btnAccount")),
             5_000
         )
 
@@ -65,8 +68,8 @@ class MainActivityTest {
     @Test
     fun elementiPrincipaliSonoVisibili() {
 
-        val accountSelector = By.res("com.example.clearlife:id/btnAccount")
-        val guestSelector = By.res("com.example.clearlife:id/btnGuest")
+        val accountSelector = By.res(targetPackage, "btnAccount")
+        val guestSelector = By.res(targetPackage, "btnGuest")
 
         require(device.wait(Until.hasObject(accountSelector), 10_000)) {
             "Account button non visibile"

@@ -11,6 +11,7 @@
                   <entry key="Duration" value="90" />
                   <entry key="Medium_Phone_API_36.1" value="120" />
                   <entry key="Tests" value="360" />
+                  <entry key="samsung SM-A346B" value="120" />
                 </map>
               </option>
             </AndroidTestResultsTableState>
@@ -29,6 +30,19 @@
             </AndroidTestResultsTableState>
           </value>
         </entry>
+        <entry key="-1030978162">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Tests" value="360" />
+                  <entry key="samsung SM-A346B" value="120" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
         <entry key="-254246031">
           <value>
             <AndroidTestResultsTableState>
@@ -37,6 +51,7 @@
                   <entry key="Duration" value="90" />
                   <entry key="Medium_Phone_API_36.1" value="120" />
                   <entry key="Tests" value="360" />
+                  <entry key="samsung SM-A346B" value="120" />
                 </map>
               </option>
             </AndroidTestResultsTableState>
@@ -56,6 +71,19 @@
             </AndroidTestResultsTableState>
           </value>
         </entry>
+        <entry key="704147117">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Tests" value="360" />
+                  <entry key="samsung SM-A346B" value="120" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
         <entry key="1165839217">
           <value>
             <AndroidTestResultsTableState>
@@ -64,6 +92,7 @@
                   <entry key="Duration" value="90" />
                   <entry key="Medium_Phone_API_36.1" value="120" />
                   <entry key="Tests" value="360" />
+                  <entry key="samsung SM-A346B" value="120" />
                 </map>
               </option>
             </AndroidTestResultsTableState>
